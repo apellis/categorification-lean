@@ -3318,6 +3318,13 @@ import Categorification.WeightedKLR.Rigidity.CupCapSliding
 import Categorification.WeightedKLR.Rigidity.CupCapSlidingLeft
 import Categorification.WeightedKLR.Rigidity.CupCapSpanning
 import Categorification.WeightedKLR.Rigidity.CupCapTrace
+import Categorification.WeightedKLR.Rigidity.CupCapProp721FCrossCyclic
+import Categorification.WeightedKLR.Rigidity.CupCapProp721FCrossMateDirect
+import Categorification.WeightedKLR.Rigidity.CupCapProp721FCrossMatePlus
+import Categorification.WeightedKLR.Rigidity.CupCapProp721TraceShiftFCrossDirect
+import Categorification.WeightedKLR.Rigidity.CoevaluationHeadClass
+import Categorification.WeightedKLR.Rigidity.CoevaluationHeadNormalization
+import Categorification.WeightedKLR.Rigidity.EvaluationHeadClass
 import Categorification.WeightedKLR.SimpleDots
 import Categorification.WeightedKLR.SimpleGrading
 import Categorification.WeightedKLR.ZeroWeightSimple
@@ -3485,6 +3492,7 @@ import Categorification.WeightedKLR.RedStrands.FiQuotTerm
 import Categorification.WeightedKLR.RedStrands.FiFiltration
 import Categorification.Algebra.CompactModules
 import Categorification.Algebra.Graded.CompactResolution
+import Categorification.Algebra.Graded.DotModuleTensor
 import Categorification.WeightedKLR.RedStrands.DoubleMarkedRedTransportQ
 import Categorification.WeightedKLR.RedStrands.DoublePointedBlackClosureQ
 import Categorification.WeightedKLR.RedStrands.DoublePointedRedBraidQ

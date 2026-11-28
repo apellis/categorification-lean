@@ -14253,3 +14253,300 @@ example {p : ℤ} {v : rIdeal (1 : MvPolynomial (Fin 1) ℚ) ⧸
 end NonVacuityGradedHead
 
 end NonVacuityGradedCapSection
+
+/-! Non-vacuity examples for the direct-form 𝔉 same-colour crossing (Webster Prop 7.21). -/
+section NonVacuityFCrossDirectSection
+
+/-! Non-vacuity examples for the direct form of the 𝔉 crossing (type `A₁`, `Q = 0`, over `ℚ`). -/
+
+open Categorification CategoryTheory QuantumGroup KLR Stendhal MulOpposite
+open scoped DG.DegreeZero
+
+noncomputable section
+
+namespace NonVacuity.FCrossDirect
+
+private theorem rouquierZero :
+    KLR.IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit))
+      (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) where
+  symm _ _ h := (h (Subsingleton.elim _ _)).elim
+  homogeneous _ _ h := (h (Subsingleton.elim _ _)).elim
+  unit_coeff _ _ h := (h (Subsingleton.elim _ _)).elim
+
+private theorem qsymm : KLRSymm (fun _ _ : Unit => (0 : MvPolynomial (Fin 2) ℚ)) :=
+  fun _ _ hab => (hab (Subsingleton.elim _ _)).elim
+
+private abbrev labels : Fin 1 → Unit →₀ ℕ := fun _ => Finsupp.single () 1
+private abbrev labelsc : Fin 2 → Unit →₀ ℕ := fun _ => Finsupp.single () 1
+
+/-- Theorem 4.31: the conjugate of the crossing on `𝔈_i²` is the crossing on `𝔉_i²`. -/
+example := CupCap.blackEFAdjunction_conjugate_cross (k := ℚ)
+  (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) labels () 0 _ rouquierZero qsymm
+
+@[instance_reducible] private def smallDerived (R : Type) [Ring R] :
+    HasDerivedCategory.{0} (ModuleCat.{0} R) :=
+  _root_.DerivedCategory.smallModuleCat R
+
+attribute [local instance] smallDerived
+
+/-- The same on derived categories of dg modules. -/
+example :=
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ
+    (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) labels (0 : Multiset Unit))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ
+    (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) labels
+      ((Singleton.singleton () : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ
+    (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) labels
+      ((Singleton.singleton () : Multiset Unit) +
+        ((Singleton.singleton () : Multiset Unit) + 0)))ᵐᵒᵖ
+  CupCap.dgBlackFCrossMate_eq_dgBlackFCross (Q := fun _ _ => (0 : MvPolynomial (Fin 2) ℚ))
+    (Λ := labels) 0 () _ rouquierZero qsymm
+
+/-- The `λ⁺` side on derived categories of dg modules. -/
+example :=
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ
+    (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) labels (0 : Multiset Unit))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ
+    (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) labels
+      ((Singleton.singleton () : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ
+    (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) labels
+      ((Singleton.singleton () : Multiset Unit) +
+        ((Singleton.singleton () : Multiset Unit) + 0)))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ
+    (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1))
+      ((0 : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ
+    (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1))
+      (((Singleton.singleton () : Multiset Unit) + 0) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ
+    (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1))
+      (((Singleton.singleton () : Multiset Unit) +
+        ((Singleton.singleton () : Multiset Unit) + 0)) + 0))ᵐᵒᵖ
+  CupCap.dgPlusFCrossMate_eq_dgPlusFCross (k := ℚ)
+    (Q := fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) (Λ := labels) (Λc := labelsc) (j := 0)
+    (hj := Nat.zero_le 1) (ν₀ := 0) 0 () _ rouquierZero qsymm
+
+end NonVacuity.FCrossDirect
+end
+
+end NonVacuityFCrossDirectSection
+
+/-! Non-vacuity examples for Webster Prop 7.5 on L_μ (A₁, μ = 2ϖ). -/
+section NonVacuityProp75Section
+
+/-! Non-vacuity checks for Webster, arXiv:1309.3796v3, Proposition 7.5 (class of `L_μ`), in type
+`A₁` with `μ = 2ϖ` and `w₀ = s` (coevaluation word `[(i, 2)]`): every hypothesis proved, except
+the route identification `Φ` of `TensorSpace (μ, μ*)` with `V_μ ⊗ V_{μ*}` (not constructed). -/
+
+open Categorification QuantumGroup KLR Stendhal Stendhal.CupCap Stendhal.FirstWeight
+
+noncomputable section
+
+attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
+
+namespace NonVacuityProp75
+
+private theorem rouquierZero :
+    KLR.IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit))
+      (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) where
+  symm _ _ h := (h (Subsingleton.elim _ _)).elim
+  homogeneous _ _ h := (h (Subsingleton.elim _ _)).elim
+  unit_coeff _ _ h := (h (Subsingleton.elim _ _)).elim
+
+private abbrev datum := UDot.sl2RootDatum
+
+private theorem regular : (CycKLR.projectiveRootDatum datum).IsXRegular := by
+  change LinearIndependent ℤ (CycKLR.projectiveRootDatum datum).root
+  rw [linearIndependent_unique_iff]
+  intro h
+  have hh := congrArg (fun f : ℤ →+ ℤ => f 1) h
+  change (1 : ℤ) * 2 = 0 at hh
+  omega
+
+private theorem dominantTwo : ∀ i, ((2 : ℕ) : ℤ) = datum.pair (datum.iY i) 2 := by
+  intro i
+  change 2 = (1 : ℤ) * 2
+  decide
+
+private def A : Matrix Unit Unit ℤ := fun _ _ => 2
+
+private theorem finiteCartan : A.IsFiniteCartan where
+  diag _ := rfl
+  offDiag_nonpos i j hij := (hij (Subsingleton.elim i j)).elim
+  zero_comm _ _ := Iff.rfl
+  exists_posDef := by
+    refine ⟨fun _ => 1, fun _ => one_pos, ?_⟩
+    have h : Matrix.diagonal (fun _ : Unit => (1 : ℤ)) * A = Matrix.diagonal fun _ => 2 := by
+      ext i j
+      cases i; cases j
+      simp [A, Matrix.mul_apply]
+    rw [h, Matrix.posDef_diagonal_iff]
+    intro _
+    norm_num
+
+private abbrev P := Matrix.Realization.std A ℝ
+private abbrev weight : P.integralWeights := ⟨P.root (), P.root_mem_integralWeights ()⟩
+
+private theorem dominant : P.IsDominantIntegral weight := by
+  intro i
+  cases i
+  refine ⟨2, ?_⟩
+  change P.root () (P.coroot ()) = (2 : ℝ)
+  rw [P.root_coroot]
+  rfl
+
+private abbrev P' :
+    Matrix.Realization (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.cartanMatrix
+    ℝ (Matrix.Realization.StdSpace A ℝ) := P
+
+private instance : Finite (P'.weylGroup
+    (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix) :=
+  P.finite_weylGroup finiteCartan
+
+private theorem reduced : (P'.coxeterSystem
+    (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix
+    ).IsReduced ([()] : List Unit).reverse := by
+  simp [CoxeterSystem.IsReduced, CoxeterSystem.length_simple]
+
+private theorem longest : ∀ i, (P'.coxeterSystem
+    (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix
+    ).IsLeftDescent ((P'.coxeterSystem
+    (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix
+    ).wordProd ([()] : List Unit).reverse) i := by
+  intro i
+  cases i
+  simp [CoxeterSystem.IsLeftDescent]
+
+private theorem matchWeight : ∀ i, (weight : Module.Dual ℝ _) (P'.coroot i) =
+    ((datum.pair.flip 2 ((CycKLR.projectiveRootDatum datum).coroot i) : ℤ) : ℝ) := by
+  intro i
+  cases i
+  change P.root () (P.coroot ()) = (2 : ℝ)
+  rw [P.root_coroot]
+  rfl
+
+private abbrev dw₀ : List (Unit × ℕ) :=
+  coevaluationDividedWord
+    (P'.cartanDatum
+      (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix)
+    (weight : P'.integralWeights) [()]
+
+private abbrev Λ₀ : Fin 2 → Unit →₀ ℕ :=
+  CycKLR.coevaluationLabels (fun _ => 2) datum 2 (KLRAlgebra.expandDiv dw₀ : Multiset Unit)
+
+private abbrev R := CycKLR.projectiveRootDatum datum
+
+/-- The red weights `(λ, λ*)` read off the labels (the coroot of `sl₂` is `1`). -/
+private abbrev wt : Fin 2 → LieLean.QuantumGroup.GrandLoop.Dom R := fun r =>
+  ⟨((Λ₀ r () : ℕ) : ℤ) • AddMonoidHom.id ℤ, fun i => by
+    cases i
+    change (0 : ℤ) ≤ ((Λ₀ r () : ℕ) : ℤ) * (1 : ℤ)
+    positivity⟩
+
+private theorem hwt : ∀ r i, ((Λ₀ r i : ℕ) : ℤ) = (wt r).1 (R.coroot i) := by
+  intro r i
+  cases i
+  change ((Λ₀ r () : ℕ) : ℤ) = ((Λ₀ r () : ℕ) : ℤ) * (1 : ℤ)
+  ring
+
+private instance (ν : Multiset Unit) : Module.Finite ℚ
+    (TensorProductAlgebra ℚ (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) Λ₀ ν)ᵐᵒᵖ :=
+  tensorProductAlgebra_op_finite Λ₀ rouquierZero ν
+
+/-- The hypotheses of Lemma 7.3 for the coevaluation word of `w₀ = s`. -/
+private theorem wrapHyp : type_of% (wrapHeadHypotheses_coevaluation rouquierZero (fun _ => 2)
+    datum 2 dominantTwo regular P' weight dominant matchWeight [()] reduced longest) :=
+  wrapHeadHypotheses_coevaluation rouquierZero (fun _ => 2) datum 2
+    dominantTwo regular P' weight dominant matchWeight [()] reduced longest
+
+/-- `L_{2ϖ}` as a finite-dimensional graded right module. -/
+example := coevaluationHeadGFin rouquierZero (fun _ => 2) datum 2 dw₀
+
+/-- The class functional of `L_{2ϖ}` vanishes on `F`-images (proof of Prop 7.5, Lemma 7.3). -/
+example := classFunctional_coevaluationHead_comp_F rouquierZero (fun _ => 2) datum 2 dw₀ regular
+  wt hwt ()
+
+/-- `gdim HOM(P⁰, L_{2ϖ}) = 1`. -/
+example := gdimPoly_idem_coevaluationHead rouquierZero (fun _ => 2) datum 2 dw₀ wrapHyp.1
+  wrapHyp.2.1 wrapHyp.2.2.1 wrapHyp.2.2.2
+
+/-- The class functional of `L_{2ϖ}` is `1` at the wrap projective. -/
+example := classFunctional_coevaluationHead_wrapProjective rouquierZero (fun _ => 2) datum 2 dw₀
+  wrapHyp.1 wrapHyp.2.1 wrapHyp.2.2.1 wrapHyp.2.2.2 regular wt hwt
+
+/-- Proposition 7.5 in functional form, with the route identification `Φ` as input. -/
+example := @classFunctional_coevaluationHead_eq_quantumTrace_longest
+example := @classFunctional_coevaluationHead_eq_quantumTrace
+example := @classFunctional_coevaluationHead_eq_smul_quantumTrace
+example := @classFunctional_eq_smul_quantumTrace
+example := @classFunctional_K
+
+/-- The first red weight is `μ = 2ϖ`: `⟨α^∨, μ⟩ = 2`. -/
+private theorem hm : ∀ j, (weight : Module.Dual ℝ _) (P'.coroot j) =
+    (((wt 0).1 (R.coroot j) : ℤ) : ℝ) := by
+  intro j
+  cases j
+  change P.root () (P.coroot ()) = ((((Λ₀ 0 () : ℕ) : ℤ) * (1 : ℤ) : ℤ) : ℝ)
+  rw [P.root_coroot]
+  simp [Λ₀, CycKLR.coevaluationLabels, A]
+
+/-- Task-1 identity in the example: `μ + μ* = Σ_{i ∈ ν} α_i`. -/
+example := add_dualWeight_eq_rootSum_coevaluationDividedWord P' weight dominant [()] reduced
+  longest (wt 0) hm
+
+/-- The second red weight is `μ* = dualWeight μ`. -/
+private theorem hwt₁ : wt 1 = QuantumDual.dualWeight P' (wt 0) weight dominant hm [()] reduced
+    longest := by
+  have hsum := add_dualWeight_eq_rootSum_coevaluationDividedWord P' weight dominant [()] reduced
+    longest (wt 0) hm
+  have hnn := (QuantumDual.dualWeight P' (wt 0) weight dominant hm [()] reduced longest).2 ()
+  generalize QuantumDual.dualWeight P' (wt 0) weight dominant hm [()] reduced longest = D
+    at hsum hnn ⊢
+  have hroot : R.rootSum (KLRAlgebra.expandDiv dw₀ : Multiset Unit).toFinsupp =
+      ((KLRAlgebra.expandDiv dw₀).length : ℤ) • R.root () := by
+    rw [LusztigCartanDatum.RootDatum.rootSum, Finsupp.sum_fintype _ _ (by simp),
+      Fintype.sum_unique, Multiset.toFinsupp_apply,
+      Multiset.count_eq_card.2 (fun a _ => Subsingleton.elim a ()), Multiset.coe_card,
+      natCast_zsmul]
+  have hR1 : R.root () 1 = 2 := by
+    change (1 : ℤ) * 2 = 2
+    rfl
+  have hw0 : (wt 0).1 1 = 2 := by
+    change ((Λ₀ 0 () : ℕ) : ℤ) * 1 = 2
+    simp [Λ₀, CycKLR.coevaluationLabels]
+  have h1 : (wt 0).1 1 + D.1 1 = ((KLRAlgebra.expandDiv dw₀).length : ℤ) * 2 := by
+    have h := congrArg (fun f : ℤ →+ ℤ => f 1) hsum
+    simp only [AddMonoidHom.add_apply, hroot, AddMonoidHom.smul_apply, hR1, smul_eq_mul] at h
+    exact h
+  have hD : 0 ≤ D.1 1 := hnn
+  apply Subtype.ext
+  apply AddMonoidHom.ext_int
+  change ((Λ₀ 1 () : ℕ) : ℤ) * 1 = D.1 1
+  have hlab : ((Λ₀ 1 () : ℕ) : ℤ) =
+      max (((KLRAlgebra.expandDiv dw₀).length : ℤ) * 2 - 2) 0 := by
+    simp [Λ₀, CycKLR.coevaluationLabels, CycKLR.dualRedLabel, UDot.sl2RootDatum]
+  rw [mul_one, hlab, max_eq_left (by omega)]
+  omega
+
+/-- **Prop 7.5 for `L_{2ϖ}` without the weight hypothesis**, applied to the example data; only
+the route identification `Φ`, `hΦ`, `hΦP` remains an input. -/
+example := classFunctional_coevaluationHead_eq_quantumTrace_longest rouquierZero (fun _ => 2)
+  datum 2 dominantTwo regular P' weight dominant matchWeight [()] reduced longest
+  regular wt hwt (wt 0) hm rfl hwt₁
+
+/-- `gdim (e(s) T ⊗ L̇) = gdim (L e(s))` for the example. -/
+example := gdimPoly_rightSequence_tensorDot (C := CartanDatum.ofGraph (⊥ : SimpleGraph Unit))
+  rouquierZero Λ₀ _ (coevaluationHeadGFin rouquierZero (fun _ => 2) datum 2 dw₀)
+
+/-- Prop 7.5, evaluation half, applied to the example data. -/
+example := tensorDot_coevaluationHead_rightSequence_eq_quantumTrace rouquierZero (fun _ => 2)
+  datum 2 dominantTwo regular P' weight dominant matchWeight [()] reduced longest
+  regular wt hwt (wt 0) hm rfl hwt₁
+
+end NonVacuityProp75
+
+end
+
+end NonVacuityProp75Section

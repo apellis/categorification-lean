@@ -114,6 +114,13 @@ theorem StandardStratification.isZero_sub_of_forall_ne
 
 end Stratum
 
+/-- **Equal stratified labellings have equivalent strata**: the identity, along `S = S'`. -/
+def StratifiedLabelling.subEquivOfEq {C : Type u} [Category.{v} C] [Abelian C] {Ξ : Type w}
+    [PartialOrder Ξ] {S S' : StratifiedLabelling C Ξ} (h : S = S') (ξ : Ξ) :
+    S.stratification.Sub ξ ≌ S'.stratification.Sub ξ := by
+  subst h
+  exact CategoryTheory.Equivalence.refl
+
 /-! ### The blocks of a root tuple -/
 
 section Blocks
@@ -429,9 +436,9 @@ def websterWeightStratumEquivalence {Λ₀ : X} (hsum : ∑ j, Λw j = Λ₀) (x
   have hν : hne.some.1 = blockPrefix (rootTupleBlocks α) (ℓ + 1) :=
     congrArg Subtype.val (Subsingleton.elim hne.some
       ⟨_, (blockWeight_blockPrefix_rootTupleBlocks RD Λw hsum α).trans h⟩)
-  unfold websterWeightStratification
-  rw [dite_eq_left_of_eq_true (eq_true hne)]
-  exact websterTupleStratumEquivalenceOfEq Λ hR hQ Λw hlead hdeg hΛ α hν
+  haveI := fun β : WeightBlocks RD Λ₀ x => isNoetherianRing_tensorProductAlgebra_op Λ hR β.1
+  exact (StratifiedLabelling.subEquivOfEq (dite_eq_left_of_eq_true (eq_true hne)) α).trans
+    (websterTupleStratumEquivalenceOfEq Λ hR hQ Λw hlead hdeg hΛ α hν)
 
 omit [Fact (LinearIndependent ℤ RD.iX)] in
 include hΛ in

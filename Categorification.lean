@@ -3607,3 +3607,4 @@ import Categorification.Algebra.Graded.InductionAlongGrading
 import Categorification.WeightedKLR.RedStrands.GradedBlackInductionLayer
 import Categorification.WeightedKLR.RedStrands.GradedLastIndQuotient
 import Categorification.WeightedKLR.RedStrands.GradedFirstIndDelta
+import Categorification.KLR.IndFirstSlideGraded

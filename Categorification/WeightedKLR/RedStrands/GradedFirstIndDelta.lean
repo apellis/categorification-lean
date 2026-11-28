@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Categorification.WeightedKLR.RedStrands.GradedLastIndQuotient
 import Categorification.WeightedKLR.RedStrands.LastRedLayerGrading
 import Categorification.WeightedKLR.RedStrands.StendhalTensorGrading
+import Categorification.KLR.IndFirstSlideGraded
 
 /-!
 # The left map of (7.25) is homogeneous
@@ -177,9 +178,8 @@ theorem firstIndShuffle_tmul_mem_grade (N : GFin (Fgr θ β)) {a : ℤ}
     (parabolicAffine_mem_grade Λ G ((Si i) + θ) β (show r.val ∈ G.grade _ c from hr))
     (firstIndLeftMap_mem_grade Λ G i θ β hQ N hG hy)
 
-/-- **`δ₁ : S(₁Fᵢ N) → Fᵢ S(N)` is homogeneous of the degree of the crossing `G`**
-(Webster, arXiv:1309.3796v3, proof of Proposition 5.5 and (7.25)). -/
-theorem firstIndDelta_mem_grade [Module.Finite k (parabolicFactorAlgebra Q Λ θ ({i} + β))]
+/-- `δ₁ : S(₁Fᵢ N) → Fᵢ S(N)` raises degrees by the degree of the crossing `G`. -/
+theorem firstIndDelta_mem_grade_of_mem [Module.Finite k (parabolicFactorAlgebra Q Λ θ ({i} + β))]
     (N : GFin (Fgr θ β)) {a : ℤ}
     (hG : firstG S Aₚ Aₗ (Sum.inl i : I ⊕ Fin (ℓ + 1)) ∈ G.grade _ a) {d : ℤ}
     {x : FirstIndStandardT Q Λ i θ β N.carrier hQ}
@@ -196,5 +196,17 @@ theorem firstIndDelta_mem_grade [Module.Finite k (parabolicFactorAlgebra Q Λ θ
       exact firstIndShuffle_tmul_mem_grade Λ G i θ β hQ N hG hr hy) hz
   rw [Graded.mem_shift, sub_neg_eq_add] at this
   exact this
+
+/-- **`δ₁ : S(₁Fᵢ N) → Fᵢ S(N)` is homogeneous** (Webster, arXiv:1309.3796v3, proof of
+Proposition 5.5 and (7.25)): for symmetric crossing degrees it raises degrees by
+`∑_{x} deg ψ(i, x)`, the sum over the labels `x` of the last block (its red strand and the black
+strands `β`). -/
+theorem firstIndDelta_mem_grade [Module.Finite k (parabolicFactorAlgebra Q Λ θ ({i} + β))]
+    (hsymm : ∀ a b, G.degΨ a b = G.degΨ b a) (N : GFin (Fgr θ β)) {d : ℤ}
+    {x : FirstIndStandardT Q Λ i θ β N.carrier hQ}
+    (hx : x ∈ (firstIndStandardTGFin Λ G i θ β hQ N).grading d) :
+    firstIndDelta Q Λ i θ β N.carrier hQ x ∈ (lastIndFGFin Λ G i θ β hQ N).grading
+      (d + (Multiset.map (fun x => G.degΨ (Sum.inl i) x) Aₗ).sum) :=
+  firstIndDelta_mem_grade_of_mem Λ G i θ β hQ N (firstG_mem_grade G Aₚ Aₗ _ hsymm) hx
 
 end Categorification.Stendhal

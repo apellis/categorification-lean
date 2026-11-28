@@ -983,7 +983,12 @@ gap: it claims that the other composition factors of `Ind(ẽ_i^a L ⊠ L(i^a)) 
 `L` in the string order, but for `sl_3` with `Λ = ω_i + ω_j` the module `F_j L(i)` has
 composition factors `L(ij)`, `L(ij){2}`, `L(ji){1}`, `L(ji){3}` and `F_i L(j)` contains `L(ij){1}`,
 so neither simple is smaller than the other. In this example the extra factors are positive
-shifts, which the bootstrapping lemma handles; a general argument is being researched.
+shifts, which the bootstrapping lemma handles. They are not positive in general: for affine
+`sl₂`, `λ = 2Λ_0`, `β = 2δ`, `Q_{01} = u² + v²` (characteristic `0` or `2`, outside Webster's
+mixed setting) a kernel factor other than the head sits in the head's degree. There, integer
+shifts of the simples make every kernel factor positive, so the bootstrapping lemma still
+applies, and computed minimal resolutions confirm `C↑`. No general argument is known
+(ERRATA 14).
 
 Prop 5.26 (v3; v2 Prop 5.24): the `Ext` vanishing behind the semi-orthogonal decomposition is
 proved for Rouquier parameters (`StandardExtVanishing.lean`): `Extⁿ(S_t, S_s) = 0` when `t` is

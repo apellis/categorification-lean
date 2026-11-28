@@ -9,20 +9,24 @@ import Categorification.Algebra.Graded.ProjectiveCover
 
 Let `A` be a `ℤ`-graded algebra and `M`, `N` graded `A`-modules. Every `A`-linear map
 `f : M → N` (not necessarily degree-preserving) has homogeneous components
-`f_d : M_j → N_{j-d}`, `x ↦ (f x)_{j - d}` (`homComponent`), which are again `A`-linear, and when
+`f_d : M_j → N_{j-d}`, `x ↦ (f x)_{j - d}` (`shiftComponent`), which are again `A`-linear, and when
 `M` and `N` are concentrated in finitely many degrees, `f = ∑_d f_d` over a finite set of degrees
-(`eq_sum_homComponent`). This is the decomposition `Hom_A(M, N) = ⊕_d HOM(M, N)_d` of
+(`eq_sum_shiftComponent`). This is the decomposition `Hom_A(M, N) = ⊕_d HOM(M, N)_d` of
 Khovanov–Lauda I (arXiv:0803.4121v2, §2.5) for finite-dimensional graded modules, used to compare
 ungraded and graded projective modules over a finite-dimensional graded algebra (the cyclotomic
 algebras of Kang–Kashiwara, arXiv:1102.4677v4, and Webster, arXiv:1309.3796v3, §3.4).
 
+`Graded.homComponent` (`Algebra/Graded/Duality.lean`) is the component raising degrees by `d`,
+bundled as a `k`-linear map on `Hom`; `shiftComponent d` is defined as the degree-zero part of
+`f : M → N{d}`, the form taken by `GProj.IsIndec.ker_le_ker`.
+
 ## Main definitions and results
 
-* `homComponent 𝒜 ℳ 𝒩 d f`: the component of `f` lowering degrees by `d`;
-  `homComponent_apply_of_mem`, `homComponent_mem`.
+* `shiftComponent 𝒜 ℳ 𝒩 d f`: the component of `f` lowering degrees by `d`;
+  `shiftComponent_apply_of_mem`, `shiftComponent_mem`.
 * `eq_sum_decompose_of_bot`: an element is the sum of its components over a set of degrees
   outside which the grading vanishes.
-* `eq_sum_homComponent`: `f = ∑_d f_d` for modules concentrated in finitely many degrees.
+* `eq_sum_shiftComponent`: `f = ∑_d f_d` for modules concentrated in finitely many degrees.
 -/
 
 noncomputable section
@@ -40,23 +44,23 @@ variable {k : Type*} [Field k] {A : Type*} [Ring A] [Algebra k A] (𝒜 : ℤ �
 
 /-- The **homogeneous component** of degree `-d` of an `A`-linear map: `x ∈ M_j ↦ (f x)_{j-d}`,
 the degree-preserving part of `f` viewed as a map `M → N{d}`. -/
-def homComponent (d : ℤ) (f : M →ₗ[A] N) : M →ₗ[A] N :=
+def shiftComponent (d : ℤ) (f : M →ₗ[A] N) : M →ₗ[A] N :=
   degZero 𝒜 ℳ (shift 𝒩 d) f
 
 variable {ℳ 𝒩}
 
-/-- `homComponent d f x = (f x)_{j - d}` for `x ∈ M_j`. -/
-theorem homComponent_apply_of_mem (d : ℤ) (f : M →ₗ[A] N) {x : M} {j : ℤ} (hx : x ∈ ℳ j) :
-    homComponent 𝒜 ℳ 𝒩 d f x = decompose 𝒩 (f x) (j - d) := by
-  rw [homComponent, degZero_apply_of_mem 𝒜 f hx]
+/-- `shiftComponent d f x = (f x)_{j - d}` for `x ∈ M_j`. -/
+theorem shiftComponent_apply_of_mem (d : ℤ) (f : M →ₗ[A] N) {x : M} {j : ℤ} (hx : x ∈ ℳ j) :
+    shiftComponent 𝒜 ℳ 𝒩 d f x = decompose 𝒩 (f x) (j - d) := by
+  rw [shiftComponent, degZero_apply_of_mem 𝒜 f hx]
   have h := decompose_shift 𝒩 d (f x) (j - d)
   rw [sub_add_cancel] at h
   exact h
 
-/-- `homComponent d f` maps `M_j` into `N_{j - d}`. -/
-theorem homComponent_mem (d : ℤ) (f : M →ₗ[A] N) {x : M} {j : ℤ} (hx : x ∈ ℳ j) :
-    homComponent 𝒜 ℳ 𝒩 d f x ∈ 𝒩 (j - d) := by
-  rw [homComponent_apply_of_mem 𝒜 d f hx]
+/-- `shiftComponent d f` maps `M_j` into `N_{j - d}`. -/
+theorem shiftComponent_mem (d : ℤ) (f : M →ₗ[A] N) {x : M} {j : ℤ} (hx : x ∈ ℳ j) :
+    shiftComponent 𝒜 ℳ 𝒩 d f x ∈ 𝒩 (j - d) := by
+  rw [shiftComponent_apply_of_mem 𝒜 d f hx]
   exact (decompose 𝒩 (f x) (j - d)).2
 
 omit [IsScalarTower k A N] in
@@ -77,14 +81,14 @@ theorem eq_sum_decompose_of_bot {T : Finset ℤ} (hT : ∀ e ∉ T, 𝒩 e = ⊥
 
 /-- **An `A`-linear map is the sum of its homogeneous components** when `M` and `N` are
 concentrated in the finite sets of degrees `S` and `T`. -/
-theorem eq_sum_homComponent {S T : Finset ℤ} (hS : ∀ j ∉ S, ℳ j = ⊥)
+theorem eq_sum_shiftComponent {S T : Finset ℤ} (hS : ∀ j ∉ S, ℳ j = ⊥)
     (hT : ∀ e ∉ T, 𝒩 e = ⊥) (f : M →ₗ[A] N) :
-    f = ∑ d ∈ (S ×ˢ T).image (fun p => p.1 - p.2), homComponent 𝒜 ℳ 𝒩 d f := by
+    f = ∑ d ∈ (S ×ˢ T).image (fun p => p.1 - p.2), shiftComponent 𝒜 ℳ 𝒩 d f := by
   classical
   refine linearMap_ext_of_homogeneous (ℳ := ℳ) fun j x hx => ?_
   rw [LinearMap.sum_apply]
   by_cases hj : j ∈ S
-  · simp_rw [homComponent_apply_of_mem 𝒜 _ f hx]
+  · simp_rw [shiftComponent_apply_of_mem 𝒜 _ f hx]
     conv_lhs => rw [eq_sum_decompose_of_bot hT (f x)]
     set D := (S ×ˢ T).image (fun p => p.1 - p.2)
     have hinj : Set.InjOn (fun d => j - d) D := fun a _ b _ h => by

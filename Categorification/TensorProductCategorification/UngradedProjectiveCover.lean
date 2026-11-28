@@ -14,7 +14,7 @@ indecomposable object of `A-pmod` with graded simple top `π : P_b → S_b`. For
 `ker π` is the unique maximal submodule of `P_b`: every ungraded simple module is the underlying
 module of a graded simple one (`Stendhal.exists_indecClass_of_simple`), and every `A`-linear map
 from `P_b` to a graded simple module is the sum of its homogeneous components
-(`Graded.eq_sum_homComponent`), each of which kills `ker π` (`GProj.IsIndec.ker_le_ker`).
+(`Graded.eq_sum_shiftComponent`), each of which kills `ker π` (`GProj.IsIndec.ker_le_ker`).
 Hence `P_b` stays indecomposable without the grading, and `π` is a projective cover of the simple
 module `S_b`.
 
@@ -72,9 +72,9 @@ theorem ker_topMap_le_ker_of_top (b b' : GProj.IndecClass 𝒜) (φ : b.rep.carr
     by_contra h
     exact hj ((Set.Finite.mem_toFinset _).2 h)
   intro x hx
-  rw [LinearMap.mem_ker, eq_sum_homComponent 𝒜 hS hT φ, LinearMap.sum_apply]
+  rw [LinearMap.mem_ker, eq_sum_shiftComponent 𝒜 hS hT φ, LinearMap.sum_apply]
   refine Finset.sum_eq_zero fun d _ => ?_
-  by_cases h0 : homComponent 𝒜 b.rep.grading b'.top.grading d φ = 0
+  by_cases h0 : shiftComponent 𝒜 b.rep.grading b'.top.grading d φ = 0
   · rw [h0, LinearMap.zero_apply]
   · exact b.isIndec_rep.ker_le_ker ((GProj.IndecClass.isGradedSimple_top b').shift d)
       (GProj.IndecClass.preservesGrading_topMap b) (GProj.IndecClass.topMap_ne_zero b)

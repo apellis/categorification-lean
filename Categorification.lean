@@ -3606,3 +3606,4 @@ import Categorification.WeightedKLR.RedStrands.StandardClassK0
 import Categorification.Algebra.Graded.InductionAlongGrading
 import Categorification.WeightedKLR.RedStrands.GradedBlackInductionLayer
 import Categorification.WeightedKLR.RedStrands.GradedLastIndQuotient
+import Categorification.WeightedKLR.RedStrands.GradedFirstIndDelta

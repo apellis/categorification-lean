@@ -132,12 +132,12 @@ theorem castTensorProductAlgebra_mem_grade {k : Type} [CommRing k]
   subst h
   exact hx
 
-instance standardT_isScalarTower (N : Type) [AddCommGroup N] [Module k N]
+instance isScalarTower_parabolicStandardT (N : Type) [AddCommGroup N] [Module k N]
     [Module (parabolicFactorAlgebra Q Λ θ β) N] [IsScalarTower k (parabolicFactorAlgebra Q Λ θ β) N] :
     IsScalarTower k (TensorProductAlgebra k Q Λ (θ + β)) (ParabolicStandardT Q Λ θ β N hQ) :=
   ⟨fun c t y => DFunLike.congr_fun (map_smul (parabolicStandardAction Q Λ θ β N hQ) c t) y⟩
 
-instance firstIndStandardT_isScalarTower (N : Type) [AddCommGroup N] [Module k N]
+instance isScalarTower_firstIndStandardT (N : Type) [AddCommGroup N] [Module k N]
     [Module (parabolicFactorAlgebra Q Λ θ β) N] [IsScalarTower k (parabolicFactorAlgebra Q Λ θ β) N] :
     IsScalarTower k (TensorProductAlgebra k Q Λ ((Si i) + (θ + β)))
       (FirstIndStandardT Q Λ i θ β N hQ) :=
@@ -147,7 +147,7 @@ instance firstIndStandardT_isScalarTower (N : Type) [AddCommGroup N] [Module k N
     rw [map_smul, map_smul]
     rfl⟩
 
-instance lastIndStandardT_isScalarTower (N : Type) [AddCommGroup N] [Module k N]
+instance isScalarTower_lastIndStandardT (N : Type) [AddCommGroup N] [Module k N]
     [Module (parabolicFactorAlgebra Q Λ θ β) N] [IsScalarTower k (parabolicFactorAlgebra Q Λ θ β) N] :
     IsScalarTower k (TensorProductAlgebra k Q Λ ((Si i) + (θ + β)))
       (LastIndStandardT Q Λ i θ β N hQ) :=

@@ -287,3 +287,22 @@ projective, so `M_N ≅ M_λ`.
 `Stendhal.ext_coevaluationHead`, `Stendhal.ext_coevaluationHead_of_rouquier`.
 
 **Roadmap.** No open item.
+
+### 13. Proposition 7.5, proof
+
+Locator: arXiv:1309.3796v3, §7.1, proof of Proposition 7.5.
+
+**Printed.** To compute the coefficient of `v_l ⊗ v_h` in the image of the invariant vector,
+the proof moves the lowering element `F_{iλ}` from the first tensor factor to the second as
+`S(F_{iλ})`, `S` the antipode.
+
+**Correction.** For an invariant vector `t` of `V ⊗ W`, `(u ⊗ 1) t = (1 ⊗ S⁻¹(u)) t` (apply
+`S⁻¹` to the antipode axiom), so the element on the second factor is `S⁻¹(F_{iλ})`. For `sl₂`
+and `μ = ϖ` the two choices give `−q⁻¹` and `−q`; only `S⁻¹` agrees with the invariant vector.
+This is a misprint in the proof only: the printed value
+`(−1)^{2ρ^∨(λ)} q^{−2⟨λ,ρ⟩}` of the scalar and the statement of Proposition 7.5 are unchanged.
+
+**Declarations.** `Categorification.Stendhal.QuantumDual.dualLowestScalar_eq_webster` (the
+printed value of the scalar).
+
+**Roadmap.** No open item.

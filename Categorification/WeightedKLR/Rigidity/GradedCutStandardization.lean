@@ -20,10 +20,11 @@ The partial standardization at a cut (`CutStandard`) of a module `N` over
 `T^{λ_1…λ_a}(θ) ⊗ T^{λ_{a+1}…λ_{a+r}}(β)` is the affine induced module modulo the part
 supported on loadings with red strands out of order. For a finite graded `N` (with the
 tensor product of the diagram gradings of the two blocks, restricted from the grading `G` of
-all strands) it is a finite graded module over `T^λ(θ + β)` (`cutStandardGFin`). This is the
-graded standardization of `GradedStandardization` (one red strand in the second block, whose
-algebra is the cyclotomic quotient) for an arbitrary number `r` of red strands in the second
-block. At an ordered loading its graded dimension is the sum over the shuffles of the input
+all strands) it is a finite graded module over `T^λ(θ + β)` (`cutStandardGFin`). It is built
+as the graded standardization of `GradedStandardization` (`standardizationGFin`, one red strand
+in the second block, presented there by the cyclotomic quotient), with an arbitrary number `r`
+of red strands in the second block; no comparison of the two for `r = 1` is made here. At an
+ordered loading its graded dimension is the sum over the shuffles of the input
 dimensions with the affine shuffle degrees (`gdimPoly_cutStandardization`), and for an
 external tensor product `X ⊠ Y` the sum of products of the dimensions of `X` and `Y` at the
 two split loadings (`gdimPoly_cutStandardization_extTensor`): Khovanov–Lauda I,

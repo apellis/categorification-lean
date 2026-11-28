@@ -364,4 +364,5 @@ unshifted reading does not give `qtr_μ`), `Stendhal.CupCap.traceFunctional_coev
 (the corrected trace half, for `L_μ` with a finite graded projective resolution).
 
 **Roadmap.** Proposition 7.20, trace half, for `L_μ` without a finite resolution (`μ` not
-minuscule, e.g. `sl₂`, `μ = 2ϖ`): open.
+minuscule, e.g. `sl₂`, `μ = 2ϖ`, where `L_μ` has infinite projective dimension:
+`Stendhal.CupCap.not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two`): open.

@@ -18,7 +18,6 @@ bundles it as an object of `GFin` over the opposite grading (finite-dimensional 
 
 * `headGradeSubmodule`: the degree components as `k`-subspaces.
 * `headGFin`: the bundled finite-dimensional graded right module, for `A` finite over `k`.
-* `cut_smul_head_eq_zero`: the cut idempotents kill the head: `v c_j = 0`.
 -/
 
 noncomputable section
@@ -100,16 +99,6 @@ of Lemma 7.3, with the grading `headGrade`). -/
 def headGFin (he : IsIdempotentElem e) [Module.Finite k A] : GFin (oppositeGrade 𝒜) :=
   { toGMod := GMod.of (𝐇) (headGradeSubmodule 𝒜 he0 cut hcut)
     finiteDimensional := finite_head (k := k) cut he }
-
-/-- **The cut idempotents kill the head**: `v c_j = 0` in `e A ⧸ trace`. -/
-theorem cut_smul_head_eq_zero (hc : ∀ j, IsIdempotentElem (cut j)) (j : J) (v : 𝐇) :
-    op (cut j) • v = 0 := by
-  induction v using Submodule.Quotient.induction_on with
-  | H x =>
-    rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
-    refine Submodule.subset_span ⟨j, ?_⟩
-    change x.val * cut j * cut j = x.val * cut j
-    rw [mul_assoc, (hc j).eq]
 
 end HeadModule
 

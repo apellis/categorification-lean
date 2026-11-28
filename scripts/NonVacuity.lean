@@ -16471,3 +16471,279 @@ end NonVacuityResolutionLattice
 end
 
 end NonVacuityResolutionLatticeBlock
+
+section NonVacuityInfiniteProjDimBlock
+
+/-! Non-vacuity checks for `CoevaluationHeadInfiniteProjDim` (and `CoevaluationHeadResolutionLattice`) (Webster, arXiv:1309.3796v3,
+Proposition 7.8 with Proposition 7.5), in type `A₁` with `μ = 2ϖ` and `w₀ = s`. Every hypothesis
+is proved except the one each statement is about (finite projective dimension of `L_{2ϖ}`, or
+non-integrality of the coevaluation vector). -/
+
+open Categorification QuantumGroup KLR KLRAlgebra Stendhal Stendhal.CupCap Stendhal.FirstWeight
+open CategoryTheory Graded DirectSum LieLean LieLean.QuantumGroup LieLean.QuantumGroup.GrandLoop LusztigF
+
+noncomputable section
+
+attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
+
+namespace NonVacuityInfiniteProjDim
+
+private theorem rouquierZero :
+    KLR.IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit))
+      (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) where
+  symm _ _ h := (h (Subsingleton.elim _ _)).elim
+  homogeneous _ _ h := (h (Subsingleton.elim _ _)).elim
+  unit_coeff _ _ h := (h (Subsingleton.elim _ _)).elim
+
+private abbrev datum := UDot.sl2RootDatum
+
+private theorem regular : (CycKLR.projectiveRootDatum datum).IsXRegular := by
+  change LinearIndependent ℤ (CycKLR.projectiveRootDatum datum).root
+  rw [linearIndependent_unique_iff]
+  intro h
+  have hh := congrArg (fun f : ℤ →+ ℤ => f 1) h
+  change (1 : ℤ) * 2 = 0 at hh
+  omega
+
+private theorem dominantTwo : ∀ i, ((2 : ℕ) : ℤ) = datum.pair (datum.iY i) 2 := by
+  intro i
+  change 2 = (1 : ℤ) * 2
+  decide
+
+private def A : Matrix Unit Unit ℤ := fun _ _ => 2
+
+private theorem finiteCartan : A.IsFiniteCartan where
+  diag _ := rfl
+  offDiag_nonpos i j hij := (hij (Subsingleton.elim i j)).elim
+  zero_comm _ _ := Iff.rfl
+  exists_posDef := by
+    refine ⟨fun _ => 1, fun _ => one_pos, ?_⟩
+    have h : Matrix.diagonal (fun _ : Unit => (1 : ℤ)) * A = Matrix.diagonal fun _ => 2 := by
+      ext i j
+      cases i; cases j
+      simp [A, Matrix.mul_apply]
+    rw [h, Matrix.posDef_diagonal_iff]
+    intro _
+    norm_num
+
+private abbrev P := Matrix.Realization.std A ℝ
+private abbrev weight : P.integralWeights := ⟨P.root (), P.root_mem_integralWeights ()⟩
+
+private theorem dominant : P.IsDominantIntegral weight := by
+  intro i
+  cases i
+  refine ⟨2, ?_⟩
+  change P.root () (P.coroot ()) = (2 : ℝ)
+  rw [P.root_coroot]
+  rfl
+
+private abbrev P' :
+    Matrix.Realization (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.cartanMatrix
+    ℝ (Matrix.Realization.StdSpace A ℝ) := P
+
+private instance : Finite (P'.weylGroup
+    (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix) :=
+  P.finite_weylGroup finiteCartan
+
+private theorem reduced : (P'.coxeterSystem
+    (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix
+    ).IsReduced ([()] : List Unit).reverse := by
+  simp [CoxeterSystem.IsReduced, CoxeterSystem.length_simple]
+
+private theorem longest : ∀ i, (P'.coxeterSystem
+    (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix
+    ).IsLeftDescent ((P'.coxeterSystem
+    (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix
+    ).wordProd ([()] : List Unit).reverse) i := by
+  intro i
+  cases i
+  simp [CoxeterSystem.IsLeftDescent]
+
+private theorem matchWeight : ∀ i, (weight : Module.Dual ℝ _) (P'.coroot i) =
+    ((datum.pair.flip 2 ((CycKLR.projectiveRootDatum datum).coroot i) : ℤ) : ℝ) := by
+  intro i
+  cases i
+  change P.root () (P.coroot ()) = (2 : ℝ)
+  rw [P.root_coroot]
+  rfl
+
+private abbrev dw₀ : List (Unit × ℕ) :=
+  coevaluationDividedWord
+    (P'.cartanDatum
+      (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix)
+    (weight : P'.integralWeights) [()]
+
+private abbrev Λ₀ : Fin 2 → Unit →₀ ℕ :=
+  CycKLR.coevaluationLabels (fun _ => 2) datum 2 (KLRAlgebra.expandDiv dw₀ : Multiset Unit)
+
+private abbrev R := CycKLR.projectiveRootDatum datum
+
+/-- The red weights `(λ, λ*)` read off the labels (the coroot of `sl₂` is `1`). -/
+private abbrev wt₂ : Fin 2 → LieLean.QuantumGroup.GrandLoop.Dom R := fun r =>
+  ⟨((Λ₀ r () : ℕ) : ℤ) • AddMonoidHom.id ℤ, fun i => by
+    cases i
+    change (0 : ℤ) ≤ ((Λ₀ r () : ℕ) : ℤ) * (1 : ℤ)
+    positivity⟩
+
+private theorem hwt₂ : ∀ r i, ((Λ₀ r i : ℕ) : ℤ) = (wt₂ r).1 (R.coroot i) := by
+  intro r i
+  cases i
+  change ((Λ₀ r () : ℕ) : ℤ) = ((Λ₀ r () : ℕ) : ℤ) * (1 : ℤ)
+  ring
+
+private instance (ν : Multiset Unit) : Module.Finite ℚ
+    (TensorProductAlgebra ℚ (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) Λ₀ ν)ᵐᵒᵖ :=
+  tensorProductAlgebra_op_finite Λ₀ rouquierZero ν
+
+/-- The hypotheses of Lemma 7.3 for the coevaluation word of `w₀ = s`. -/
+private theorem wrapHyp : type_of% (wrapHeadHypotheses_coevaluation rouquierZero (fun _ => 2)
+    datum 2 dominantTwo regular P' weight dominant matchWeight [()] reduced longest) :=
+  wrapHeadHypotheses_coevaluation rouquierZero (fun _ => 2) datum 2
+    dominantTwo regular P' weight dominant matchWeight [()] reduced longest
+
+/-- The first red weight is `μ = 2ϖ`: `⟨α^∨, μ⟩ = 2`. -/
+private theorem hm₂ : ∀ j, (weight : Module.Dual ℝ _) (P'.coroot j) =
+    (((wt₂ 0).1 (R.coroot j) : ℤ) : ℝ) := by
+  intro j
+  cases j
+  change P.root () (P.coroot ()) = ((((Λ₀ 0 () : ℕ) : ℤ) * (1 : ℤ) : ℤ) : ℝ)
+  rw [P.root_coroot]
+  simp [Λ₀, CycKLR.coevaluationLabels, A]
+
+/-- The second red weight is `μ* = dualWeight μ`. -/
+private theorem hwt₁₂ : wt₂ 1 = QuantumDual.dualWeight P' (wt₂ 0) weight dominant hm₂ [()] reduced
+    longest := by
+  have hsum := add_dualWeight_eq_rootSum_coevaluationDividedWord P' weight dominant [()] reduced
+    longest (wt₂ 0) hm₂
+  have hnn := (QuantumDual.dualWeight P' (wt₂ 0) weight dominant hm₂ [()] reduced longest).2 ()
+  generalize QuantumDual.dualWeight P' (wt₂ 0) weight dominant hm₂ [()] reduced longest = D
+    at hsum hnn ⊢
+  have hroot : R.rootSum (KLRAlgebra.expandDiv dw₀ : Multiset Unit).toFinsupp =
+      ((KLRAlgebra.expandDiv dw₀).length : ℤ) • R.root () := by
+    rw [LusztigCartanDatum.RootDatum.rootSum, Finsupp.sum_fintype _ _ (by simp),
+      Fintype.sum_unique, Multiset.toFinsupp_apply,
+      Multiset.count_eq_card.2 (fun a _ => Subsingleton.elim a ()), Multiset.coe_card,
+      natCast_zsmul]
+  have hR1 : R.root () 1 = 2 := by
+    change (1 : ℤ) * 2 = 2
+    rfl
+  have hw0 : (wt₂ 0).1 1 = 2 := by
+    change ((Λ₀ 0 () : ℕ) : ℤ) * 1 = 2
+    simp [Λ₀, CycKLR.coevaluationLabels]
+  have h1 : (wt₂ 0).1 1 + D.1 1 = ((KLRAlgebra.expandDiv dw₀).length : ℤ) * 2 := by
+    have h := congrArg (fun f : ℤ →+ ℤ => f 1) hsum
+    simp only [AddMonoidHom.add_apply, hroot, AddMonoidHom.smul_apply, hR1, smul_eq_mul] at h
+    exact h
+  have hD : 0 ≤ D.1 1 := hnn
+  apply Subtype.ext
+  apply AddMonoidHom.ext_int
+  change ((Λ₀ 1 () : ℕ) : ℤ) * 1 = D.1 1
+  have hlab : ((Λ₀ 1 () : ℕ) : ℤ) =
+      max (((KLRAlgebra.expandDiv dw₀).length : ℤ) * 2 - 2) 0 := by
+    simp [Λ₀, CycKLR.coevaluationLabels, CycKLR.dualRedLabel, UDot.sl2RootDatum]
+  rw [mul_one, hlab, max_eq_left (by omega)]
+  omega
+
+
+
+example (n : ℕ) (h : HasProjectiveDimensionLT (ModuleCat.of
+    (TensorProductAlgebra ℚ (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) Λ₀
+      (KLRAlgebra.expandDiv dw₀ : Multiset Unit))ᵐᵒᵖ
+    (coevaluationHeadGFin rouquierZero (fun _ => 2) datum 2 dw₀).carrier) n) :
+    coevaluationPairVector P' weight dominant [()] reduced longest regular wt₂ (wt₂ 0) hm₂ rfl
+      hwt₁₂ ∈ integralTensor wt₂ :=
+  coevaluationPairVector_mem_integralTensor_of_hasProjectiveDimensionLT rouquierZero
+    (fun _ => 2) datum 2 dominantTwo regular P' weight dominant matchWeight [()] reduced longest
+    regular wt₂ hwt₂ (wt₂ 0) hm₂ rfl hwt₁₂ n h
+
+example (hc : coevaluationPairVector P' weight dominant [()] reduced longest regular wt₂ (wt₂ 0)
+      hm₂ rfl hwt₁₂ ∉ integralTensor wt₂) (n : ℕ) :
+    ¬ HasProjectiveDimensionLT (ModuleCat.of
+      (TensorProductAlgebra ℚ (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) Λ₀
+        (KLRAlgebra.expandDiv dw₀ : Multiset Unit))ᵐᵒᵖ
+      (coevaluationHeadGFin rouquierZero (fun _ => 2) datum 2 dw₀).carrier) n :=
+  not_hasProjectiveDimensionLT_coevaluationHead rouquierZero (fun _ => 2) datum 2 dominantTwo
+    regular P' weight dominant matchWeight [()] reduced longest regular wt₂ hwt₂ (wt₂ 0) hm₂ rfl
+    hwt₁₂ hc n
+
+
+private theorem dividedWord : dw₀ = [((), 2)] := by
+  have h : (P'.cartanDatum (CartanDatum.ofGraph
+      (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix).coroot () weight = 2 := by
+    have h' := P'.coroot_cartanDatum_cast
+      (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).toLusztig.isGeneralizedCartan_cartanMatrix ()
+      weight
+    rw [matchWeight] at h'
+    exact_mod_cast h'
+  simp [dw₀, coevaluationDividedWord, h]
+
+/-- The coevaluation vector of `sl₂`, `μ = 2ϖ`, is not integral. -/
+example : coevaluationPairVector P' weight dominant [()] reduced longest regular wt₂ (wt₂ 0) hm₂ rfl
+    hwt₁₂ ∉ integralTensor wt₂ :=
+  coevaluationPairVector_not_mem_integralTensor P' weight dominant [()] reduced longest regular
+    (wt₂ 0) hm₂ () dividedWord wt₂ rfl hwt₁₂
+
+example (n : ℕ) : ¬ HasProjectiveDimensionLT (ModuleCat.of
+    (TensorProductAlgebra ℚ (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) Λ₀
+      (KLRAlgebra.expandDiv dw₀ : Multiset Unit))ᵐᵒᵖ
+    (coevaluationHeadGFin rouquierZero (fun _ => 2) datum 2 dw₀).carrier) n :=
+  not_hasProjectiveDimensionLT_coevaluationHead_of_coevaluationDividedWord_eq_single rouquierZero
+    (fun _ => 2) datum 2 dominantTwo regular P' weight dominant matchWeight [()] reduced longest ()
+    dividedWord regular wt₂ hwt₂ (wt₂ 0) hm₂ rfl hwt₁₂ n
+
+example (Ps : List (GProj (oppositeGrade (tensorProductGrade (stendhalGradingDatum Λ₀
+    rouquierZero.gradingDatum (fun i => (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)).dot i i / 2)
+    (dotDegree _ rouquierZero)) (KLRAlgebra.expandDiv dw₀ : Multiset Unit))))) :
+    IsEmpty (GFin.Resolution (coevaluationHeadGFin rouquierZero (fun _ => 2) datum 2 dw₀)
+      (Ps.map GProj.toGFin)) :=
+  not_nonempty_resolution_coevaluationHead_of_coevaluationDividedWord_eq_single rouquierZero
+    (fun _ => 2) datum 2 dominantTwo regular P' weight dominant matchWeight [()] reduced longest ()
+    dividedWord regular wt₂ hwt₂ (wt₂ 0) hm₂ rfl hwt₁₂ Ps
+
+/-- The `sl₂` statement, over `ℚ` with `Q = 0` and over `ZMod 3` with `Q = 0`. -/
+example (n : ℕ) :
+    haveI := tensorProductAlgebra_op_finite (k := ℚ)
+      (CycKLR.coevaluationLabels (fun _ => 2) datum 2
+        (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)) rouquierZero
+      (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)
+    ¬ HasProjectiveDimensionLT (ModuleCat.of
+      (TensorProductAlgebra ℚ (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ))
+        (CycKLR.coevaluationLabels (fun _ => 2) datum 2
+          (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit))
+        (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit))ᵐᵒᵖ
+      (coevaluationHeadGFin rouquierZero (fun _ => 2) datum 2 [((), 2)]).carrier) n :=
+  haveI := tensorProductAlgebra_op_finite (k := ℚ)
+      (CycKLR.coevaluationLabels (fun _ => 2) datum 2
+        (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)) rouquierZero
+      (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)
+  not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two rouquierZero n
+
+private theorem rouquierZeroZMod :
+    KLR.IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit))
+      (fun _ _ => (0 : MvPolynomial (Fin 2) (ZMod 3))) where
+  symm _ _ h := (h (Subsingleton.elim _ _)).elim
+  homogeneous _ _ h := (h (Subsingleton.elim _ _)).elim
+  unit_coeff _ _ h := (h (Subsingleton.elim _ _)).elim
+
+example (n : ℕ) :
+    haveI := tensorProductAlgebra_op_finite (k := ZMod 3)
+      (CycKLR.coevaluationLabels (fun _ => 2) datum 2
+        (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)) rouquierZeroZMod
+      (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)
+    ¬ HasProjectiveDimensionLT (ModuleCat.of
+      (TensorProductAlgebra (ZMod 3) (fun _ _ => (0 : MvPolynomial (Fin 2) (ZMod 3)))
+        (CycKLR.coevaluationLabels (fun _ => 2) datum 2
+          (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit))
+        (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit))ᵐᵒᵖ
+      (coevaluationHeadGFin rouquierZeroZMod (fun _ => 2) datum 2 [((), 2)]).carrier) n :=
+  haveI := tensorProductAlgebra_op_finite (k := ZMod 3)
+      (CycKLR.coevaluationLabels (fun _ => 2) datum 2
+        (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)) rouquierZeroZMod
+      (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)
+  not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two rouquierZeroZMod n
+
+end NonVacuityInfiniteProjDim
+
+end
+
+end NonVacuityInfiniteProjDimBlock

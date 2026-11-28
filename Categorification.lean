@@ -3581,3 +3581,4 @@ import Categorification.WeightedKLR.RedStrands.Prop55DimensionCountQ
 import Categorification.Algebra.BalancedTensorPresentationInjective
 import Categorification.Algebra.ExactOfSplitting
 import Categorification.WeightedKLR.RedStrands.StandardClassK0
+import Categorification.Algebra.Graded.InductionAlongGrading

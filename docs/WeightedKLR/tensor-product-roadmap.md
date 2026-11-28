@@ -874,8 +874,8 @@ from the module-tower constructor `ModuleTower.weakSl2` and the class identity
 Open: substituting `allFiniteDeltaInjective_of_rouquier` for the route hypothesis
 `AllFiniteDeltaInjective` in the downstream results at general `Q` (Props 5.20/5.21, Cor 5.22,
 Lemma 5.25, §6), the passage from finite-dimensional to arbitrary modules (removes
-`AllDeltaInjective` of `fiFiltration`; not needed for Webster's statement), Prop 5.6,
-and the results listed below.
+`AllDeltaInjective` of `fiFiltration`; not needed for Webster's statement),
+and the results listed below (Prop 5.6 is done, below).
 
 Prop 5.17 (stringy loadings classify indecomposable projectives) is proved:
 `Stendhal.maxLoadClassification` (`RedStrands/StringyClassification.lean`). Prop 5.18 (summands
@@ -929,8 +929,12 @@ projectives has the word character of the tensor product of the factors
 Cor 3.22 for word projectives (`cyclotomicWordModule_word`) and the product test of Thm 4.38
 (`standardizationTestAt_word_of_wordCharacters`). On the projective group, the Hom functional of
 the standard module is the form with `s` composed with `η` (`iteratedStandardTest_eq`,
-`RedStrands/IteratedStandardK0.lean`); this determines its class. Open, only if a later result
-needs it: a formal Grothendieck group of finite-dimensional modules with the dual map `η`.
+`RedStrands/IteratedStandardK0.lean`); this determines its class. Prop 5.6 of v3 as printed,
+in `K₀` of graded projective right modules (Webster's `K₀`): for Rouquier parameters over a field
+every standard module `S^κ_i` (`κ(1) = 0`) has a finite graded projective resolution, and for each
+such resolution `η(Σ (-1)^j [P_j]) = s^κ_i`, so `[S^κ_i]` is independent of the resolution
+(`exists_resolution_rightRowStandard_of_rouquier`, `eta_standardClass`,
+`standardClass_eq_of_resolution`, `RedStrands/StandardClassK0.lean`); no route hypothesis.
 
 Standardization functors (Prop 5.3, Def 5.4, Props 5.6, 5.7); simples and crystals
 (Lemma 5.9, Prop 5.11, Thms 5.14, 5.15); standard stratification (Lemma 5.23,

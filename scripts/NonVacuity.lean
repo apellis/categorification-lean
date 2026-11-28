@@ -3211,6 +3211,18 @@ example
 
 end KhovanovLaudaHalfTwistExt
 
+-- Webster, arXiv:1309.3796v3, Proposition 5.6: classes of standard modules in `K₀`, for the
+-- words `u_1 = u_2 = [()]` on two fundamental red strands of `sl₂`.
+local instance (Ω : Fin 2 → Unit →₀ ℕ) (ν : Multiset Unit) :
+    Module.Finite ℚ (Stendhal.TensorProductAlgebra ℚ (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) Ω ν) :=
+  Stendhal.tensorProductAlgebra_finite Ω ν params
+
+example := exists_resolution_rightRowStandard_of_rouquier D params level (fun _ => [()])
+
+example := fun {Ps : List (Graded.GProj _)} (r : Graded.GFin.Resolution (rightRowStandard D params level (fun _ => [()]))
+    (Ps.map Graded.GProj.toGFin)) =>
+  eta_standardClass D params regular level (factors 2) level_eq (fun _ => [()]) r
+
 end TwoFundamentalLowerings
 
 end CyclotomicHighestWeight

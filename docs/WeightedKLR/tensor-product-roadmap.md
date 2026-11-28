@@ -1585,7 +1585,21 @@ for a cap at the right end (`j = ℓ`, `CupCap.projective_capBimodule`) when the
 are free over `k`, and for a cap after any `λ_j` (`CupCap.projective_midCapBimodule`) when the
 pieces `L e(t)` are finitely generated and projective over `k` (true for `L_μ` over a field;
 removal item: drop finite generation for general `L`), under the route hypotheses of Lemma 7.17.
-Lemma 7.19 and Props 7.20–7.22 are open.
+Lemma 7.19 and Props 7.20–7.22 are in progress.
+Proposition 7.20, trace half: the printed shift of Definition 7.18 does not give the quantum
+trace (ERRATA, Webster entry 15, `CupCap.traceFunctional_shiftFactor_ne`); with the corrected
+shift the trace half holds on word characters
+(`CupCap.blocksStandardization_coevaluationHead_traceShift_word_eq_orderedFactorwise`) for
+`L_μ` with a finite graded projective resolution. That is a route input: it fails for `sl₂`,
+`μ = 2ϖ` (`L_μ` has infinite projective dimension;
+`CupCap.not_hasProjectiveDimensionLT_coevaluationHead` reduces this to the class of `L_μ` not
+lying in the integral lattice). Removal item: the trace half for non-minuscule `μ` (pending a
+maintainer decision on the Grothendieck group to use).
+Proposition 7.22 (b): the extension of `S ≅ 𝟭` from the compact generator is proved over a
+field (`Stendhal.SingleRed.blackRegularVacuumSMoveIsoIdOfField`) under the route hypothesis
+that the S-move preserves coproducts (`SMove.PreservesCoproductsSMove`); the quantum trace
+functor is not a derived tensor product for non-minuscule labels. Removal item: prove
+`PreservesCoproductsSMove`, or obtain it from the coproduct preservation of `T`.
 
 ### Phase F: §8, knot invariants
 

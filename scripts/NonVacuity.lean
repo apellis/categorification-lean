@@ -16471,3 +16471,53 @@ end NonVacuityResolutionLattice
 end
 
 end NonVacuityResolutionLatticeBlock
+
+end NonVacuityBlackVacuumTwelfthSection
+
+/-! ### Webster, arXiv:1309.3796v3, Corollaries 5.22 and 5.27: tensor product categorification data
+(Losev–Webster, arXiv:1303.1336v3, §3.2) for `sl₂` and one red strand -/
+
+noncomputable section
+
+namespace NonVacuity.WebsterTPCDataSl2
+
+open Categorification Categorification.Stendhal Categorification.TensorProductCategorification
+open KLR QuantumGroup QuantumGroup.UDot StringDiagrams DoubleDiagram KL3.Diagram
+
+private abbrev tpcQ : Unit → Unit → MvPolynomial (Fin 2) ℚ := fun _ _ => 0
+private abbrev tpcΛ : Fin 1 → Unit →₀ ℕ := fun _ => Finsupp.single () 1
+private abbrev tpcΛw : Fin 1 → ℤ := fun _ => 1
+
+private theorem tpcRouquier : IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)) tpcQ where
+  symm i j hij := (hij (Subsingleton.elim i j)).elim
+  homogeneous i j hij := (hij (Subsingleton.elim i j)).elim
+  unit_coeff i j hij := (hij (Subsingleton.elim i j)).elim
+
+private theorem tpcSymm : KLRSymm tpcQ := fun _ _ _ => rfl
+
+private instance : Fact (LinearIndependent ℤ sl2RootDatum.iX) :=
+  ⟨linearIndependent_unique_iff.2 (by simp [sl2RootDatum])⟩
+
+/-- The presentation without relations. -/
+private def tpcPres : Presentation.{0, 0}
+    (signature (coordinateDatum tpcΛ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)))
+      (redWeight (cyclotomicCoverWeightDatum tpcΛ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)))))
+    ℚ where
+  Rel := PEmpty
+  dom r := r.elim
+  cod r := r.elim
+  rel r := r.elim
+
+/-- Webster's tensor product categorification data for `sl₂` with one fundamental red strand
+`λ_1 = ϖ` (`λ_1(i) = 1`, `Λw = 1`), at the KLR parameters `Q = 0`, for the presentation
+without relations. -/
+example : TPCData ℚ sl2RootDatum tpcQ 1 (-tpcΛw) :=
+  websterTPCData.{0} tpcΛ tpcRouquier tpcSymm tpcΛw
+    (fun j l h => (h (Subsingleton.elim j l)).elim)
+    (fun i j h => (h (Subsingleton.elim j i)).elim)
+    (fun _ _ => by simp [sl2RootDatum])
+    (P := tpcPres) (fun r => r.elim) (fun r => r.elim) rfl
+
+end NonVacuity.WebsterTPCDataSl2
+
+end

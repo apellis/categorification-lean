@@ -20,6 +20,9 @@ Contents:
   - [9. Lemma 4.35, insertion and deletion conditions](#9-lemma-435-insertion-and-deletion-conditions)
   - [10. The form before Proposition 4.33, and Lemma 4.36](#10-the-form-before-proposition-433-and-lemma-436)
   - [11. Before Proposition 4.39, the operators F̃ᵢ on U⁻ ⊗ V^λ](#11-before-proposition-439-the-operators-f̃ᵢ-on-u--vλ)
+  - [12. Proposition 7.8, proof sketch](#12-proposition-78-proof-sketch)
+  - [13. Proposition 7.5, proof](#13-proposition-75-proof)
+  - [14. Theorem 5.28, one red strand](#14-theorem-528-one-red-strand)
 
 ## Khovanov–Lauda III, arXiv:0807.3250v1
 
@@ -306,3 +309,32 @@ This is a misprint in the proof only: the printed value
 printed value of the scalar).
 
 **Roadmap.** No open item.
+
+### 14. Theorem 5.28, one red strand
+
+Locator: arXiv:1309.3796v3, §5.5, Theorem 5.28 and its proof.
+
+**Printed.** Every graded simple `T^λ`-module has a graded projective resolution in `C↑`. With one
+red strand (`T^λ = R^λ`, a cyclotomic KLR algebra), the proof resolves a simple `L` with
+`ε_i(L) = a > 0` through `M = F_i^{(a)} ẽ_i^a L ↠ L`, claiming that the other composition factors
+of `M` are smaller than `L`, and inducts.
+
+**The gap.** The other composition factors need not be smaller in any order that works for
+every choice of `i`. For `sl₃` with `λ = ω_i + ω_j`, `F_j L(i)` has the factor `L(ji){1}` and
+`F_i L(j)` has `L(ij){1}`. Positive shifts of simples in the kernel can be absorbed
+(`GFin.Bootstrap.upResolution`), but the positivity statement that would repair the step fails in
+general. For affine `sl₂`, `λ = 2Λ_0`, `β = 2δ` and `Q_{01} = u² + v²` (over `GF(10009)` and over
+`GF(2)`), the kernel of `F_1 L' ↠ L(0101)` contains a simple other than the head in the head's
+degree. In that example, and in every example computed, Theorem 5.28 still holds (computed
+minimal resolutions; integer shifts of the simples make the kernel factors positive). In
+Webster's mixed setting (characteristic 0, symmetric Cartan matrix, geometric `Q`) positivity of
+the grading gives the theorem directly.
+
+**Corrected.** We know neither a proof nor a counterexample for one red strand outside the mixed
+setting. The reduction of the theorem to one red strand is proved as printed.
+
+**Declarations.** `Categorification.Stendhal.topsResolvable_of_cyclotomic` (Theorem 5.28 from its
+one-red-strand case, the explicit hypothesis `hcyc`), `Stendhal.topsResolvable_of_factors`,
+`Graded.GFin.Bootstrap.upResolution`.
+
+**Roadmap.** `docs/WeightedKLR/tensor-product-roadmap.md`, Thm 5.28: removal of `hcyc`.

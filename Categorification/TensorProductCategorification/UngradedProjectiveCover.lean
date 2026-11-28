@@ -92,15 +92,19 @@ theorem ker_topMap_le_ker (b : GProj.IndecClass 𝒜) {T : Type*} [AddCommGroup 
   exact h
 
 omit [HasGdim 𝒜] in
+/-- The graded top `π : P_b → S_b` is surjective. -/
+theorem surjective_topMap (b : GProj.IndecClass 𝒜) : Function.Surjective b.topMap := by
+  have := finiteDimensional_top (k := k) b
+  exact surjective_of_isGradedSimple (GProj.IndecClass.isGradedSimple_top b)
+    (GProj.IndecClass.preservesGrading_topMap b) (GProj.IndecClass.topMap_ne_zero b)
+
+omit [HasGdim 𝒜] in
 /-- `ker π` is a maximal submodule of `P_b`. -/
 theorem isCoatom_ker_topMap (b : GProj.IndecClass 𝒜) : IsCoatom (LinearMap.ker b.topMap) := by
   have := finiteDimensional_top (k := k) b
   have := (GProj.IndecClass.isGradedSimple_top b).isSimpleModule
-  have hs : Function.Surjective b.topMap :=
-    surjective_of_isGradedSimple (GProj.IndecClass.isGradedSimple_top b)
-      (GProj.IndecClass.preservesGrading_topMap b) (GProj.IndecClass.topMap_ne_zero b)
   rw [← isSimpleModule_iff_isCoatom]
-  exact IsSimpleModule.congr (b.topMap.quotKerEquivOfSurjective hs)
+  exact IsSimpleModule.congr (b.topMap.quotKerEquivOfSurjective (surjective_topMap b))
 
 /-- **`ker π` is the unique maximal submodule of `P_b`**: every proper submodule lies in it. -/
 theorem le_ker_topMap (b : GProj.IndecClass 𝒜) {N : Submodule A b.rep.carrier} (hN : N ≠ ⊤) :
@@ -156,11 +160,8 @@ category of ungraded `A`-modules. -/
 theorem isProjectiveCover_topMap (b : GProj.IndecClass 𝒜) :
     IsProjectiveCover (ModuleCat.ofHom (R := A) (X := b.rep.carrier) (Y := b.top.carrier)
       b.topMap) := by
-  have hs : Function.Surjective b.topMap := by
-    have := finiteDimensional_top (k := k) b
-    exact surjective_of_isGradedSimple (GProj.IndecClass.isGradedSimple_top b)
-      (GProj.IndecClass.preservesGrading_topMap b) (GProj.IndecClass.topMap_ne_zero b)
-  refine ⟨inferInstance, (ModuleCat.epi_iff_surjective _).2 hs, fun {Y} f hf => ?_⟩
+  refine ⟨inferInstance, (ModuleCat.epi_iff_surjective _).2 (surjective_topMap b),
+    fun {Y} f hf => ?_⟩
   rw [ModuleCat.epi_iff_surjective] at hf ⊢
   have hN : LinearMap.range f.hom ⊔ LinearMap.ker b.topMap = ⊤ := by
     rw [eq_top_iff]

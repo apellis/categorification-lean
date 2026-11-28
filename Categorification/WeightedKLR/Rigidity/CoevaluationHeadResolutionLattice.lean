@@ -26,8 +26,8 @@ the highest-weight lattices; and it maps to the coevaluation vector `c = [L_μ]`
 * `CupCap.not_hasProjectiveDimensionLT_coevaluationHead`: the contrapositive, an obstruction.
   For `sl₂` and `μ = 2ϖ` the coefficient of `c` on `F v_h ⊗ F v_h` is a unit times `1/[2]`, so
   `c` is not integral and `L_{2ϖ}` has infinite projective dimension
-  (`not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two`); Webster's printed claim that the terms of the resolution of
-  Proposition 7.8 are standard modules (of finite projective dimension) fails there.
+  (`not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two`); Webster's printed claim that the
+  terms of the resolution of Proposition 7.8 are standard modules (of finite projective dimension) fails there.
 * `CupCap.exists_blocksStandardization_coevaluationHead_traceShift_word_eq_orderedFactorwise`,
   `CupCap.exists_blocksStandardization_coevaluationHead_traceFunctional_word_eq_orderedFactorwise`:
   the trace half of Proposition 7.20 on standard classes with the resolution input replaced by

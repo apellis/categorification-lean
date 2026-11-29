@@ -2871,6 +2871,7 @@ import Categorification.Diagrams.CLQ.ThetaReflection
 import Categorification.Diagrams.CLQ.Traces
 import Categorification.Diagrams.CLQ.Upward
 import Categorification.Diagrams.CLQ.RouquierInversionUpCup
+import Categorification.Diagrams.CLQ.CyclicCrossMixed
 import Categorification.Diagrams.KL3.CanonFiltered
 import Categorification.Diagrams.KL3.IntegralBaseChange
 import Categorification.Diagrams.KL3.IntegralDescent
@@ -3425,6 +3426,14 @@ import Categorification.WeightedKLR.Rigidity.CupCapProp721BrundanData
 import Categorification.WeightedKLR.Rigidity.CupCapProp721BrundanUnit
 import Categorification.WeightedKLR.Rigidity.CupCapProp721CapMateEFBrundan
 import Categorification.WeightedKLR.Rigidity.CupCapProp721PackagedAdjunctionEFBrundan
+import Categorification.WeightedKLR.Rigidity.CupCapProp721FMixedCrossCyclic
+import Categorification.WeightedKLR.Rigidity.CupCapProp721FMixedCrossScalar
+import Categorification.WeightedKLR.Rigidity.CupCapProp721TraceCyclicTwoMixed
+import Categorification.WeightedKLR.Rigidity.CupCapProp721TraceCyclicMatTwoMixed
+import Categorification.WeightedKLR.Rigidity.CupCapProp721FMixedCrossTransport
+import Categorification.WeightedKLR.Rigidity.CupCapProp721TraceCyclicTwoMixedTransport
+import Categorification.WeightedKLR.Rigidity.CupCapProp721FMixedCrossTrace
+import Categorification.WeightedKLR.Rigidity.CupCapProp721FMixedCrossMateDirect
 import Categorification.WeightedKLR.SimpleDots
 import Categorification.WeightedKLR.SimpleGrading
 import Categorification.WeightedKLR.ZeroWeightSimple
@@ -3680,6 +3689,7 @@ import Categorification.WeightedKLR.RedStrands.GradedLastIndQuotient
 import Categorification.WeightedKLR.RedStrands.GradedFirstIndDelta
 import Categorification.KLR.IndFirstSlideGraded
 import Categorification.WeightedKLR.RedStrands.GradedLastIndShortExact
+import Categorification.WeightedKLR.RedStrands.DoubleDownBlackMixedCrossQ
 import Categorification.Algebra.DGHomBimodule
 import Categorification.Algebra.DGDerivedTensorCompComparison
 import Categorification.Algebra.DGHomBimoduleAdjoint

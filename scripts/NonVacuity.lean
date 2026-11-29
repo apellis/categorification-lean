@@ -16876,6 +16876,71 @@ end
 
 end NonVacuityEFBrundanBlock
 
+section NonVacuityFMixedCrossBlock
+
+/-! Non-vacuity examples for the 𝔉 mixed crossing (two disconnected colours, `Q_ab = 1`). -/
+
+open Categorification CategoryTheory QuantumGroup KLR Stendhal MulOpposite
+open scoped DG.DegreeZero
+
+noncomputable section
+
+namespace NonVacuity.FMixedCrossDirect
+
+private abbrev mC := CartanDatum.ofGraph (⊥ : SimpleGraph Bool)
+
+private abbrev mQ : Bool → Bool → MvPolynomial (Fin 2) ℚ :=
+  fun a b => if a = b then 0 else 1
+
+private theorem mRouquier : KLR.IsRouquierQ mC mQ where
+  symm a b h := by simp [mQ, h, Ne.symm h]
+  homogeneous a b h := by
+    have : mC.dot a b = 0 := by
+      simp [mC, CartanDatum.ofGraph, h]
+    simp only [mQ, h, ite_false, this, mul_zero]
+    exact MvPolynomial.isWeightedHomogeneous_one _ _
+  unit_coeff a b h := by
+    have : mC.dij a b = 0 := by
+      simp [mC, CartanDatum.ofGraph, CartanDatum.dij, h]
+    simp [mQ, h, this]
+
+private theorem mSymm : KLRSymm mQ := fun a b h => by simp [mQ, h, Ne.symm h]
+
+private abbrev labels : Fin 1 → Bool →₀ ℕ := fun _ => Finsupp.single true 1
+private abbrev labelsc : Fin 2 → Bool →₀ ℕ := fun _ => Finsupp.single true 1
+
+/-- Webster, arXiv:1309.3796v3, Theorem 4.31: the conjugate of the mixed crossing along
+`𝔈_a 𝔈_b ⊣ 𝔉_b 𝔉_a` is `ext(a,b) ext(b,a)⁻¹` times the crossing on `𝔉_b 𝔉_a`, on modules. -/
+example := CupCap.blackEFAdjunctionOfEq_conjugate_mixedCross mQ labels mC mRouquier mSymm
+  (a := true) (b := false) (by decide) rfl rfl rfl (mixedSwap (0 : Multiset Bool) true false)
+
+/-- Derived categories of module categories with small morphisms. -/
+@[instance_reducible] private def smallDerived (R : Type) [Ring R] :
+    HasDerivedCategory.{0} (ModuleCat.{0} R) :=
+  _root_.DerivedCategory.smallModuleCat R
+
+/-- Dg derived categories with small morphisms. -/
+@[instance_reducible] private def smallDGDerived (R : Type) [Ring R] :
+    DG.HasDerivedCategory.{0, 0} R :=
+  DG.HasDerivedCategory.small.{0, 0} R
+
+attribute [local instance] smallDerived smallDGDerived
+
+/-- The same on derived categories of dg modules. -/
+example := CupCap.dgBlackFMixedCrossMate_eq_comparisonConj_smul (Q := mQ) (Λ := labels)
+  (0 : Multiset Bool) true false mC mRouquier mSymm (by decide)
+
+/-- The `λ⁺` side on derived categories of dg modules. -/
+example := CupCap.dgPlusFMixedCrossMate_eq_comparisonConj_smul (k := ℚ) (Q := mQ)
+  (Λ := labels) (Λc := labelsc) (j := 0) (hj := Nat.zero_le 1) (ν₀ := 0)
+  (0 : Multiset Bool) true false mC mRouquier mSymm (by decide)
+
+end NonVacuity.FMixedCrossDirect
+
+end
+
+end NonVacuityFMixedCrossBlock
+
 /-! ### Webster, arXiv:1309.3796v3, Corollaries 5.22 and 5.27: tensor product categorification data
 (Losev–Webster, arXiv:1303.1336v3, §3.2) for `sl₂` and one red strand -/
 

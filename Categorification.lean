@@ -3724,3 +3724,6 @@ import Categorification.WeightedKLR.RedStrands.GradedTensorFactorInduction
 import Categorification.WeightedKLR.RedStrands.GradedLoadingInduction
 import Categorification.WeightedKLR.RedStrands.BlackRouqFamilyRelabel
 import Categorification.WeightedKLR.RedStrands.SingleRedSMoveTransData
+import Categorification.WeightedKLR.Rigidity.GradedStandardResolution
+import Categorification.Algebra.Graded.InductionAlongSum
+import Categorification.WeightedKLR.Rigidity.GradedStandardResolutionTerms

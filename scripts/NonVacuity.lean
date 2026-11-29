@@ -16747,3 +16747,131 @@ end NonVacuityInfiniteProjDim
 end
 
 end NonVacuityInfiniteProjDimBlock
+
+section NVBlock
+
+/-! Non-vacuity examples for Proposition 7.21 for `𝔈_i ⊣ 𝔉_i` without `hEF`
+(type `A₁`, `Q = 0`, over `ℚ`, `ν = ν₀ = 0`, `L = 0`). -/
+
+open Categorification CategoryTheory QuantumGroup KLR Stendhal MulOpposite
+open scoped DG.DegreeZero
+
+noncomputable section
+
+namespace NonVacuity.EFBrundan
+
+private theorem rouquierZero :
+    KLR.IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit))
+      (fun _ _ => (0 : MvPolynomial (Fin 2) ℚ)) where
+  symm _ _ h := (h (Subsingleton.elim _ _)).elim
+  homogeneous _ _ h := (h (Subsingleton.elim _ _)).elim
+  unit_coeff _ _ h := (h (Subsingleton.elim _ _)).elim
+
+private abbrev Q0 : Unit → Unit → MvPolynomial (Fin 2) ℚ := fun _ _ => 0
+private abbrev labels : Fin 1 → Unit →₀ ℕ := fun _ => Finsupp.single () 1
+private abbrev labelsc : Fin 2 → Unit →₀ ℕ := fun _ => Finsupp.single () 1
+
+private theorem hsym : KLRSymm Q0 := rouquierZero.symm
+
+private theorem hL : ∀ (w : Seq (stendhalWeight 2 (0 : Multiset Unit))) (v : PUnit.{1}),
+    ¬ CupCap.IsCapGood (0 : Multiset Unit) w →
+    op (CupCap.cupMap ℚ Q0 labelsc 0 (KLRAlgebra.e w)) • v = 0 :=
+  fun _ _ _ => Subsingleton.elim _ _
+
+private theorem hκ : ∀ i', IsUnit (CupCap.cupScalar Q0 (0 : Multiset Unit) i') := by
+  intro i'
+  simp [CupCap.cupScalar]
+
+private theorem hP : CupCap.PullOff ℚ Q0 labelsc (0 : Multiset Unit) PUnit.{1} := by
+  intro i v
+  rw [Subsingleton.elim v 0, smul_zero, InductionAlong.Ind.tmul_zero,
+    InductionAlong.Ind.tmul_zero]
+
+private theorem hPL : CupCap.PullOffLeft ℚ Q0 labelsc (0 : Multiset Unit) PUnit.{1} := by
+  intro i v
+  rw [Subsingleton.elim v 0, smul_zero, InductionAlong.Ind.tmul_zero,
+    InductionAlong.Ind.tmul_zero]
+
+private theorem hfin : ∀ (t : Seq (stendhalWeight 2 (0 : Multiset Unit))) (ht : IsRedOrdered t),
+    Module.Finite ℚ (BalancedTensor.idemPart ℚ PUnit.{1}
+      (op (StendhalAlgebra.e (k := ℚ) (Q := Q0) (Λ := labelsc) t ht))) :=
+  fun _ _ => inferInstance
+
+private theorem hproj : ∀ (t : Seq (stendhalWeight 2 (0 : Multiset Unit)))
+    (ht : IsRedOrdered t), Module.Projective ℚ (BalancedTensor.idemPart ℚ PUnit.{1}
+      (op (StendhalAlgebra.e (k := ℚ) (Q := Q0) (Λ := labelsc) t ht))) :=
+  fun _ _ => Module.Projective.of_free
+
+/-- Webster, arXiv:1309.3796v3, §7.3, proof of Proposition 7.21: the compatibility of the cap
+isomorphisms with the cups and caps of `𝔈_i ⊣ 𝔉_i`, for both positions of the cap. -/
+example := CupCap.capEFMateCompatibleCases (Λ := labels) (j := 0) (hj := Nat.zero_le 1)
+  (0 : Multiset Unit) () hL hsym hκ hP hPL hfin _ rouquierZero
+
+/-- Derived categories of module categories with small morphisms. -/
+@[instance_reducible] private def smallDerived (R : Type) [Ring R] :
+    HasDerivedCategory.{0} (ModuleCat.{0} R) :=
+  _root_.DerivedCategory.smallModuleCat R
+
+attribute [local instance] smallDerived
+
+/-- Webster, arXiv:1309.3796v3, Proposition 7.21, both adjunctions, without `hEF`. -/
+example :=
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0 labels
+    (0 : Multiset Unit))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0 labels
+    ((Singleton.singleton () : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0
+    (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1)) ((0 : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0
+    (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1))
+      (((Singleton.singleton () : Multiset Unit) + 0) + 0))ᵐᵒᵖ
+  CupCap.prop721_adjunctionEF_brundan (Λ := labels) (j := 0) (hj := Nat.zero_le 1)
+    (0 : Multiset Unit) () hL hsym hκ hP hPL hfin hproj _ rouquierZero 0
+
+/-- The mate along `𝔈_i ⊣ 𝔉_i`, without `hEF`. -/
+example :=
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0 labels
+    (0 : Multiset Unit))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0 labels
+    ((Singleton.singleton () : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0
+    (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1)) ((0 : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0
+    (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1))
+      (((Singleton.singleton () : Multiset Unit) + 0) + 0))ᵐᵒᵖ
+  CupCap.capEDerivedIso_hom_mateEF_brundan (Λ := labels) (j := 0) (hj := Nat.zero_le 1)
+    (0 : Multiset Unit) () hL hsym hκ hP hPL hfin hproj _ rouquierZero
+
+/-- `RHom(K, -)` for `𝔉_i` as a mate, without `hEF`. -/
+example :=
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0 labels
+    (0 : Multiset Unit))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0 labels
+    ((Singleton.singleton () : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0
+    (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1)) ((0 : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0
+    (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1))
+      (((Singleton.singleton () : Multiset Unit) + 0) + 0))ᵐᵒᵖ
+  CupCap.capFRightAdjointIso_inv_eq_mate_brundan (Λ := labels) (j := 0) (hj := Nat.zero_le 1)
+    (0 : Multiset Unit) () hL hsym hκ hP hPL hfin hproj _ rouquierZero
+
+/-- The quantum trace for `𝔉_i` as a mate, without `hEF`. -/
+example :=
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0 labels
+    (0 : Multiset Unit))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0 labels
+    ((Singleton.singleton () : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0
+    (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1)) ((0 : Multiset Unit) + 0))ᵐᵒᵖ
+  letI := DG.HasDerivedCategory.small.{0, 0} (TensorProductAlgebra ℚ Q0
+    (CupCap.plusLabels labels labelsc 0 (Nat.zero_le 1))
+      (((Singleton.singleton () : Multiset Unit) + 0) + 0))ᵐᵒᵖ
+  CupCap.capFQuantumTraceShiftIso_inv_eq_mate_brundan (Λ := labels) (j := 0)
+    (hj := Nat.zero_le 1) (0 : Multiset Unit) () hL hsym hκ hP hPL hfin hproj _ rouquierZero 0
+
+end NonVacuity.EFBrundan
+
+end
+
+end NVBlock

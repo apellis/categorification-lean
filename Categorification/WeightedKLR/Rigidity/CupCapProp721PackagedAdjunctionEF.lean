@@ -31,7 +31,8 @@ ones.
 * `CupCap.capEQuantumTraceShiftIso_dgBlackDot`.
 * `CupCap.prop721_adjunctionEF`.
 
-Route hypotheses (tracked): `hEF : CupCap.CapEFMateCompatibleCases` (cups and caps of
+Route hypotheses (tracked): `hEF : CupCap.CapEFMateCompatibleCases` (proved by
+`CupCap.capEFMateCompatibleCases`; the `_brundan` theorems omit it) (cups and caps of
 `𝔈_i ⊣ 𝔉_i` on modules); `hL`, `hQ`, `hκ`, `hP`, `hPL`, `hfin`, `hproj`, as for
 `CupCap.capFDerivedIso`; `C`, `hRq : IsRouquierQ C Q` is Webster's setting for Theorem 4.31.
 -/
@@ -104,7 +105,8 @@ theorem capEQuantumTraceShiftIso_dgBlackDot :
 of `𝔈_i ⊣ 𝔉_i`); (3) the inverse of `𝔉⁺_i ⋙ RHom(K, -) ≅ RHom(K, -) ⋙ 𝔉_i` is the mate of the
 inverse of `𝕂 ⋙ 𝔉⁺_i ≅ 𝔉_i ⋙ 𝕂` along `𝕂 ⊣ RHom(K, -)`; (4) the dot on `𝕋` for `𝔈_i` with the
 direct dot `CupCap.dgBlackDot`.
-Route hypotheses (tracked): `hEF` (cups and caps of `𝔈_i ⊣ 𝔉_i` on right modules, for (2) and
+Route hypotheses (tracked): `hEF` (proved by `capEFMateCompatibleCases`, see
+`prop721_adjunctionEF_brundan`) (cups and caps of `𝔈_i ⊣ 𝔉_i` on right modules, for (2) and
 (3)); `hL`, `hQ`, `hκ`, `hP`, `hPL`, `hfin`, `hproj`; `C`, `hRq` are Webster's setting for
 Theorem 4.31. -/
 theorem prop721_adjunctionEF

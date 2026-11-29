@@ -3402,7 +3402,7 @@ example : pVector twoWeights () (1 : Fin 2) =
     rw [prefixCoefficient, Fin.prod_univ_two]
     change LaurentPolynomial.T 0 * LaurentPolynomial.T 0 = _
     simp
-  rw [h₀, h₁, integralLaurentEval_T, integralLaurentEval_T, zpow_zero, one_smul]
+  rw [h₀, h₁, LusztigF.integralLaurentEval_T, LusztigF.integralLaurentEval_T, zpow_zero, one_smul]
 
 end TwoRedFirstWeight
 
@@ -17489,3 +17489,69 @@ noncomputable example : ModuleCat.of A₀ A₀ ≅ ModuleCat.of A₀ (TensorProd
   vacuumIsoOfFinrankEqOne _ _ _ finrank_regular_vacuum
 
 end NonVacuityVacuumDimBlock
+
+
+/-! ### Webster, arXiv:1309.3796v3, Corollary 5.27: a tensor product categorification
+(Losev–Webster, arXiv:1303.1336v3, §3.2) for `sl₂` and one red strand -/
+
+noncomputable section
+
+namespace NonVacuity.WebsterTensorProductCategorificationSl2
+
+open Categorification Categorification.Stendhal Categorification.TensorProductCategorification
+open KLR QuantumGroup QuantumGroup.UDot StringDiagrams DoubleDiagram KL3.Diagram
+  Stendhal.ClassicalTensor
+
+private abbrev tpcQ : Unit → Unit → MvPolynomial (Fin 2) ℚ := fun _ _ => 0
+private abbrev tpcΛ : Fin 1 → Unit →₀ ℕ := fun _ => Finsupp.single () 1
+private abbrev tpcΛw : Fin 1 → ℤ := fun _ => 1
+
+private theorem tpcRouquier : IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)) tpcQ where
+  symm i j hij := (hij (Subsingleton.elim i j)).elim
+  homogeneous i j hij := (hij (Subsingleton.elim i j)).elim
+  unit_coeff i j hij := (hij (Subsingleton.elim i j)).elim
+
+private theorem tpcSymm : KLRSymm tpcQ := fun _ _ _ => rfl
+
+private theorem tpcRegular : (CycKLR.projectiveRootDatum sl2RootDatum).IsXRegular := by
+  change LinearIndependent ℤ (CycKLR.projectiveRootDatum sl2RootDatum).root
+  rw [linearIndependent_unique_iff]
+  intro h
+  have hh := congrArg (fun f : ℤ →+ ℤ => f 1) h
+  change (1 : ℤ) * 2 = 0 at hh
+  omega
+
+/-- The presentation without relations. -/
+private def tpcPres : Presentation.{0, 0}
+    (signature (coordinateDatum tpcΛ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)))
+      (redWeight (cyclotomicCoverWeightDatum tpcΛ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)))))
+    ℚ where
+  Rel := PEmpty
+  dom r := r.elim
+  cod r := r.elim
+  rel r := r.elim
+
+private theorem tpcPair : ∀ j i, (((Polynomial.X : Polynomial ℚ) ^ tpcΛ j i).natDegree : ℤ) =
+    sl2RootDatum.pair (sl2RootDatum.iY i) (tpcΛw j) := fun _ _ => by simp [sl2RootDatum]
+
+/-- Webster's tensor product categorification (Corollary 5.27) for `sl₂` with one fundamental
+red strand `λ_1 = ϖ` (`λ_1(i) = 1`, `Λw = 1`), at the KLR parameters `Q = 0`, for the
+presentation without relations: every hypothesis is proved, including `X`-regularity. -/
+example :
+    haveI : Fact (LinearIndependent ℤ sl2RootDatum.iX) :=
+      ⟨linearIndependent_iX_of_isXRegular sl2RootDatum tpcRegular⟩
+    (websterTPCData.{0} tpcΛ tpcRouquier tpcSymm tpcΛw
+      (fun j l h => (h (Subsingleton.elim j l)).elim)
+      (fun i j h => (h (Subsingleton.elim j i)).elim) tpcPair
+      (P := tpcPres) (fun r => r.elim) (fun r => r.elim) rfl).IsTensorProductCategorification
+      (classicalTensor (powerFactorWeight sl2RootDatum (fun a => tpcΛ a.1 a.2) tpcΛw
+        (websterPowerPair tpcΛ tpcΛw tpcPair)))
+      (fun a => factorF _ a.1 a.2) (fun a => factorE _ tpcRegular a.1 a.2) :=
+  websterTPCData_isTensorProductCategorification.{0} tpcΛ tpcRouquier tpcSymm tpcΛw
+    (fun j l h => (h (Subsingleton.elim j l)).elim)
+    (fun i j h => (h (Subsingleton.elim j i)).elim) tpcPair
+    (P := tpcPres) (fun r => r.elim) (fun r => r.elim) rfl tpcRegular
+
+end NonVacuity.WebsterTensorProductCategorificationSl2
+
+end

@@ -943,6 +943,14 @@ projective resolutions); self-dual projectives and double centralizer
 (Thm 5.27, Prop 5.28, Cor 5.29, Prop 5.30). Open except as listed above. Thm 5.31 (v3:
 Thm 5.34, for `sl_n`, blocks of cyclotomic `q`-Schur algebras) is optional: see Phase G.
 
+Cor 5.27 (v3; `V^λ` is a Losev–Webster tensor product categorification) is proved
+(`websterTPCData_isTensorProductCategorification`) under X-regularity of the root datum, a route
+hypothesis inherited from Kang–Kashiwara's `projectiveIntegralEquiv` that also gives linearly
+independent simple roots (at most one block per weight). Roadmap item (maintainer decision
+2026-11-29): extend to dependent simple roots by stratifying each weight space by weight tuples
+(merging the blocks of equal weight), which needs that no nonzero `ℕ`-combination of the simple
+roots vanishes, and remove the independence part of the route hypothesis.
+
 Thm 5.28 (v3; projective resolutions of simples in `C↑`) is in progress. Done:
 * generic steps: up-resolutions with their shift, horseshoe (Lemma 5.29 for `C↑`) and cone steps
   (`Algebra/Graded/UpResolution.lean`); gluing resolutions of composition factors

@@ -3402,7 +3402,7 @@ example : pVector twoWeights () (1 : Fin 2) =
     rw [prefixCoefficient, Fin.prod_univ_two]
     change LaurentPolynomial.T 0 * LaurentPolynomial.T 0 = _
     simp
-  rw [h₀, h₁, integralLaurentEval_T, integralLaurentEval_T, zpow_zero, one_smul]
+  rw [h₀, h₁, LusztigF.integralLaurentEval_T, LusztigF.integralLaurentEval_T, zpow_zero, one_smul]
 
 end TwoRedFirstWeight
 

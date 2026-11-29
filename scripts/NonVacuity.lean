@@ -17157,3 +17157,180 @@ example := blackShiftTransData_compat (hQ := oneArrowParameters)
 end NonVacuityShift
 
 end NonVacuityShiftBlock
+
+section NonVacuityGradedKPaperBlock
+
+/-! Non-vacuity check for `gdimPoly_kPaperPlus` and `kPaperGradedEquiv` (Webster
+arXiv:1309.3796v3, Lemma 7.19 (K), graded): `sl₂` with the KL degrees, one red strand `ϖ` split
+after it (`j = ℓ = 1`), no black strands, the pair `(ϖ, ϖ*)` with one black strand at the
+maximum, zero modules `Z` and `L'`; every hypothesis (including `hk`, `hZ`, `hR`, `hP`, `hPL`,
+`hκ`, `hL`, `hbal`, `hΨ` and finite-dimensionality) is proved. -/
+
+set_option backward.isDefEq.respectTransparency false
+
+open Categorification Categorification.KLR Categorification.Stendhal InductionAlong
+  Categorification.Stendhal.CupCap Categorification.Graded DirectSum MulOpposite CategoryTheory
+
+attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
+
+namespace NonVacuityGradedKPaper
+
+noncomputable abbrev Γ : SimpleGraph (Fin 1) := ⊥
+noncomputable abbrev G := KLR.klGradingDatum ℚ Γ
+noncomputable abbrev ϖ : Fin 1 → Fin 1 →₀ ℕ := fun _ => Finsupp.single 0 1
+noncomputable abbrev Λc : Fin 2 → Fin 1 →₀ ℕ := fun _ => Finsupp.single 0 1
+abbrev ν₀ : Multiset (Fin 1) := {0}
+abbrev θ : Fin (1 + (1 - 1)) → Multiset (Fin 1) := fun _ => 0
+noncomputable abbrev Q := klQ (k := ℚ) Γ
+
+theorem hd : ∀ i, G.degX i = 2 * (fun _ : Fin 1 => (1 : ℤ)) i := fun _ => rfl
+
+theorem hbal : CapBalanced Λc ν₀ G (fun _ => 1) := by
+  intro i
+  fin_cases i
+  simp [G, KLR.klGradingDatum, KLR.cartan]
+
+theorem hQ : KLRSymm Q := fun _ _ h => (h (Subsingleton.elim _ _)).elim
+
+theorem hΨ : ∀ a b, G.degΨ a b = G.degΨ b a := fun a b => by
+  rw [Subsingleton.elim a b]
+
+/-- Induction of a subsingleton module is a subsingleton. -/
+theorem ind_subsingleton {A B : Type} [Ring A] [Ring B] (φ : A →ₙ+* B) (N : Type)
+    [AddCommGroup N] [Module A N] [Subsingleton N] : Subsingleton (InductionAlong.Ind N φ) := by
+  refine ⟨fun x y => ?_⟩
+  have h : ∀ z : InductionAlong.Ind N φ, z = 0 := fun z => by
+    induction z using BalancedTensor.induction_on with
+    | zero => rfl
+    | tmul m n =>
+      rw [Subsingleton.elim n 0]
+      exact InductionAlong.Ind.tmul_zero (N := N) (φ := φ) m
+    | add a b ha hb =>
+      change a + b = 0
+      rw [ha, hb, add_zero]
+  rw [h x, h y]
+
+/-- A balanced tensor product with a subsingleton right factor is a subsingleton. -/
+theorem balancedTensor_subsingleton_right {R B A M N : Type*} [CommRing R] [Ring B] [Algebra R B]
+    [Ring A] [AddCommGroup M] [Module R M] [Module B M] [IsScalarTower R B M] [Module Aᵐᵒᵖ M]
+    [AddCommGroup N] [Module R N] [Module A N] [Subsingleton N] :
+    Subsingleton (BalancedTensor R B A M N) := by
+  refine ⟨fun x y => ?_⟩
+  have h : ∀ z : BalancedTensor R B A M N, z = 0 := fun z =>
+    BalancedTensor.induction_on z rfl (fun m n => by rw [Subsingleton.elim n 0,
+      BalancedTensor.tmul_zero])
+      (fun x y hx hy => by rw [hx, hy, add_zero])
+  rw [h x, h y]
+
+abbrev Lc := CapCoef Q Λc ν₀ PUnit
+
+instance : Subsingleton Lc := inferInstanceAs (Subsingleton PUnit)
+
+theorem hL : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : Lc), ¬ IsCapGood ν₀ w →
+    op (cupMap ℚ Q Λc ν₀ (KLRAlgebra.e w)) • v = 0 :=
+  fun _ _ _ => Subsingleton.elim _ _
+
+theorem hκ : ∀ i, IsUnit (cupScalar Q ν₀ i) := by
+  intro i
+  fin_cases i
+  simp [cupScalar]
+
+theorem hR (ν : Multiset (Fin 1)) : MidKLRRel 1 le_rfl Q ϖ Λc ν ν₀ Lc hL := by
+  intro a b _ hY hY'
+  have := ind_subsingleton (midOp 1 le_rfl Q ϖ Λc ν ν₀) Lc
+  exact LinearMap.ext fun _ => Subsingleton.elim _ _
+
+theorem hP : PullOff ℚ Q Λc ν₀ Lc := fun i _ => by
+  have := ind_subsingleton (appendBlackTildeOp ℚ Q Λc ν₀ i) Lc
+  exact Subsingleton.elim _ _
+
+theorem hPL : PullOffLeft ℚ Q Λc ν₀ Lc := fun i _ => by
+  have := ind_subsingleton (prependBlackTildeOp ℚ Q Λc ν₀ i) Lc
+  exact Subsingleton.elim _ _
+
+/-- The zero module over the two blocks. -/
+noncomputable abbrev Z : ModuleCat (kPaperAlg 1 le_rfl Q ϖ θ) := ModuleCat.of _ PUnit
+
+instance : Subsingleton Z := inferInstanceAs (Subsingleton PUnit)
+
+abbrev ℳ : ℤ → AddSubgroup Z := fun _ => ⊥
+
+theorem isInternal_ℳ : IsInternal ℳ :=
+  ⟨fun x y _ => Subsingleton.elim x y, fun _ => ⟨0, Subsingleton.elim _ _⟩⟩
+
+noncomputable instance : Decomposition ℳ := isInternal_ℳ.chooseDecomposition _
+
+theorem hk : ∀ (c : ℚ) ⦃e : ℤ⦄ ⦃m : Z⦄, m ∈ ℳ e → c • m ∈ ℳ e :=
+  fun _ _ _ _ => AddSubgroup.mem_bot.2 (Subsingleton.elim _ _)
+
+theorem hZ : IsGradedKPaper 1 le_rfl Q ϖ θ G (fun _ => 1) hd Z ℳ :=
+  fun _ _ _ _ _ _ _ _ _ => AddSubgroup.mem_bot.2 (Subsingleton.elim _ _)
+
+noncomputable abbrev ℒk : ℤ → Submodule ℚ PUnit := fun _ => ⊥
+
+theorem isInternal_ℒk : IsInternal ℒk :=
+  ⟨fun x y _ => Subsingleton.elim x y, fun _ => ⟨0, Subsingleton.elim _ _⟩⟩
+
+noncomputable instance : Decomposition ℒk := isInternal_ℒk.chooseDecomposition _
+
+instance {B σ : Type*} [SetLike σ B] [SMul B PUnit] (ℬ : ℤ → σ) :
+    SetLike.GradedSMul ℬ ℒk :=
+  ⟨fun _ _ _ _ _ _ => (Submodule.mem_bot ℚ).2 (Subsingleton.elim _ _)⟩
+
+section Std
+
+open scoped TensorProduct
+
+attribute [local instance] moduleCatScalars moduleCatScalars_isScalarTower
+
+variable {I : Type} [DecidableEq I] {k : Type} [Field k] (Q : I → I → MvPolynomial (Fin 2) k)
+  (hQ : KLRSymm Q)
+
+/-- The standardization in stages of a subsingleton module is a subsingleton. -/
+theorem singStd_subsingleton : (n : ℕ) → (Λ : Fin n → I →₀ ℕ) → (θ : Fin n → Multiset I) →
+    (E : AlgCat.{0} k) → (M : ModuleCat.{0} (singAlg Q n Λ θ ⊗[k] E)) → Subsingleton M →
+    Subsingleton ((singStd Q hQ n Λ θ E).obj M)
+  | 0, _, _, _, _, h => h
+  | n + 1, Λ, θ, E, M, h => by
+    have ih := singStd_subsingleton n (Λ ∘ Fin.castSucc) (θ ∘ Fin.castSucc)
+      (AlgCat.of k (singLast Q Λ θ ⊗[k] E))
+      ((ModuleCat.restrictScalars (singAssocIn Q n Λ θ E)).obj M) h
+    let N := (ModuleCat.restrictScalars (singAssocOut Q n Λ θ E)).obj
+      ((singStd Q hQ n (Λ ∘ Fin.castSucc) (θ ∘ Fin.castSucc)
+        (AlgCat.of k (singLast Q Λ θ ⊗[k] E))).obj
+        ((ModuleCat.restrictScalars (singAssocIn Q n Λ θ E)).obj M))
+    have hN : Subsingleton (CutInput (a := n) (r := 1) Q Λ (singWeight n (θ ∘ Fin.castSucc))
+        (θ (Fin.last n)) (CutSpectInput (a := n) (r := 1) Q Λ
+          (singWeight n (θ ∘ Fin.castSucc)) (θ (Fin.last n)) E N)) := ih
+    have hS : Subsingleton (CutShuffle (a := n) (r := 1) Q Λ (singWeight n (θ ∘ Fin.castSucc))
+        (θ (Fin.last n)) (CutSpectInput (a := n) (r := 1) Q Λ
+          (singWeight n (θ ∘ Fin.castSucc)) (θ (Fin.last n)) E N)) :=
+      balancedTensor_subsingleton_right
+    show Subsingleton (CutStandard (a := n) (r := 1) Q Λ (singWeight n (θ ∘ Fin.castSucc))
+        (θ (Fin.last n)) (CutSpectInput (a := n) (r := 1) Q Λ
+          (singWeight n (θ ∘ Fin.castSucc)) (θ (Fin.last n)) E N))
+    exact (Submodule.mkQ_surjective _).subsingleton
+
+end Std
+
+/-- The standardization of the zero module is zero. -/
+instance : Subsingleton (KPaperS 1 le_rfl Q ϖ θ hQ Z) :=
+  singStd_subsingleton Q hQ _ _ _ _ _ (inferInstanceAs (Subsingleton PUnit))
+
+instance : Subsingleton (KPaperLeft 1 le_rfl Q ϖ θ hQ Z Λc ν₀ PUnit) :=
+  balancedTensor_subsingleton_right
+
+instance : FiniteDimensional ℚ (KPaperLeft 1 le_rfl Q ϖ θ hQ Z Λc ν₀ PUnit) :=
+  Module.Finite.of_finite
+
+noncomputable example (s : ℤ) :=
+  kPaperGradedEquiv 1 le_rfl Q ϖ θ hQ G (fun _ => 1) hd Λc ν₀ PUnit hk hZ ℒk hbal s hΨ
+    (hR _) hP hPL hκ
+
+example (s : ℤ) :=
+  gdimPoly_kPaperPlus 1 le_rfl Q ϖ θ hQ G (fun _ => 1) hd Λc ν₀ PUnit hk hZ ℒk hbal s hΨ
+    (hR _) hP hPL hκ
+
+end NonVacuityGradedKPaper
+
+end NonVacuityGradedKPaperBlock

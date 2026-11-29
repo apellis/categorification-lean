@@ -22,6 +22,8 @@ graded module has literally the type of the ungraded one.
 
 * `GFin.ofLinearEquiv M e` : the grading of `M` transported along a linear isomorphism
   `e : X ≃ M` to `X`.
+* `GFin.ofSemilinear M f e` : the same along an isomorphism intertwining the actions through a
+  degree-preserving algebra map `f`.
 * `IndK.balancedEquiv` : `IndK k N φ ≅ B φ(1) ⊗_A N` over `k` (`BalancedTensor`).
 * `GFin.indAlong φ hk hφ N` : `IndK k N φ` as a finite-dimensional graded `B`-module.
 * `GFin.tmul_mem_indAlong` : `z ⊗ n` has degree `deg z + deg n`.
@@ -71,6 +73,39 @@ theorem GFin.mem_ofLinearEquiv_grading {d : ℤ} {x : X} :
 /-- `e` is a degree-preserving isomorphism from the transported grading. -/
 def GFin.ofLinearEquivIso : (GFin.ofLinearEquiv M e).Iso M :=
   GradedEquiv.ofPreserves e fun _ _ hx => (GFin.mem_ofLinearEquiv_grading M e).1 hx
+
+/-- The grading of a graded `A`-module `M`, transported to a module `X` over another graded
+algebra `A'` along a `k`-linear isomorphism `e : X ≃ M` intertwining the actions through a
+degree-preserving algebra map `f : A' → A`. -/
+def GFin.ofSemilinear (M : GFin 𝒜) {A' : Type u} [Ring A'] [Algebra k A']
+    (𝒜' : ℤ → Submodule k A') (f : A' →ₐ[k] A) (hf : ∀ {d : ℤ} {a : A'}, a ∈ 𝒜' d → f a ∈ 𝒜 d)
+    {X : Type u} [AddCommGroup X] [Module A' X] [Module k X] [IsScalarTower k A' X]
+    (e : X ≃ₗ[k] M.carrier) (he : ∀ (a : A') (x : X), e (a • x) = f a • e x) : GFin 𝒜' where
+  carrier := X
+  grading := map M.grading e.symm.toLinearMap
+  decomposition := mapDecomposition e.symm.surjective fun x hx d => by
+    have hx0 : x = 0 := e.symm.injective (hx.trans (map_zero _).symm)
+    subst hx0
+    rw [decompose_zero, DirectSum.zero_apply, ZeroMemClass.coe_zero, map_zero]
+  gradedSMul := ⟨fun {i j} a x ha hx => by
+    obtain ⟨y, hy, rfl⟩ := hx
+    refine ⟨f a • y, SetLike.GradedSMul.smul_mem (hf ha) hy, ?_⟩
+    apply e.injective
+    change e (e.symm (f a • y)) = e (a • e.symm y)
+    rw [he, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]⟩
+  finiteDimensional := Module.Finite.equiv e.symm
+
+theorem GFin.mem_ofSemilinear_grading (M : GFin 𝒜) {A' : Type u} [Ring A'] [Algebra k A']
+    (𝒜' : ℤ → Submodule k A') (f : A' →ₐ[k] A) (hf : ∀ {d : ℤ} {a : A'}, a ∈ 𝒜' d → f a ∈ 𝒜 d)
+    {X : Type u} [AddCommGroup X] [Module A' X] [Module k X] [IsScalarTower k A' X]
+    (e : X ≃ₗ[k] M.carrier) (he : ∀ (a : A') (x : X), e (a • x) = f a • e x) {d : ℤ} {x : X} :
+    x ∈ (GFin.ofSemilinear M 𝒜' f hf e he).grading d ↔ e x ∈ M.grading d := by
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    change e (e.symm y) ∈ _
+    rwa [LinearEquiv.apply_symm_apply]
+  · intro h
+    exact ⟨e x, h, e.symm_apply_apply x⟩
 
 end Transport
 

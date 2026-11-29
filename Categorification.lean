@@ -3705,3 +3705,4 @@ import Categorification.Algebra.Graded.UpResolutionRestrict
 import Categorification.Algebra.Graded.InductionAlongIdempotent
 import Categorification.WeightedKLR.RedStrands.GradedTensorFactorInduction
 import Categorification.WeightedKLR.RedStrands.GradedLoadingInduction
+import Categorification.WeightedKLR.Rigidity.GradedStandardResolution

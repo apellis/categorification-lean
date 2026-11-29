@@ -115,6 +115,12 @@ def restrictIsoOfSemilinear (M : GFin 𝒜) (N : GFin 𝒜') (e : M.carrier ≃+
   map_mem' _ _ hx := hg hx
   symm_map_mem' _ _ hy := hg' hy
 
+/-- Restricting along `σ` and then along `σ⁻¹` gives back `M`. -/
+def restrictSymmRestrictIso (hσ' : ∀ ⦃d : ℤ⦄ ⦃a : A⦄, a ∈ 𝒜 d → σ.symm.symm a ∈ 𝒜' d)
+    (M : GFin 𝒜) : (restrict σ.symm hσ' (restrict σ hσ M)).Iso M :=
+  restrictIsoOfSemilinear σ.symm hσ' (restrict σ hσ M) M (AddEquiv.refl _) (fun _ _ => rfl)
+    (fun _ _ hx => hx) (fun _ _ hy => hy)
+
 namespace UpResolution
 
 /-- **Restriction of an up-resolution** along a graded algebra isomorphism, with the same

@@ -3608,3 +3608,4 @@ import Categorification.WeightedKLR.RedStrands.GradedBlackInductionLayer
 import Categorification.WeightedKLR.RedStrands.GradedLastIndQuotient
 import Categorification.WeightedKLR.RedStrands.GradedFirstIndDelta
 import Categorification.KLR.IndFirstSlideGraded
+import Categorification.WeightedKLR.RedStrands.GradedLastIndShortExact

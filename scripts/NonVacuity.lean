@@ -17334,3 +17334,158 @@ example (s : ℤ) :=
 end NonVacuityGradedKPaper
 
 end NonVacuityGradedKPaperBlock
+
+section NonVacuitySMoveBlock
+
+/-! Non-vacuity of the generic pieces of the S-move bimodule identification over `ℚ`. -/
+
+open CategoryTheory DG MulOpposite Categorification
+open scoped DG.DegreeZero
+
+noncomputable section
+
+namespace NonVacuitySMove
+
+local instance : DG.HasDerivedCategory.{1,0} ℚ := DG.HasDerivedCategory.standard ℚ
+local instance : DG.HasDerivedCategory.{1,0} ℚᵐᵒᵖ := DG.HasDerivedCategory.standard ℚᵐᵒᵖ
+local instance : DG.CatModule.HasDerivedCategory.{1,0} (SingleObj ℚ) :=
+  DG.CatModule.HasDerivedCategory.standard (SingleObj ℚ)
+local instance : DG.CatModule.HasDerivedCategory.{1,0} (SingleObj ℚᵐᵒᵖ) :=
+  DG.CatModule.HasDerivedCategory.standard (SingleObj ℚᵐᵒᵖ)
+
+/-- Regrading a degree-zero bimodule shifts the derived tensor product. -/
+example := dgDerivedTensorRegradeIso ℚ ℚ (InDegreeZero (Fin 2 → ℚ)) 3
+example := dgDerivedTensorRegradeBimoduleIso ℚ ℚ (-2) (InDegreeZero (Fin 2 → ℚ))
+
+/-- `ℚ` is finitely generated as a right `ℚ`-module. -/
+instance : Module.Finite ℚᵐᵒᵖ ℚ :=
+  ⟨⟨{1}, eq_top_iff.2 fun x _ => by
+    rw [Finset.coe_singleton, Submodule.mem_span_singleton]
+    exact ⟨op x, by simp⟩⟩⟩
+
+/-- The right adjoint of the tensor product with the dual of `ℚ` is the tensor with `ℚ`. -/
+example := rightAdjointIsoDerivedTensorOfDual (A := ℚ) (B := ℚ) ℚ
+  (LinearEquiv.refl ℚ (RightDualModule ℚ ℚ)) (fun _ _ => rfl)
+  (derivedTensorDualAdjunction ℚ ℚ ℚ)
+
+end NonVacuitySMove
+
+namespace NonVacuitySMoveSmall
+
+/-- Small derived categories of module categories. -/
+@[instance_reducible] noncomputable def smallDerived (R : Type) [Ring R] :
+    _root_.HasDerivedCategory.{0} (ModuleCat.{0} R) :=
+  DerivedCategory.smallModuleCat R
+
+attribute [local instance] smallDerived
+
+local instance : DG.HasDerivedCategory.{0,0} ℚᵐᵒᵖ := DG.HasDerivedCategory.small ℚᵐᵒᵖ
+
+/-- Independence of the comparison from the dg derived category of the target. -/
+example := derivedRightTensorComparisonInstIso ℚ ℚ (Fin 2 → ℚ)
+  (DG.HasDerivedCategory.small ℚᵐᵒᵖ) (DG.HasDerivedCategory.small ℚᵐᵒᵖ)
+
+/-- A complex with homology `ℚ` in degree `2` only is `ℚ[-2]`. -/
+example : (DerivedCategory.singleFunctor (ModuleCat.{0} ℚ) 2).obj (ModuleCat.of ℚ ℚ) ≅
+    ((DerivedCategory.singleFunctor (ModuleCat.{0} ℚ) 0).obj (ModuleCat.of ℚ ℚ))⟦-2⟧ :=
+  isoShiftSingleOfHomology _ 2
+    (fun i hi => by
+      rcases lt_or_gt_of_ne hi with h | h
+      · exact DerivedCategory.isZero_of_isGE _ 2 i h
+      · exact DerivedCategory.isZero_of_isLE _ 2 i h)
+    ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{0} ℚ) 2).app _)
+
+/-- Its shift by `2` is `ℚ` in degree `0`. -/
+example := shiftIsoSingleOfHomology
+  ((DerivedCategory.singleFunctor (ModuleCat.{0} ℚ) 2).obj (ModuleCat.of ℚ ℚ)) 2
+    (fun i hi => by
+      rcases lt_or_gt_of_ne hi with h | h
+      · exact DerivedCategory.isZero_of_isGE _ 2 i h
+      · exact DerivedCategory.isZero_of_isLE _ 2 i h)
+    ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{0} ℚ) 2).app _)
+
+end NonVacuitySMoveSmall
+
+end
+
+noncomputable section
+
+namespace NonVacuitySMoveStendhal
+
+open CategoryTheory Categorification Categorification.Stendhal
+
+/-- Small derived categories of module categories. -/
+@[instance_reducible] noncomputable def smallDerived (R : Type) [Ring R] :
+    _root_.HasDerivedCategory.{0} (ModuleCat.{0} R) :=
+  DerivedCategory.smallModuleCat R
+
+attribute [local instance] smallDerived
+
+/-- Small dg derived categories. -/
+@[instance_reducible] noncomputable def smallDG (R : Type) [Ring R] :
+    DG.HasDerivedCategory.{0, 0} R :=
+  DG.HasDerivedCategory.small R
+
+attribute [local instance] smallDG
+
+/-- No black labels, two trivial red labels for the cup and the cap. -/
+abbrev Λ0 : Fin 0 → Unit →₀ ℕ := Fin.elim0
+abbrev Λc0 : Fin 2 → Unit →₀ ℕ := fun _ => 0
+
+/-- The S-move bimodule identification (`cS`) on concrete data: one colour, `Q = 0`, no
+original red strands, the cup and cap at position `0` with the zero module as cup data. -/
+example := sMoveBimoduleIso (k := ℚ) (Q := fun _ _ => 0) (Λ := Λ0) (Λc := Λc0) (Λc₂ := Λc0)
+  (j := 0) (j₂ := 0) (hj := le_rfl) (hj₂ := le_rfl) (ν := 0) (ν₀ := 0) (ν₀₂ := 0)
+  (L := PUnit) (L₂ := PUnit) rfl HEq.rfl rfl 2
+
+/-- The trace adjunction (`adj`) on the same data. -/
+example := sMoveTraceAdjunction ℚ (fun _ _ => 0) Λ0 Λc0 0 le_rfl (0 : Multiset Unit) 0 PUnit
+
+end NonVacuitySMoveStendhal
+
+end
+
+end NonVacuitySMoveBlock
+
+section NonVacuityVacuumDimBlock
+
+open CategoryTheory Categorification Categorification.Stendhal
+
+attribute [local instance] ModuleCat.moduleOfAlgebraModule
+  ModuleCat.isScalarTower_of_algebra_moduleCat
+
+-- The generic lemma on `A = ℚ`, `M = ℚ`.
+noncomputable example : ModuleCat.of ℚ ℚ ≅ ModuleCat.of ℚ ℚ :=
+  isoRegularOfFinrankEqOne (k := ℚ) (A := ℚ) (Function.bijective_id) (ModuleCat.of ℚ ℚ)
+    (Module.finrank_self ℚ)
+
+-- The structure map on one red strand with no black strands is bijective.
+example : Function.Bijective (algebraMap ℚ (TensorProductAlgebra ℚ
+    (fun _ _ : Unit => (0 : MvPolynomial (Fin 2) ℚ)) (fun _ : Fin 1 => (0 : Unit →₀ ℕ))
+    (0 : Multiset Unit))ᵐᵒᵖ) :=
+  bijective_algebraMap_tensorProductAlgebra_zero_op _ _
+
+local notation "A₀" => (TensorProductAlgebra ℚ
+    (fun _ _ : Unit => (0 : MvPolynomial (Fin 2) ℚ)) (fun _ : Fin 1 => (0 : Unit →₀ ℕ))
+    (0 : Multiset Unit))ᵐᵒᵖ
+
+-- The hypothesis `hdim` is satisfiable: the regular module of `(T^λ_∅)ᵐᵒᵖ` has dimension one.
+theorem finrank_regular_vacuum : @Module.finrank ℚ (ModuleCat.of A₀ A₀) _ _
+    (ModuleCat.moduleOfAlgebraModule (ModuleCat.of A₀ A₀)) = 1 := by
+  let _ := ModuleCat.moduleOfAlgebraModule (k := ℚ) (ModuleCat.of A₀ A₀)
+  have hb := bijective_algebraMap_tensorProductAlgebra_zero_op
+    (fun _ _ : Unit => (0 : MvPolynomial (Fin 2) ℚ)) (fun _ : Fin 1 => (0 : Unit →₀ ℕ))
+  let f : ℚ →ₗ[ℚ] ModuleCat.of A₀ A₀ :=
+    { toFun := fun c => (algebraMap ℚ A₀ c : A₀)
+      map_add' := fun c d => map_add _ c d
+      map_smul' := fun c d => by
+        change algebraMap ℚ A₀ (c * d) = algebraMap ℚ A₀ c * algebraMap ℚ A₀ d
+        exact map_mul _ c d }
+  rw [← (LinearEquiv.ofBijective f hb).finrank_eq, Module.finrank_self]
+
+noncomputable example : ModuleCat.of A₀ A₀ ≅ ModuleCat.of A₀ (TensorProductAlgebra ℚ
+    (fun _ _ : Unit => (0 : MvPolynomial (Fin 2) ℚ)) (fun _ : Fin 1 => (0 : Unit →₀ ℕ))
+    (0 : Multiset Unit)) :=
+  vacuumIsoOfFinrankEqOne _ _ _ finrank_regular_vacuum
+
+end NonVacuityVacuumDimBlock

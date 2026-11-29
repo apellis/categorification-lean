@@ -462,6 +462,7 @@ import Categorification.Diagrams.KLR.MatEndModuleNaturality
 import Categorification.Diagrams.KLR.MatEndMap
 import Categorification.Diagrams.KLR.MatEndTrace
 import Categorification.Diagrams.KLR.Soundness
+import Categorification.Diagrams.KLR.MatEndModuleSumInvUnit
 import Categorification.Diagrams.NilHecke.Basic
 import Categorification.Diagrams.NilHecke.Comparison
 import Categorification.Diagrams.NilHecke.Dots
@@ -2869,6 +2870,7 @@ import Categorification.Diagrams.CLQ.SymmetrySigma
 import Categorification.Diagrams.CLQ.ThetaReflection
 import Categorification.Diagrams.CLQ.Traces
 import Categorification.Diagrams.CLQ.Upward
+import Categorification.Diagrams.CLQ.RouquierInversionUpCup
 import Categorification.Diagrams.KL3.CanonFiltered
 import Categorification.Diagrams.KL3.IntegralBaseChange
 import Categorification.Diagrams.KL3.IntegralDescent
@@ -2939,6 +2941,7 @@ import Categorification.TwoRep.RouqLocTransportCap
 import Categorification.TwoRep.SumInvUnique
 import Categorification.TwoRep.LinearCatFreeLift
 import Categorification.TwoRep.RouqPresCLStrongTrans
+import Categorification.TwoRep.SumInvPointwiseApp
 import Categorification.TypeA.ExitsInterval
 import Categorification.WeightedKLR.AbsoluteSimple
 import Categorification.WeightedKLR.Geometry.AffineProjection
@@ -3418,6 +3421,10 @@ import Categorification.WeightedKLR.Rigidity.CoevaluationHeadTraceEuler
 import Categorification.WeightedKLR.Rigidity.CoevaluationHeadTraceNormalization
 import Categorification.WeightedKLR.Rigidity.CoevaluationHeadResolutionLattice
 import Categorification.WeightedKLR.Rigidity.CoevaluationHeadInfiniteProjDim
+import Categorification.WeightedKLR.Rigidity.CupCapProp721BrundanData
+import Categorification.WeightedKLR.Rigidity.CupCapProp721BrundanUnit
+import Categorification.WeightedKLR.Rigidity.CupCapProp721CapMateEFBrundan
+import Categorification.WeightedKLR.Rigidity.CupCapProp721PackagedAdjunctionEFBrundan
 import Categorification.WeightedKLR.SimpleDots
 import Categorification.WeightedKLR.SimpleGrading
 import Categorification.WeightedKLR.ZeroWeightSimple
@@ -3664,10 +3671,22 @@ import Categorification.WeightedKLR.RedStrands.SingleRedBlackStepCross
 import Categorification.WeightedKLR.RedStrands.SingleRedBlackVacuumCross
 import Categorification.WeightedKLR.RedStrands.BlackPresCLStrongTrans
 import Categorification.WeightedKLR.RedStrands.SingleRedBlackVacuumSMoveCompat
+import Categorification.WeightedKLR.RedStrands.BlackCompletedLeftUnitQ
+import Categorification.WeightedKLR.RedStrands.BlackMatrixLeftUnitQ
+import Categorification.WeightedKLR.RedStrands.BlackModuleLeftUnitQ
 import Categorification.Algebra.Graded.InductionAlongGrading
+import Categorification.WeightedKLR.RedStrands.GradedBlackInductionLayer
+import Categorification.WeightedKLR.RedStrands.GradedLastIndQuotient
+import Categorification.WeightedKLR.RedStrands.GradedFirstIndDelta
+import Categorification.KLR.IndFirstSlideGraded
+import Categorification.WeightedKLR.RedStrands.GradedLastIndShortExact
 import Categorification.Algebra.DGHomBimodule
 import Categorification.Algebra.DGDerivedTensorCompComparison
 import Categorification.Algebra.DGHomBimoduleAdjoint
 import Categorification.Algebra.DGBarBimodule
 import Categorification.Algebra.DGBarBimoduleKProjective
 import Categorification.Algebra.DerivedTensorCommShiftDegreeZero
+import Categorification.Algebra.BrundanInverseTransfer
+import Categorification.Algebra.RouquierDataTransfer
+import Categorification.Algebra.InductionAlongTransportAdjunctionUnit
+import Categorification.Algebra.InductionAlongSumInvTransportUnit

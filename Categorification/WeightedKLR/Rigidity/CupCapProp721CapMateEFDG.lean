@@ -239,8 +239,9 @@ variable {ν i hL hQ hκ hP hPL hfin C hRq} in
 /-- **The mate of `𝕂 ⋙ 𝔈⁺_i ≅ 𝔈_i ⋙ 𝕂` along `𝔈_i ⊣ 𝔉_i` is the inverse of
 `𝕂 ⋙ 𝔉⁺_i ≅ 𝔉_i ⋙ 𝕂`** (Webster, arXiv:1309.3796v3, §7.3, proof of Proposition 7.21, with
 Theorem 4.31), for every `j ≤ ℓ`, on derived categories of dg modules.
-Route hypotheses (tracked): `hEF`; `hL`, `hQ`, `hκ`, `hP`, `hPL`, `hfin`, `hproj`; `C`,
-`hRq`. -/
+Route hypotheses (tracked): `hEF` (proved: the `_brundan` form in
+`CupCapProp721PackagedAdjunctionEFBrundan` drops it); `hL`, `hQ`, `hκ`, `hP`, `hPL`, `hfin`,
+`hproj`; `C`, `hRq`. -/
 theorem capEDerivedIso_hom_mateEF
     (hEF : CapEFMateCompatibleCases (Λ := Λ) (hj := hj) ν i hL hQ hκ hP hPL hfin C hRq) :
     (mateEquiv (derivedBlackEFAdjunction (Λ := Λ) ν i C hRq)
@@ -262,8 +263,9 @@ variable {ν i hL hQ hκ hP hPL hfin C hRq} in
 (Webster, arXiv:1309.3796v3, §7.3, proof of Proposition 7.21), for every `j ≤ ℓ`: the inverse
 of `CupCap.capFRightAdjointIso`, defined by taking adjoints along `𝔈_i ⊣ 𝔉_i`, is the mate of
 the inverse of `CupCap.capFDerivedIso` along the coevaluation adjunctions `𝕂 ⊣ RHom(K, -)`.
-Route hypotheses (tracked): `hEF`; `hL`, `hQ`, `hκ`, `hP`, `hPL`, `hfin`, `hproj`; `C`,
-`hRq`. -/
+Route hypotheses (tracked): `hEF` (proved: the `_brundan` form in
+`CupCapProp721PackagedAdjunctionEFBrundan` drops it); `hL`, `hQ`, `hκ`, `hP`, `hPL`, `hfin`,
+`hproj`; `C`, `hRq`. -/
 theorem capFRightAdjointIso_inv_eq_mate
     (hEF : CapEFMateCompatibleCases (Λ := Λ) (hj := hj) ν i hL hQ hκ hP hPL hfin C hRq) :
     (capFRightAdjointIso ν i hL hQ hκ hP hPL hfin hproj C hRq).inv =
@@ -285,8 +287,9 @@ the quantum trace with homological shift `shift`, with the shift of `𝔉_i` ind
 `𝔈_i ⊣ 𝔉_i`: the inverse of `CupCap.capFQuantumTraceShiftIso` is the shift compatibility of
 `𝔉_i` followed by the shift of the mate of the inverse of `CupCap.capFDerivedIso` along the
 coevaluation adjunctions.
-Route hypotheses (tracked): `hEF`; `hL`, `hQ`, `hκ`, `hP`, `hPL`, `hfin`, `hproj`; `C`,
-`hRq`. -/
+Route hypotheses (tracked): `hEF` (proved: the `_brundan` form in
+`CupCapProp721PackagedAdjunctionEFBrundan` drops it); `hL`, `hQ`, `hκ`, `hP`, `hPL`, `hfin`,
+`hproj`; `C`, `hRq`. -/
 theorem capFQuantumTraceShiftIso_inv_eq_mate
     (hEF : CapEFMateCompatibleCases (Λ := Λ) (hj := hj) ν i hL hQ hκ hP hPL hfin C hRq) :
     letI := derivedBlackFAdjointCommShift (Λ := Λ) ν i C hRq

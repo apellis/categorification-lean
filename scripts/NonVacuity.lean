@@ -16748,7 +16748,7 @@ end
 
 end NonVacuityInfiniteProjDimBlock
 
-section NVBlock
+section NonVacuityEFBrundanBlock
 
 /-! Non-vacuity examples for Proposition 7.21 for `𝔈_i ⊣ 𝔉_i` without `hEF`
 (type `A₁`, `Q = 0`, over `ℚ`, `ν = ν₀ = 0`, `L = 0`). -/
@@ -16874,4 +16874,4 @@ end NonVacuity.EFBrundan
 
 end
 
-end NVBlock
+end NonVacuityEFBrundanBlock

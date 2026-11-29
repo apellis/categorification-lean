@@ -338,3 +338,31 @@ one-red-strand case, the explicit hypothesis `hcyc`), `Stendhal.topsResolvable_o
 `Graded.GFin.Bootstrap.upResolution`.
 
 **Roadmap.** `docs/WeightedKLR/tensor-product-roadmap.md`, Thm 5.28: removal of `hcyc`.
+
+### 15. Definition 7.18, the shift of the quantum trace functor
+
+Locator: arXiv:1309.3796v3, §7.3, Definition 7.18 and the proof of Proposition 7.20.
+
+**Printed.** The quantum trace functor is `RHom(K, -)` with the shift `(2⟨λ,ρ⟩)[−2ρ^∨(λ)]`, and the
+proof of Proposition 7.20 obtains its decategorification from that of `K` by adjunction, as the
+quantum trace `qtr_μ`.
+
+**Correction.** With the printed shift the functor does not decategorify to `qtr_μ`. For `sl₂`
+and `μ = ϖ` (`λ = ∅`): `L_ϖ` has the resolution `0 → P₁(−2) → P₂(−1) → P₁ → L_ϖ → 0` over the
+weight-zero algebra, `RHom(L_ϖ, L_ϖ) = k ⊕ k(2)[−2]`, so the printed functor sends `L_ϖ` to a
+complex of graded Euler characteristic `−q − q³`, while `qtr[L_ϖ] = 1 + q⁻²`. In general the
+printed functor decategorifies to `(−1)^{2ρ^∨(μ)} q^{6⟨μ,ρ⟩} qtr_μ`. The corrected functor is
+`RHom(coe, -)(−4⟨μ,ρ⟩)[4ρ^∨(μ)]`; equivalently, give `K` the shift `(2⟨μ,ρ⟩)[−2ρ^∨(μ)]` of
+Definition 7.4 and take for `T` the right adjoint of the shifted `K`, composed with
+`(−2⟨μ,ρ⟩)[2ρ^∨(μ)]`. With the correction the trace half of Proposition 7.20 holds on word
+characters; with it the unknot `T ∘ K` evaluates to the quantum dimension, as Proposition 8.1
+requires. Proposition 7.13 (the case `λ = ∅` written as a tensor product) is unaffected.
+
+**Declarations.** `Categorification.Stendhal.CupCap.traceFunctional_shiftFactor_ne` (the
+unshifted reading does not give `qtr_μ`), `Stendhal.CupCap.traceFunctional_coevaluationPairVector`,
+`Stendhal.CupCap.blocksStandardization_coevaluationHead_traceShift_word_eq_orderedFactorwise`
+(the corrected trace half, for `L_μ` with a finite graded projective resolution).
+
+**Roadmap.** Proposition 7.20, trace half, for `L_μ` without a finite resolution (`μ` not
+minuscule, e.g. `sl₂`, `μ = 2ϖ`, where `L_μ` has infinite projective dimension:
+`Stendhal.CupCap.not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two`): open.

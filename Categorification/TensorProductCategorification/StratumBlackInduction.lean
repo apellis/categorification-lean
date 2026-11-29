@@ -28,6 +28,8 @@ arXiv:1303.1336v3, §3.2, TPC3).
 set_option backward.isDefEq.respectTransparency false
 noncomputable section
 namespace Categorification.TensorProductCategorification
+
+universe u₁
 open CategoryTheory Stendhal StendhalAlgebra KLR MulOpposite InductionAlong
 
 attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
@@ -98,7 +100,7 @@ section Stratum
 
 open CyclotomicAction QuantumGroup QuantumGroup.UDot
 
-variable {C : CartanDatum I} {X Y : Type} [AddCommGroup X] [AddCommGroup Y]
+variable {C : CartanDatum I} {X Y : Type u₁} [AddCommGroup X] [AddCommGroup Y]
   (RD : UDot.WeightDatum C X Y) [Fact (LinearIndependent ℤ RD.iX)] (Λw : Fin ℓ → X)
   (hP : IsRouquierQ C Q)
   (hlead : ∀ j l, j ≠ l → ∃ c : k, IsUnit c ∧

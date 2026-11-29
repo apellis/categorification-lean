@@ -10,7 +10,7 @@ require StringDiagrams from git
 
 require LieLean from git
   "https://github.com/apellis/lie-lean.git" @
-  "ba57f07e0b3ca8d701c31d872e6919ab15b29f46"
+  "47d1d28608a0df36b59fd012640cc6941e45643a"
 
 require DG from git
   "https://github.com/apellis/dg-lean.git" @

@@ -3691,3 +3691,7 @@ import Categorification.Algebra.BrundanInverseTransfer
 import Categorification.Algebra.RouquierDataTransfer
 import Categorification.Algebra.InductionAlongTransportAdjunctionUnit
 import Categorification.Algebra.InductionAlongSumInvTransportUnit
+import Categorification.Algebra.Graded.UpResolutionRestrict
+import Categorification.Algebra.Graded.InductionAlongIdempotent
+import Categorification.WeightedKLR.RedStrands.GradedTensorFactorInduction
+import Categorification.WeightedKLR.RedStrands.GradedLoadingInduction

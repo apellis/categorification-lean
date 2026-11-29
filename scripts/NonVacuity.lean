@@ -17158,6 +17158,338 @@ end NonVacuityShift
 
 end NonVacuityShiftBlock
 
+section NonVacuityGradedKPaperBlock
+
+/-! Non-vacuity check for `gdimPoly_kPaperPlus` and `kPaperGradedEquiv` (Webster
+arXiv:1309.3796v3, Lemma 7.19 (K), graded): `sl₂` with the KL degrees, one red strand `ϖ` split
+after it (`j = ℓ = 1`), no black strands, the pair `(ϖ, ϖ*)` with one black strand at the
+maximum, zero modules `Z` and `L'`; every hypothesis (including `hk`, `hZ`, `hR`, `hP`, `hPL`,
+`hκ`, `hL`, `hbal`, `hΨ` and finite-dimensionality) is proved. -/
+
+set_option backward.isDefEq.respectTransparency false
+
+open Categorification Categorification.KLR Categorification.Stendhal InductionAlong
+  Categorification.Stendhal.CupCap Categorification.Graded DirectSum MulOpposite CategoryTheory
+
+attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
+
+namespace NonVacuityGradedKPaper
+
+noncomputable abbrev Γ : SimpleGraph (Fin 1) := ⊥
+noncomputable abbrev G := KLR.klGradingDatum ℚ Γ
+noncomputable abbrev ϖ : Fin 1 → Fin 1 →₀ ℕ := fun _ => Finsupp.single 0 1
+noncomputable abbrev Λc : Fin 2 → Fin 1 →₀ ℕ := fun _ => Finsupp.single 0 1
+abbrev ν₀ : Multiset (Fin 1) := {0}
+abbrev θ : Fin (1 + (1 - 1)) → Multiset (Fin 1) := fun _ => 0
+noncomputable abbrev Q := klQ (k := ℚ) Γ
+
+theorem hd : ∀ i, G.degX i = 2 * (fun _ : Fin 1 => (1 : ℤ)) i := fun _ => rfl
+
+theorem hbal : CapBalanced Λc ν₀ G (fun _ => 1) := by
+  intro i
+  fin_cases i
+  simp [G, KLR.klGradingDatum, KLR.cartan]
+
+theorem hQ : KLRSymm Q := fun _ _ h => (h (Subsingleton.elim _ _)).elim
+
+theorem hΨ : ∀ a b, G.degΨ a b = G.degΨ b a := fun a b => by
+  rw [Subsingleton.elim a b]
+
+/-- Induction of a subsingleton module is a subsingleton. -/
+theorem ind_subsingleton {A B : Type} [Ring A] [Ring B] (φ : A →ₙ+* B) (N : Type)
+    [AddCommGroup N] [Module A N] [Subsingleton N] : Subsingleton (InductionAlong.Ind N φ) := by
+  refine ⟨fun x y => ?_⟩
+  have h : ∀ z : InductionAlong.Ind N φ, z = 0 := fun z => by
+    induction z using BalancedTensor.induction_on with
+    | zero => rfl
+    | tmul m n =>
+      rw [Subsingleton.elim n 0]
+      exact InductionAlong.Ind.tmul_zero (N := N) (φ := φ) m
+    | add a b ha hb =>
+      change a + b = 0
+      rw [ha, hb, add_zero]
+  rw [h x, h y]
+
+/-- A balanced tensor product with a subsingleton right factor is a subsingleton. -/
+theorem balancedTensor_subsingleton_right {R B A M N : Type*} [CommRing R] [Ring B] [Algebra R B]
+    [Ring A] [AddCommGroup M] [Module R M] [Module B M] [IsScalarTower R B M] [Module Aᵐᵒᵖ M]
+    [AddCommGroup N] [Module R N] [Module A N] [Subsingleton N] :
+    Subsingleton (BalancedTensor R B A M N) := by
+  refine ⟨fun x y => ?_⟩
+  have h : ∀ z : BalancedTensor R B A M N, z = 0 := fun z =>
+    BalancedTensor.induction_on z rfl (fun m n => by rw [Subsingleton.elim n 0,
+      BalancedTensor.tmul_zero])
+      (fun x y hx hy => by rw [hx, hy, add_zero])
+  rw [h x, h y]
+
+abbrev Lc := CapCoef Q Λc ν₀ PUnit
+
+instance : Subsingleton Lc := inferInstanceAs (Subsingleton PUnit)
+
+theorem hL : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : Lc), ¬ IsCapGood ν₀ w →
+    op (cupMap ℚ Q Λc ν₀ (KLRAlgebra.e w)) • v = 0 :=
+  fun _ _ _ => Subsingleton.elim _ _
+
+theorem hκ : ∀ i, IsUnit (cupScalar Q ν₀ i) := by
+  intro i
+  fin_cases i
+  simp [cupScalar]
+
+theorem hR (ν : Multiset (Fin 1)) : MidKLRRel 1 le_rfl Q ϖ Λc ν ν₀ Lc hL := by
+  intro a b _ hY hY'
+  have := ind_subsingleton (midOp 1 le_rfl Q ϖ Λc ν ν₀) Lc
+  exact LinearMap.ext fun _ => Subsingleton.elim _ _
+
+theorem hP : PullOff ℚ Q Λc ν₀ Lc := fun i _ => by
+  have := ind_subsingleton (appendBlackTildeOp ℚ Q Λc ν₀ i) Lc
+  exact Subsingleton.elim _ _
+
+theorem hPL : PullOffLeft ℚ Q Λc ν₀ Lc := fun i _ => by
+  have := ind_subsingleton (prependBlackTildeOp ℚ Q Λc ν₀ i) Lc
+  exact Subsingleton.elim _ _
+
+/-- The zero module over the two blocks. -/
+noncomputable abbrev Z : ModuleCat (kPaperAlg 1 le_rfl Q ϖ θ) := ModuleCat.of _ PUnit
+
+instance : Subsingleton Z := inferInstanceAs (Subsingleton PUnit)
+
+abbrev ℳ : ℤ → AddSubgroup Z := fun _ => ⊥
+
+theorem isInternal_ℳ : IsInternal ℳ :=
+  ⟨fun x y _ => Subsingleton.elim x y, fun _ => ⟨0, Subsingleton.elim _ _⟩⟩
+
+noncomputable instance : Decomposition ℳ := isInternal_ℳ.chooseDecomposition _
+
+theorem hk : ∀ (c : ℚ) ⦃e : ℤ⦄ ⦃m : Z⦄, m ∈ ℳ e → c • m ∈ ℳ e :=
+  fun _ _ _ _ => AddSubgroup.mem_bot.2 (Subsingleton.elim _ _)
+
+theorem hZ : IsGradedKPaper 1 le_rfl Q ϖ θ G (fun _ => 1) hd Z ℳ :=
+  fun _ _ _ _ _ _ _ _ _ => AddSubgroup.mem_bot.2 (Subsingleton.elim _ _)
+
+noncomputable abbrev ℒk : ℤ → Submodule ℚ PUnit := fun _ => ⊥
+
+theorem isInternal_ℒk : IsInternal ℒk :=
+  ⟨fun x y _ => Subsingleton.elim x y, fun _ => ⟨0, Subsingleton.elim _ _⟩⟩
+
+noncomputable instance : Decomposition ℒk := isInternal_ℒk.chooseDecomposition _
+
+instance {B σ : Type*} [SetLike σ B] [SMul B PUnit] (ℬ : ℤ → σ) :
+    SetLike.GradedSMul ℬ ℒk :=
+  ⟨fun _ _ _ _ _ _ => (Submodule.mem_bot ℚ).2 (Subsingleton.elim _ _)⟩
+
+section Std
+
+open scoped TensorProduct
+
+attribute [local instance] moduleCatScalars moduleCatScalars_isScalarTower
+
+variable {I : Type} [DecidableEq I] {k : Type} [Field k] (Q : I → I → MvPolynomial (Fin 2) k)
+  (hQ : KLRSymm Q)
+
+/-- The standardization in stages of a subsingleton module is a subsingleton. -/
+theorem singStd_subsingleton : (n : ℕ) → (Λ : Fin n → I →₀ ℕ) → (θ : Fin n → Multiset I) →
+    (E : AlgCat.{0} k) → (M : ModuleCat.{0} (singAlg Q n Λ θ ⊗[k] E)) → Subsingleton M →
+    Subsingleton ((singStd Q hQ n Λ θ E).obj M)
+  | 0, _, _, _, _, h => h
+  | n + 1, Λ, θ, E, M, h => by
+    have ih := singStd_subsingleton n (Λ ∘ Fin.castSucc) (θ ∘ Fin.castSucc)
+      (AlgCat.of k (singLast Q Λ θ ⊗[k] E))
+      ((ModuleCat.restrictScalars (singAssocIn Q n Λ θ E)).obj M) h
+    let N := (ModuleCat.restrictScalars (singAssocOut Q n Λ θ E)).obj
+      ((singStd Q hQ n (Λ ∘ Fin.castSucc) (θ ∘ Fin.castSucc)
+        (AlgCat.of k (singLast Q Λ θ ⊗[k] E))).obj
+        ((ModuleCat.restrictScalars (singAssocIn Q n Λ θ E)).obj M))
+    have hN : Subsingleton (CutInput (a := n) (r := 1) Q Λ (singWeight n (θ ∘ Fin.castSucc))
+        (θ (Fin.last n)) (CutSpectInput (a := n) (r := 1) Q Λ
+          (singWeight n (θ ∘ Fin.castSucc)) (θ (Fin.last n)) E N)) := ih
+    have hS : Subsingleton (CutShuffle (a := n) (r := 1) Q Λ (singWeight n (θ ∘ Fin.castSucc))
+        (θ (Fin.last n)) (CutSpectInput (a := n) (r := 1) Q Λ
+          (singWeight n (θ ∘ Fin.castSucc)) (θ (Fin.last n)) E N)) :=
+      balancedTensor_subsingleton_right
+    show Subsingleton (CutStandard (a := n) (r := 1) Q Λ (singWeight n (θ ∘ Fin.castSucc))
+        (θ (Fin.last n)) (CutSpectInput (a := n) (r := 1) Q Λ
+          (singWeight n (θ ∘ Fin.castSucc)) (θ (Fin.last n)) E N))
+    exact (Submodule.mkQ_surjective _).subsingleton
+
+end Std
+
+/-- The standardization of the zero module is zero. -/
+instance : Subsingleton (KPaperS 1 le_rfl Q ϖ θ hQ Z) :=
+  singStd_subsingleton Q hQ _ _ _ _ _ (inferInstanceAs (Subsingleton PUnit))
+
+instance : Subsingleton (KPaperLeft 1 le_rfl Q ϖ θ hQ Z Λc ν₀ PUnit) :=
+  balancedTensor_subsingleton_right
+
+instance : FiniteDimensional ℚ (KPaperLeft 1 le_rfl Q ϖ θ hQ Z Λc ν₀ PUnit) :=
+  Module.Finite.of_finite
+
+noncomputable example (s : ℤ) :=
+  kPaperGradedEquiv 1 le_rfl Q ϖ θ hQ G (fun _ => 1) hd Λc ν₀ PUnit hk hZ ℒk hbal s hΨ
+    (hR _) hP hPL hκ
+
+example (s : ℤ) :=
+  gdimPoly_kPaperPlus 1 le_rfl Q ϖ θ hQ G (fun _ => 1) hd Λc ν₀ PUnit hk hZ ℒk hbal s hΨ
+    (hR _) hP hPL hκ
+
+end NonVacuityGradedKPaper
+
+end NonVacuityGradedKPaperBlock
+
+section NonVacuitySMoveBlock
+
+/-! Non-vacuity of the generic pieces of the S-move bimodule identification over `ℚ`. -/
+
+open CategoryTheory DG MulOpposite Categorification
+open scoped DG.DegreeZero
+
+noncomputable section
+
+namespace NonVacuitySMove
+
+local instance : DG.HasDerivedCategory.{1,0} ℚ := DG.HasDerivedCategory.standard ℚ
+local instance : DG.HasDerivedCategory.{1,0} ℚᵐᵒᵖ := DG.HasDerivedCategory.standard ℚᵐᵒᵖ
+local instance : DG.CatModule.HasDerivedCategory.{1,0} (SingleObj ℚ) :=
+  DG.CatModule.HasDerivedCategory.standard (SingleObj ℚ)
+local instance : DG.CatModule.HasDerivedCategory.{1,0} (SingleObj ℚᵐᵒᵖ) :=
+  DG.CatModule.HasDerivedCategory.standard (SingleObj ℚᵐᵒᵖ)
+
+/-- Regrading a degree-zero bimodule shifts the derived tensor product. -/
+example := dgDerivedTensorRegradeIso ℚ ℚ (InDegreeZero (Fin 2 → ℚ)) 3
+example := dgDerivedTensorRegradeBimoduleIso ℚ ℚ (-2) (InDegreeZero (Fin 2 → ℚ))
+
+/-- `ℚ` is finitely generated as a right `ℚ`-module. -/
+instance : Module.Finite ℚᵐᵒᵖ ℚ :=
+  ⟨⟨{1}, eq_top_iff.2 fun x _ => by
+    rw [Finset.coe_singleton, Submodule.mem_span_singleton]
+    exact ⟨op x, by simp⟩⟩⟩
+
+/-- The right adjoint of the tensor product with the dual of `ℚ` is the tensor with `ℚ`. -/
+example := rightAdjointIsoDerivedTensorOfDual (A := ℚ) (B := ℚ) ℚ
+  (LinearEquiv.refl ℚ (RightDualModule ℚ ℚ)) (fun _ _ => rfl)
+  (derivedTensorDualAdjunction ℚ ℚ ℚ)
+
+end NonVacuitySMove
+
+namespace NonVacuitySMoveSmall
+
+/-- Small derived categories of module categories. -/
+@[instance_reducible] noncomputable def smallDerived (R : Type) [Ring R] :
+    _root_.HasDerivedCategory.{0} (ModuleCat.{0} R) :=
+  DerivedCategory.smallModuleCat R
+
+attribute [local instance] smallDerived
+
+local instance : DG.HasDerivedCategory.{0,0} ℚᵐᵒᵖ := DG.HasDerivedCategory.small ℚᵐᵒᵖ
+
+/-- Independence of the comparison from the dg derived category of the target. -/
+example := derivedRightTensorComparisonInstIso ℚ ℚ (Fin 2 → ℚ)
+  (DG.HasDerivedCategory.small ℚᵐᵒᵖ) (DG.HasDerivedCategory.small ℚᵐᵒᵖ)
+
+/-- A complex with homology `ℚ` in degree `2` only is `ℚ[-2]`. -/
+example : (DerivedCategory.singleFunctor (ModuleCat.{0} ℚ) 2).obj (ModuleCat.of ℚ ℚ) ≅
+    ((DerivedCategory.singleFunctor (ModuleCat.{0} ℚ) 0).obj (ModuleCat.of ℚ ℚ))⟦-2⟧ :=
+  isoShiftSingleOfHomology _ 2
+    (fun i hi => by
+      rcases lt_or_gt_of_ne hi with h | h
+      · exact DerivedCategory.isZero_of_isGE _ 2 i h
+      · exact DerivedCategory.isZero_of_isLE _ 2 i h)
+    ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{0} ℚ) 2).app _)
+
+/-- Its shift by `2` is `ℚ` in degree `0`. -/
+example := shiftIsoSingleOfHomology
+  ((DerivedCategory.singleFunctor (ModuleCat.{0} ℚ) 2).obj (ModuleCat.of ℚ ℚ)) 2
+    (fun i hi => by
+      rcases lt_or_gt_of_ne hi with h | h
+      · exact DerivedCategory.isZero_of_isGE _ 2 i h
+      · exact DerivedCategory.isZero_of_isLE _ 2 i h)
+    ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{0} ℚ) 2).app _)
+
+end NonVacuitySMoveSmall
+
+end
+
+noncomputable section
+
+namespace NonVacuitySMoveStendhal
+
+open CategoryTheory Categorification Categorification.Stendhal
+
+/-- Small derived categories of module categories. -/
+@[instance_reducible] noncomputable def smallDerived (R : Type) [Ring R] :
+    _root_.HasDerivedCategory.{0} (ModuleCat.{0} R) :=
+  DerivedCategory.smallModuleCat R
+
+attribute [local instance] smallDerived
+
+/-- Small dg derived categories. -/
+@[instance_reducible] noncomputable def smallDG (R : Type) [Ring R] :
+    DG.HasDerivedCategory.{0, 0} R :=
+  DG.HasDerivedCategory.small R
+
+attribute [local instance] smallDG
+
+/-- No black labels, two trivial red labels for the cup and the cap. -/
+abbrev Λ0 : Fin 0 → Unit →₀ ℕ := Fin.elim0
+abbrev Λc0 : Fin 2 → Unit →₀ ℕ := fun _ => 0
+
+/-- The S-move bimodule identification (`cS`) on concrete data: one colour, `Q = 0`, no
+original red strands, the cup and cap at position `0` with the zero module as cup data. -/
+example := sMoveBimoduleIso (k := ℚ) (Q := fun _ _ => 0) (Λ := Λ0) (Λc := Λc0) (Λc₂ := Λc0)
+  (j := 0) (j₂ := 0) (hj := le_rfl) (hj₂ := le_rfl) (ν := 0) (ν₀ := 0) (ν₀₂ := 0)
+  (L := PUnit) (L₂ := PUnit) rfl HEq.rfl rfl 2
+
+/-- The trace adjunction (`adj`) on the same data. -/
+example := sMoveTraceAdjunction ℚ (fun _ _ => 0) Λ0 Λc0 0 le_rfl (0 : Multiset Unit) 0 PUnit
+
+end NonVacuitySMoveStendhal
+
+end
+
+end NonVacuitySMoveBlock
+
+section NonVacuityVacuumDimBlock
+
+open CategoryTheory Categorification Categorification.Stendhal
+
+attribute [local instance] ModuleCat.moduleOfAlgebraModule
+  ModuleCat.isScalarTower_of_algebra_moduleCat
+
+-- The generic lemma on `A = ℚ`, `M = ℚ`.
+noncomputable example : ModuleCat.of ℚ ℚ ≅ ModuleCat.of ℚ ℚ :=
+  isoRegularOfFinrankEqOne (k := ℚ) (A := ℚ) (Function.bijective_id) (ModuleCat.of ℚ ℚ)
+    (Module.finrank_self ℚ)
+
+-- The structure map on one red strand with no black strands is bijective.
+example : Function.Bijective (algebraMap ℚ (TensorProductAlgebra ℚ
+    (fun _ _ : Unit => (0 : MvPolynomial (Fin 2) ℚ)) (fun _ : Fin 1 => (0 : Unit →₀ ℕ))
+    (0 : Multiset Unit))ᵐᵒᵖ) :=
+  bijective_algebraMap_tensorProductAlgebra_zero_op _ _
+
+local notation "A₀" => (TensorProductAlgebra ℚ
+    (fun _ _ : Unit => (0 : MvPolynomial (Fin 2) ℚ)) (fun _ : Fin 1 => (0 : Unit →₀ ℕ))
+    (0 : Multiset Unit))ᵐᵒᵖ
+
+-- The hypothesis `hdim` is satisfiable: the regular module of `(T^λ_∅)ᵐᵒᵖ` has dimension one.
+theorem finrank_regular_vacuum : @Module.finrank ℚ (ModuleCat.of A₀ A₀) _ _
+    (ModuleCat.moduleOfAlgebraModule (ModuleCat.of A₀ A₀)) = 1 := by
+  let _ := ModuleCat.moduleOfAlgebraModule (k := ℚ) (ModuleCat.of A₀ A₀)
+  have hb := bijective_algebraMap_tensorProductAlgebra_zero_op
+    (fun _ _ : Unit => (0 : MvPolynomial (Fin 2) ℚ)) (fun _ : Fin 1 => (0 : Unit →₀ ℕ))
+  let f : ℚ →ₗ[ℚ] ModuleCat.of A₀ A₀ :=
+    { toFun := fun c => (algebraMap ℚ A₀ c : A₀)
+      map_add' := fun c d => map_add _ c d
+      map_smul' := fun c d => by
+        change algebraMap ℚ A₀ (c * d) = algebraMap ℚ A₀ c * algebraMap ℚ A₀ d
+        exact map_mul _ c d }
+  rw [← (LinearEquiv.ofBijective f hb).finrank_eq, Module.finrank_self]
+
+noncomputable example : ModuleCat.of A₀ A₀ ≅ ModuleCat.of A₀ (TensorProductAlgebra ℚ
+    (fun _ _ : Unit => (0 : MvPolynomial (Fin 2) ℚ)) (fun _ : Fin 1 => (0 : Unit →₀ ℕ))
+    (0 : Multiset Unit)) :=
+  vacuumIsoOfFinrankEqOne _ _ _ finrank_regular_vacuum
+
+end NonVacuityVacuumDimBlock
+
 
 /-! ### Webster, arXiv:1309.3796v3, Corollary 5.27: a tensor product categorification
 (Losev–Webster, arXiv:1303.1336v3, §3.2) for `sl₂` and one red strand -/

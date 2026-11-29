@@ -2943,6 +2943,12 @@ import Categorification.TwoRep.SumInvUnique
 import Categorification.TwoRep.LinearCatFreeLift
 import Categorification.TwoRep.RouqPresCLStrongTrans
 import Categorification.TwoRep.SumInvPointwiseApp
+import Categorification.TwoRep.BlockSumComp
+import Categorification.TwoRep.BlockSumCrossingZero
+import Categorification.TwoRep.BlockSumCounitPaste
+import Categorification.TwoRep.BlockSumCrossPaste
+import Categorification.TwoRep.RouqTransDataMate
+import Categorification.TwoRep.RouqTransDataBrundan
 import Categorification.TypeA.ExitsInterval
 import Categorification.WeightedKLR.AbsoluteSimple
 import Categorification.WeightedKLR.Geometry.AffineProjection
@@ -3434,6 +3440,13 @@ import Categorification.WeightedKLR.Rigidity.CupCapProp721FMixedCrossTransport
 import Categorification.WeightedKLR.Rigidity.CupCapProp721TraceCyclicTwoMixedTransport
 import Categorification.WeightedKLR.Rigidity.CupCapProp721FMixedCrossTrace
 import Categorification.WeightedKLR.Rigidity.CupCapProp721FMixedCrossMateDirect
+import Categorification.WeightedKLR.Rigidity.CupCapCapLastStrand
+import Categorification.WeightedKLR.Rigidity.CupCapCapRestrictZero
+import Categorification.WeightedKLR.Rigidity.CupCapCoevaluationLinear
+import Categorification.WeightedKLR.Rigidity.CupCapProp721ModuleDot
+import Categorification.WeightedKLR.Rigidity.CupCapProp721ModuleCounit
+import Categorification.WeightedKLR.Rigidity.CupCapProp721ModuleCross
+import Categorification.WeightedKLR.Rigidity.CupCapCoevaluationTransData
 import Categorification.WeightedKLR.SimpleDots
 import Categorification.WeightedKLR.SimpleGrading
 import Categorification.WeightedKLR.ZeroWeightSimple
@@ -3703,5 +3716,6 @@ import Categorification.Algebra.InductionAlongTransportAdjunctionUnit
 import Categorification.Algebra.InductionAlongSumInvTransportUnit
 import Categorification.Algebra.Graded.UpResolutionRestrict
 import Categorification.Algebra.Graded.InductionAlongIdempotent
+import Categorification.Algebra.DegreewiseTensorLinear
 import Categorification.WeightedKLR.RedStrands.GradedTensorFactorInduction
 import Categorification.WeightedKLR.RedStrands.GradedLoadingInduction

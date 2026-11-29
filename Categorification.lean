@@ -2949,6 +2949,7 @@ import Categorification.TwoRep.BlockSumCounitPaste
 import Categorification.TwoRep.BlockSumCrossPaste
 import Categorification.TwoRep.RouqTransDataMate
 import Categorification.TwoRep.RouqTransDataBrundan
+import Categorification.TwoRep.RouqTransDataRightAdjoint
 import Categorification.TypeA.ExitsInterval
 import Categorification.WeightedKLR.AbsoluteSimple
 import Categorification.WeightedKLR.Geometry.AffineProjection
@@ -3447,6 +3448,8 @@ import Categorification.WeightedKLR.Rigidity.CupCapProp721ModuleDot
 import Categorification.WeightedKLR.Rigidity.CupCapProp721ModuleCounit
 import Categorification.WeightedKLR.Rigidity.CupCapProp721ModuleCross
 import Categorification.WeightedKLR.Rigidity.CupCapCoevaluationTransData
+import Categorification.WeightedKLR.Rigidity.CupCapTraceTransData
+import Categorification.WeightedKLR.Rigidity.CupCapProp721DotMateCommShift
 import Categorification.WeightedKLR.SimpleDots
 import Categorification.WeightedKLR.SimpleGrading
 import Categorification.WeightedKLR.ZeroWeightSimple
@@ -3719,6 +3722,8 @@ import Categorification.Algebra.Graded.InductionAlongIdempotent
 import Categorification.Algebra.DegreewiseTensorLinear
 import Categorification.WeightedKLR.RedStrands.GradedTensorFactorInduction
 import Categorification.WeightedKLR.RedStrands.GradedLoadingInduction
+import Categorification.WeightedKLR.RedStrands.BlackRouqFamilyRelabel
+import Categorification.WeightedKLR.RedStrands.SingleRedSMoveTransData
 import Categorification.WeightedKLR.Rigidity.GradedStandardResolution
 import Categorification.Algebra.Graded.InductionAlongSum
 import Categorification.WeightedKLR.Rigidity.GradedStandardResolutionTerms

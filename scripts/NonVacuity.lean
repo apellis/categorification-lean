@@ -16988,3 +16988,114 @@ example : TPCData ℚ sl2RootDatum tpcQ 1 (-tpcΛw) :=
 end NonVacuity.WebsterTPCDataSl2
 
 end
+
+section NonVacuityRelabelBlock
+
+/-! Non-vacuity of `Stendhal.blackRouqFamilyRelabel` and its compatibility: one red strand, the
+empty set of adjoined relations (two copies of it as the two presentations), `Λ₀ = λ` in the
+coordinate datum, and the trivial label and weight equalities. -/
+
+open Categorification CategoryTheory QuantumGroup UDot KLR KLR.Unfurling Stendhal
+
+namespace NonVacuityRelabel
+
+attribute [local instance 2000] Classical.propDecidable
+
+/-- One arrow `false → true`. -/
+noncomputable def arr : Bool → Bool → ℕ := fun a b => if a = false ∧ b = true then 1 else 0
+
+theorem oneArrowParameters :
+    KLR.IsRouquierQ (coverCartan arr) (unfQ (k := ZMod 2) arr) where
+  symm i j hij := (unfQ_klrSymm arr i j hij).symm
+  homogeneous i j hij := by
+    rw [coverCartan_dot_self, coverCartan_dot_self, coverCartan_dot_of_ne arr hij]
+    have hh := (unfGrading (k := ZMod 2) arr).isWeightedHomogeneous i j hij
+    change (unfQ (k := ZMod 2) arr i j).IsWeightedHomogeneous ![(2 : ℤ), 2]
+      ((if i = j then -2 else 2 * (arr j i : ℤ)) + (if j = i then -2 else 2 * (arr i j : ℤ)))
+      at hh
+    rw [ite_eq_right hij, ite_eq_right hij.symm] at hh
+    convert hh using 1
+    push_cast
+    ring
+  unit_coeff i j hij := KLR.isUnit_extremalCoeff _ (unfQ_klrSymm arr)
+    (fun a b _ => unfQ_leadingCoeff arr a b) (coverWeight arr)
+    (fun _ _ h => unfQ_natDegree_eq_neg_pair arr h) hij
+
+/-- One red strand, labelled by the fundamental weight of `true`. -/
+noncomputable def lam : Fin 1 → Bool →₀ ℕ := fun _ => Finsupp.single true 1
+
+/-- Derived categories of module categories with small morphisms. -/
+@[instance_reducible] noncomputable def smallDerived (R : Type) [Ring R] :
+    HasDerivedCategory.{0} (ModuleCat.{0} R) :=
+  DerivedCategory.smallModuleCat R
+
+attribute [local instance] smallDerived
+
+/-- The relabelling along trivial equalities. -/
+noncomputable example := blackRouqFamilyRelabel (hQ := oneArrowParameters)
+  (RD := coordinateDatum lam (coverCartan arr)) (unfQ_klrSymm arr)
+  (coverRelsNegligible_noRelations (Λ := lam)) (wfDom_noRelations _ _)
+  (pair_coordinateHighest lam (coverCartan arr))
+  (coverRelsNegligible_noRelations (Λ := lam)) (wfDom_noRelations _ _)
+  (pair_coordinateHighest lam (coverCartan arr)) rfl rfl HEq.rfl
+
+/-- Its compatibility with the generating 2-morphisms, with the Rouquier scalars. -/
+example := blackRouqFamilyRelabel_compat (hQ := oneArrowParameters)
+  (RD := coordinateDatum lam (coverCartan arr)) (unfQ_klrSymm arr)
+  (coverRelsNegligible_noRelations (Λ := lam)) (wfDom_noRelations _ _)
+  (pair_coordinateHighest lam (coverCartan arr))
+  (coverRelsNegligible_noRelations (Λ := lam)) (wfDom_noRelations _ _)
+  (pair_coordinateHighest lam (coverCartan arr)) rfl rfl HEq.rfl
+  (rouquierScalars oneArrowParameters (unfQ_klrSymm arr))
+
+end NonVacuityRelabel
+
+end NonVacuityRelabelBlock
+
+section NonVacuityDotShiftBlock
+
+/-! `hshiftE`, `hshiftF` of `capE/FQuantumTraceIso_dot` discharged by `inferInstance`. -/
+
+set_option backward.isDefEq.respectTransparency false
+
+namespace Categorification.Stendhal.CupCap
+
+open CategoryTheory KLR KLRAlgebra MulOpposite InductionAlong DG.DegreeZero
+
+attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
+
+variable {I : Type} [DecidableEq I] {k : Type} [Field k] {ℓ : ℕ}
+  {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin ℓ → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ}
+  {j : ℕ} {hj : j ≤ ℓ} {ν₀ : Multiset I}
+  {L : Type} [AddCommGroup L] [Module (StendhalAlgebra k Q Λc ν₀)ᵐᵒᵖ L]
+  [Module k L] [IsScalarTower k (StendhalAlgebra k Q Λc ν₀)ᵐᵒᵖ L]
+  (ν : Multiset I) (i : I)
+  [DG.HasDerivedCategory.{0, 0} (TensorProductAlgebra k Q Λ ν)ᵐᵒᵖ]
+  [DG.HasDerivedCategory.{0, 0} (TensorProductAlgebra k Q Λ ({i} + ν))ᵐᵒᵖ]
+  [DG.HasDerivedCategory.{0, 0} (TensorProductAlgebra k Q (plusLabels Λ Λc j hj) (ν + ν₀))ᵐᵒᵖ]
+  [DG.HasDerivedCategory.{0, 0}
+    (TensorProductAlgebra k Q (plusLabels Λ Λc j hj) (({i} + ν) + ν₀))ᵐᵒᵖ]
+  [HasDerivedCategory.{0} (ModuleCat.{0} (TensorProductAlgebra k Q Λ ν)ᵐᵒᵖ)]
+  [HasDerivedCategory.{0} (ModuleCat.{0} (TensorProductAlgebra k Q Λ ({i} + ν))ᵐᵒᵖ)]
+  [HasDerivedCategory.{0}
+    (ModuleCat.{0} (TensorProductAlgebra k Q (plusLabels Λ Λc j hj) (ν + ν₀))ᵐᵒᵖ)]
+  [HasDerivedCategory.{0}
+    (ModuleCat.{0} (TensorProductAlgebra k Q (plusLabels Λ Λc j hj) (({i} + ν) + ν₀))ᵐᵒᵖ)]
+  (hL : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : L), ¬ IsCapGood ν₀ w →
+    op (cupMap k Q Λc ν₀ (KLRAlgebra.e w)) • v = 0)
+  (hQ : KLRSymm Q) (hκ : ∀ i', IsUnit (cupScalar Q ν₀ i')) (hP : PullOff k Q Λc ν₀ L)
+  (hPL : PullOffLeft k Q Λc ν₀ L)
+  (hfin : ∀ (t : Seq (stendhalWeight 2 ν₀)) (ht : IsRedOrdered t), Module.Finite k
+    (BalancedTensor.idemPart k L (op (StendhalAlgebra.e (k := k) (Q := Q) (Λ := Λc) t ht))))
+  (hproj : ∀ (t : Seq (stendhalWeight 2 ν₀)) (ht : IsRedOrdered t), Module.Projective k
+    (BalancedTensor.idemPart k L (op (StendhalAlgebra.e (k := k) (Q := Q) (Λ := Λc) t ht))))
+  (C : QuantumGroup.CartanDatum I) (hRq : IsRouquierQ C Q) (shift : ℤ)
+
+example := capEQuantumTraceIso_dot (Λ := Λ) (j := j) (hj := hj) (L := L) ν i hL hQ hκ hP hPL hfin hproj
+  C hRq shift inferInstance
+example := capFQuantumTraceIso_dot (Λ := Λ) (j := j) (hj := hj) (L := L) ν i hL hQ hκ hP hPL hfin hproj
+  C hRq shift inferInstance
+
+end Categorification.Stendhal.CupCap
+
+end NonVacuityDotShiftBlock

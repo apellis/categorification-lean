@@ -120,6 +120,18 @@ def indAlongOfIdempotentIsoOfEq (he : IsIdempotentElem e) (he0 : e ∈ 𝒜 0) {
   (indAlongOfIdempotentIso he he0).trans
     (ofIdempotentCongrIso h (he.map φ) he' (hφ he0) he0')
 
+omit [Module.Finite k A] in
+/-- An `A`-linear isomorphism `A e ≅ M` that sends the generator `e` into degree zero is an
+isomorphism of graded modules. -/
+def ofIdempotentIsoOfGenerator {e : A} (he : IsIdempotentElem e) (he0 : e ∈ 𝒜 0) (M : GFin 𝒜)
+    (g : leftIdeal e ≃ₗ[A] M.carrier) (hg : g ⟨e, he.eq⟩ ∈ M.grading 0) :
+    (GProj.ofIdempotent e he he0).toGFin.Iso M :=
+  GradedEquiv.ofPreserves g fun d (x : leftIdeal e) hx => by
+    have hx' : x = (x : A) • (⟨e, he.eq⟩ : leftIdeal e) := Subtype.ext x.2.symm
+    have h := M.gradedSMul.smul_mem (i := d) (j := 0) (show (x : A) ∈ 𝒜 d from hx) hg
+    rw [vadd_eq_add, add_zero, ← map_smul, ← hx'] at h
+    exact h
+
 end GFin
 
 end Categorification.Graded

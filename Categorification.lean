@@ -3719,3 +3719,6 @@ import Categorification.Algebra.Graded.InductionAlongIdempotent
 import Categorification.Algebra.DegreewiseTensorLinear
 import Categorification.WeightedKLR.RedStrands.GradedTensorFactorInduction
 import Categorification.WeightedKLR.RedStrands.GradedLoadingInduction
+import Categorification.WeightedKLR.Rigidity.GradedStandardResolution
+import Categorification.Algebra.Graded.InductionAlongSum
+import Categorification.WeightedKLR.Rigidity.GradedStandardResolutionTerms

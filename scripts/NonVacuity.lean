@@ -17099,3 +17099,61 @@ example := capFQuantumTraceIso_dot (Λ := Λ) (j := j) (hj := hj) (L := L) ν i 
 end Categorification.Stendhal.CupCap
 
 end NonVacuityDotShiftBlock
+
+section NonVacuityShiftBlock
+
+/-! Non-vacuity of `Stendhal.blackShiftTransData` and its compatibility: one red strand, the
+empty set of adjoined relations, `Λ₀ = λ` in the coordinate datum, shift by `3`. -/
+
+open Categorification CategoryTheory QuantumGroup UDot KLR KLR.Unfurling Stendhal
+
+namespace NonVacuityShift
+
+attribute [local instance 2000] Classical.propDecidable
+
+/-- One arrow `false → true`. -/
+noncomputable def arr : Bool → Bool → ℕ := fun a b => if a = false ∧ b = true then 1 else 0
+
+theorem oneArrowParameters :
+    KLR.IsRouquierQ (coverCartan arr) (unfQ (k := ZMod 2) arr) where
+  symm i j hij := (unfQ_klrSymm arr i j hij).symm
+  homogeneous i j hij := by
+    rw [coverCartan_dot_self, coverCartan_dot_self, coverCartan_dot_of_ne arr hij]
+    have hh := (unfGrading (k := ZMod 2) arr).isWeightedHomogeneous i j hij
+    change (unfQ (k := ZMod 2) arr i j).IsWeightedHomogeneous ![(2 : ℤ), 2]
+      ((if i = j then -2 else 2 * (arr j i : ℤ)) + (if j = i then -2 else 2 * (arr i j : ℤ)))
+      at hh
+    rw [ite_eq_right hij, ite_eq_right hij.symm] at hh
+    convert hh using 1
+    push_cast
+    ring
+  unit_coeff i j hij := KLR.isUnit_extremalCoeff _ (unfQ_klrSymm arr)
+    (fun a b _ => unfQ_leadingCoeff arr a b) (coverWeight arr)
+    (fun _ _ h => unfQ_natDegree_eq_neg_pair arr h) hij
+
+/-- One red strand, labelled by the fundamental weight of `true`. -/
+noncomputable def lam : Fin 1 → Bool →₀ ℕ := fun _ => Finsupp.single true 1
+
+/-- Derived categories of module categories with small morphisms. -/
+@[instance_reducible] noncomputable def smallDerived (R : Type) [Ring R] :
+    HasDerivedCategory.{0} (ModuleCat.{0} R) :=
+  DerivedCategory.smallModuleCat R
+
+attribute [local instance] smallDerived
+
+/-- The shift `[3]` as generator data. -/
+noncomputable example := blackShiftTransData (hQ := oneArrowParameters)
+  (RD := coordinateDatum lam (coverCartan arr))
+  (coverRelsNegligible_noRelations (Λ := lam)) (wfDom_noRelations _ _) (unfQ_klrSymm arr)
+  (pair_coordinateHighest lam (coverCartan arr)) 3
+
+/-- Its compatibility with the generating 2-morphisms, with the Rouquier scalars. -/
+example := blackShiftTransData_compat (hQ := oneArrowParameters)
+  (RD := coordinateDatum lam (coverCartan arr))
+  (coverRelsNegligible_noRelations (Λ := lam)) (wfDom_noRelations _ _) (unfQ_klrSymm arr)
+  (pair_coordinateHighest lam (coverCartan arr)) 3
+  (rouquierScalars oneArrowParameters (unfQ_klrSymm arr))
+
+end NonVacuityShift
+
+end NonVacuityShiftBlock

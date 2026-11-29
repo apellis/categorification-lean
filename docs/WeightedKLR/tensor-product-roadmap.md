@@ -1591,7 +1591,8 @@ trace (ERRATA, Webster entry 15, `CupCap.traceFunctional_shiftFactor_ne`); with 
 shift the trace half holds on word characters
 (`CupCap.blocksStandardization_coevaluationHead_traceShift_word_eq_orderedFactorwise`) for
 `L_μ` with a finite graded projective resolution. That is a route input: it fails for `sl₂`,
-`μ = 2ϖ` (`L_μ` has infinite projective dimension;
+`μ = 2ϖ` (`L_μ` has infinite projective dimension,
+`CupCap.not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two`;
 `CupCap.not_hasProjectiveDimensionLT_coevaluationHead` reduces this to the class of `L_μ` not
 lying in the integral lattice). Removal item: the trace half for non-minuscule `μ` (pending a
 maintainer decision on the Grothendieck group to use).

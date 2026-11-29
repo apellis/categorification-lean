@@ -25,9 +25,9 @@ the highest-weight lattices; and it maps to the coevaluation vector `c = [L_μ]`
   finite projective dimension, then `c` lies in the integral lattice `integralTensor`**.
 * `CupCap.not_hasProjectiveDimensionLT_coevaluationHead`: the contrapositive, an obstruction.
   For `sl₂` and `μ = 2ϖ` the coefficient of `c` on `F v_h ⊗ F v_h` is a unit times `1/[2]`, so
-  `c` is not integral and `L_{2ϖ}` has infinite projective dimension (hand computation, not
-  formalized here); Webster's printed claim that the terms of the resolution of
-  Proposition 7.8 are standard modules (of finite projective dimension) fails there.
+  `c` is not integral and `L_{2ϖ}` has infinite projective dimension
+  (`not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two`); Webster's printed claim that the
+  terms of the resolution of Proposition 7.8 are standard modules (of finite projective dimension) fails there.
 * `CupCap.exists_blocksStandardization_coevaluationHead_traceShift_word_eq_orderedFactorwise`,
   `CupCap.exists_blocksStandardization_coevaluationHead_traceFunctional_word_eq_orderedFactorwise`:
   the trace half of Proposition 7.20 on standard classes with the resolution input replaced by
@@ -235,8 +235,8 @@ dimension over `T^{μ,μ*}`.
 
 **Route hypothesis**: `hpd`, finite projective dimension of `L_μ`. It forces the coevaluation
 vector to be integral (`coevaluationPairVector_mem_integralTensor_of_hasProjectiveDimensionLT`),
-which fails for `sl₂` and `μ = 2ϖ` (hand computation, not formalized); it is expected for
-minuscule `μ`, and is not proved here for any `μ`. -/
+which fails for `sl₂` and `μ = 2ϖ` (`coevaluationPairVector_not_mem_integralTensor`); it is
+expected for minuscule `μ`, and is not proved here for any `μ`. -/
 theorem exists_blocksStandardization_coevaluationHead_traceShift_word_eq_orderedFactorwise
     [Finite (P.weylGroup C.toLusztig.isGeneralizedCartan_cartanMatrix)]
     (hwtL : ∀ r i, ((Λ₀) r i : ℤ) = ((wtL) r).1 (R.coroot i))
@@ -293,8 +293,8 @@ some finite graded projective resolution `P_•` of `L_μ`, given that `L_μ` ha
 dimension over `T^{μ,μ*}`.
 
 **Route hypotheses**: `Φ`, `hΦ`, `hΦP`, `hcoev` as there, and `hpd`, finite projective dimension
-of `L_μ` (false for `sl₂` and `μ = 2ϖ` by a hand computation with
-`coevaluationPairVector_mem_integralTensor_of_hasProjectiveDimensionLT`; not proved here for
+of `L_μ` (false for `sl₂` and `μ = 2ϖ`,
+`not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two`; not proved here for
 any `μ`). -/
 theorem exists_blocksStandardization_coevaluationHead_traceFunctional_word_eq_orderedFactorwise
     [Finite (P.weylGroup C.toLusztig.isGeneralizedCartan_cartanMatrix)]

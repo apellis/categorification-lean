@@ -16472,8 +16472,6 @@ end
 
 end NonVacuityResolutionLatticeBlock
 
-end NonVacuityBlackVacuumTwelfthSection
-
 /-! ### Webster, arXiv:1309.3796v3, Corollaries 5.22 and 5.27: tensor product categorification data
 (Losev–Webster, arXiv:1303.1336v3, §3.2) for `sl₂` and one red strand -/
 

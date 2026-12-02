@@ -162,6 +162,7 @@ variable [Field k] {Q : I → I → MvPolynomial (Fin 2) k}
   [IsScalarTower k B N] (hQ : KLRSymm Q)
   {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λp (γ + η)) L']
 
+include hQ in
 /-- A nonempty black block gives a corner-induced module right orthogonal to cap coefficients
 supported on the cap loadings, by the trace pairing on the two window corners. -/
 theorem isRightOrthogonal_windowCornerCap (hγ : γ ≠ 0)

@@ -17670,6 +17670,15 @@ example : IsZero ((homologyFunctor ℤ (-1 : ℤ)).obj ((derivedTensor.{0} ℤ �
     (ModuleCat.of ℚ ℚ) 1).2
       (Abelian.Ext.subsingleton_of_projective (ModuleCat.of ℚ ℚ) (ModuleCat.of ℚ (RightDual ℚ ℚ)) 0)
 
+example : TorVanishesOffZero ℚ ℚ ℚ ℚ := by
+  apply torVanishesOffZero_of_subsingleton_ext_rightDual (k := ℚ)
+  intro n hn
+  cases n with
+  | zero => omega
+  | succ n =>
+    exact Abelian.Ext.subsingleton_of_projective
+      (ModuleCat.of ℚ ℚ) (ModuleCat.of ℚ (RightDual ℚ ℚ)) n
+
 end NonVacuityWebsterExtTor
 
 end

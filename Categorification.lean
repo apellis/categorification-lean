@@ -263,6 +263,7 @@ import Categorification.Algebra.SumDecompLinear
 import Categorification.Algebra.SumDecompNaturality
 import Categorification.Algebra.SymmetricFree
 import Categorification.Algebra.TensorRepresentedFunctor
+import Categorification.Algebra.TorVanishingOfExt
 import Categorification.Algebra.TensorRepresentedIso
 import Categorification.Algebra.TensorRepresentedProjective
 import Categorification.Algebra.TiltingSummand
@@ -3832,6 +3833,7 @@ import Categorification.WeightedKLR.Rigidity.CupCapTraceCutNaturalLayer
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutNaturalSpan
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutResLoadingSplit
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutResTensorHom
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutTor
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowHomForm
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowHomNatural
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowSplit

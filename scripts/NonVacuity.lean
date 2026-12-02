@@ -7498,6 +7498,53 @@ private noncomputable abbrev threeRedWeights : Fin 3 → Unit →₀ ℕ :=
 
 private abbrev threeRedSize := Multiset.card (stendhalWeight 3 ν)
 
+private abbrev pitchforkLabels : Fin 3 → Unit →₀ ℕ :=
+  fun j => Finsupp.single () (if j = 0 then 3 else 1)
+
+private def pitchforkWeight (j : Fin 3) :
+    Module.Dual ℂ (Matrix.Realization.StdSpace (UDot.A sl₂) ℂ) :=
+  ((pitchforkLabels j () : ℂ) / 2) • realization.root ()
+
+private theorem pitchforkWeight_coroot (j : Fin 3) (i : Unit) :
+    pitchforkWeight j (realization.coroot i) = (pitchforkLabels j i : ℂ) := by
+  cases i
+  rw [pitchforkWeight, LinearMap.smul_apply, realization.root_coroot, UDot.A_self, smul_eq_mul]
+  push_cast
+  ring
+
+private theorem pitchforkRootSum :
+    (ν.map realization.root).sum = pitchforkWeight 1 + pitchforkWeight 2 := by
+  rw [pitchforkWeight, pitchforkWeight, ← add_smul]
+  norm_num [ν, pitchforkLabels]
+
+private def pitchforkLoading : Seq (stendhalWeight 3 ν) :=
+  KLRAlgebra.Seq.ofList [.inr 0, .inr 1, .inl (), .inr 2] (by decide)
+
+private def pitchforkPerm : Perm (Fin threeRedSize) := (finRotate threeRedSize)⁻¹
+
+private theorem pitchforkEdge :
+    EdgeBraid (by decide : 0 < threeRedSize) 0 pitchforkPerm
+      (pitchforkPerm • pitchforkLoading) pitchforkLoading where
+  smul_eq := rfl
+  last := by decide
+  shift := by decide
+
+/-- Webster's pitchfork comparison in type A₁, with middle label `3ω`,
+two cup labels `ω`, and a single black strand of root `2ω`. -/
+example :=
+  pitchfork_crossingDegree_eq_zero sl₂ hRouquier realization (weightPairing sl₂ realization)
+    pitchforkWeight (fun i w => weightPairing_root sl₂ realization w i) pitchforkWeight_coroot
+    (weightPairing_isSymm sl₂ realization) pitchforkRootSum rfl pitchforkEdge
+
+/-- The undotted one-black pitchfork coefficient belongs to the degree-zero piece. -/
+example :=
+  pitchfork_mem_weight sl₂ hRouquier realization (weightPairing sl₂ realization)
+    pitchforkWeight (fun i w => weightPairing_root sl₂ realization w i) pitchforkWeight_coroot
+    (weightPairing_isSymm sl₂ realization) pitchforkRootSum
+    (s := pitchforkPerm • pitchforkLoading) (t := pitchforkLoading)
+    (TypeA.isReduced_canWord threeRedSize pitchforkPerm) rfl
+    (by simpa only [TypeA.wordProd_canWord] using pitchforkEdge)
+
 private theorem threeRedWords : TypeA.IsReducedChoice (TypeA.canWord threeRedSize) :=
   fun w => ⟨TypeA.isReduced_canWord _ w, TypeA.wordProd_canWord _ w⟩
 

@@ -17599,6 +17599,27 @@ example :
 
 end NonVacuity.WebsterTensorProductCategorificationSl2
 
+namespace NonVacuity.WebsterMackeyWindowShuffle
+
+open KLR KLRAlgebra
+
+private abbrev strand : Multiset Unit := {()}
+private abbrev pair := strand + strand
+private def blocks : MackeyQuad pair pair pair pair :=
+  ⟨strand, strand, strand, strand, rfl, rfl, rfl, rfl⟩
+private abbrev parameters (_ _ : Unit) : MvPolynomial (Fin 2) ℚ := 0
+
+private theorem symmetric : KLRSymm parameters := fun i j h => (h (Subsingleton.elim i j)).elim
+
+/-- Both prefix and window induction shuffle two single strands with the regular input. -/
+example := mackeyWindowShuffleEquiv (Q := parameters) blocks (TensorKLR parameters pair pair)
+  symmetric
+
+example := mackeyWindowShuffleMap_fixed_iff (Q := parameters) blocks (TensorKLR parameters pair pair)
+  symmetric (Classical.choice (inferInstance : Nonempty (Seq pair))) shufOne
+
+end NonVacuity.WebsterMackeyWindowShuffle
+
 end
 
 noncomputable section

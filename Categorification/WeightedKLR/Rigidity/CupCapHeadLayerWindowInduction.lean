@@ -12,20 +12,21 @@ For the head-strand filtration in the trace half of Webster, arXiv:1309.3796v3, 
 Lemma 7.19, consider a term induced with a nonempty black block to the left of the window.
 The action descends to the Stendhal quotient. The opposite corner idempotent kills the
 cap coefficients because every loading contributing to it ends in a black strand.
+Base change preserves right orthogonality, which the window trace proves for the corner-induced
+module with these coefficients.
 -/
 
 noncomputable section
 
 namespace Categorification.Stendhal.CupCap
 
-open KLR KLRAlgebra
+open KLR KLRAlgebra TypeA
 open scoped TensorProduct
 
 attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
 
-variable {I : Type} [DecidableEq I] {k : Type} [Field k]
-  {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin 0 → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ}
-  {γ η : Multiset I}
+variable {I : Type} [DecidableEq I] {k : Type}
+  {Λ : Fin 0 → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ} {γ η : Multiset I}
 
 set_option hygiene false in
 local notation "S" => stendhalQ Q Λc
@@ -63,7 +64,8 @@ private theorem frontLoading_last_ne (hγ : γ ≠ 0) (w : Seq (stendhalWeight 2
 
 section Coefficients
 
-variable {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λp (γ + η)) L']
+variable [Field k] {Q : I → I → MvPolynomial (Fin 2) k}
+  {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λp (γ + η)) L']
 
 /-- The right black-block corner kills coefficients supported at the cap loadings: its
 loadings end in black, while cap loadings end in `μ*`. -/
@@ -85,7 +87,15 @@ end Coefficients
 
 section Induction
 
-variable (N : Type) [AddCommGroup N] [Module D N] [Module B N]
+variable [CommRing k] {Q : I → I → MvPolynomial (Fin 2) k}
+
+variable (Q Λ Λc γ η) in
+/-- Induction from the two Stendhal factors, with the black factor at the left of the window. -/
+abbrev WindowCornerInduced (N : Type) [AddCommGroup N] [Module k N] [Module B N] :=
+  BalancedTensor k A B (CornerLeftIdeal (k := k) («A» := A) («D» := B)
+    (blockTensor Q Λ Λc γ η)) N
+
+variable (N : Type) [nAdd : AddCommGroup N] [nD : Module D N] [nB : Module B N]
   (hN : ∀ (d : D) (n : N), windowFactorQuot Q Λ Λc γ η d • n = d • n)
 
 include hN in
@@ -109,7 +119,7 @@ private theorem mem_blackBlock_isLeft (x : I ⊕ Fin 2)
   obtain ⟨i, _, rfl⟩ := Multiset.mem_map.1 hx
   rfl
 
-variable [Module k N] [IsScalarTower k D N] (hQ : KLRSymm Q)
+variable [nk : Module k N] [nTower : IsScalarTower k D N] (hQ : KLRSymm Q)
 
 /-- The module induced with a black block on the left of the window, with scalars descended
 to the Stendhal algebra. -/
@@ -118,6 +128,79 @@ abbrev windowIndModule : Module A (J N) :=
     (windowQuot_surjective Q Λ Λc γ η) (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1)
     N (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN)
 
+/-- Base change for the square of window quotient maps, with the inducing module
+and its scalar actions as parameters. -/
+private def windowFactorBaseChange :=
+  @indQuotBaseChangeEquiv I inferInstance k inferInstance 2 Q Λc
+    (Multiset.map Sum.inl γ) (stendhalWeight 2 η) (γ + η)
+    (windowWeight_eq γ η) (stendhalQ_symm (Q := Q) (Λ := Λc) hQ)
+    (mem_blackBlock_isLeft (γ := γ))
+    A B (inferInstanceAs (Ring A)) (inferInstanceAs (Algebra k A))
+    (inferInstanceAs (Ring B)) (inferInstanceAs (Algebra k B))
+    (windowQuot Q Λ Λc γ η) (windowQuot_surjective Q Λ Λc γ η)
+    (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1)
+    (windowFactorQuot Q Λ Λc γ η)
+    (windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η))
+    (blockTensor Q Λ Λc γ η)
+    (windowRelabel_concat_stendhal (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η))
+
+/-- Descended window induction is the module induced from the Stendhal corner over the
+two-red Stendhal algebra. -/
+private def windowIndCornerEquiv :=
+  let changeScalars := windowFactorBaseChange (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) hQ
+  @changeScalars N nAdd nk nD nTower nB hN
+    (windowFactor_e_smul (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN)
+    (windowFactor_redDot_smul (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN)
+
+/-- Right orthogonality of induction from the Stendhal factors passes to the descended
+induction from the KLR factors. -/
+theorem isRightOrthogonal_windowInd_of_corner {L : Type} [AddCommGroup L] [Module A L]
+    (hcorner : IsRightOrthogonal A L
+      (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N)) :
+    let _ := windowIndModule (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ
+    IsRightOrthogonal A L (J N) := by
+  let _ := windowIndModule (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ
+  exact IsRightOrthogonal.of_linearEquiv (C := A) (L := L) (G' := J N) hcorner
+    (windowIndCornerEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ).symm
+
 end Induction
+
+section CapOrthogonal
+
+variable [Field k] {Q : I → I → MvPolynomial (Fin 2) k}
+  (N : Type) [AddCommGroup N] [Module k N] [Module B N]
+  [IsScalarTower k B N] (hQ : KLRSymm Q)
+  {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λp (γ + η)) L']
+
+include hQ in
+/-- A nonempty black block gives a corner-induced module right orthogonal to cap coefficients
+supported on the cap loadings, by the trace pairing on the two window corners. -/
+theorem isRightOrthogonal_windowCornerCap (hγ : γ ≠ 0)
+    (hL' : ∀ (w : Seq (stendhalWeight 2 (γ + η))) (v : L'), ¬ IsCapGood (γ + η) w →
+      TensorProductAlgebra.mk Q Λp (γ + η) (cupMap k Q Λp (γ + η) (e w)) • v = 0) :
+    IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L')
+      (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N) := by
+  classical
+  let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
+  exact isRightOrthogonal_inducedEndCorner (Q := Q) (Λ := Λ) (Λc := Λc)
+    (ν := γ) (ν₀ := η) (ρ₁ := canWord _) (ρ₂ := canWord _) (ρ₃ := canWord _)
+    hQ (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
+    (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
+    (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩) N
+    (blockTensorR_one_smul_windowCoef hγ hL')
+
+variable [Module D N] [IsScalarTower k D N]
+  (hN : ∀ (d : D) (n : N), windowFactorQuot Q Λ Λc γ η d • n = d • n)
+
+/-- An induced window term with a nonempty left black block is right orthogonal to cap
+coefficients (Webster, arXiv:1309.3796v3, proof of Lemma 7.19, trace half). -/
+theorem isRightOrthogonal_windowInd (hγ : γ ≠ 0)
+    (hL' : ∀ (w : Seq (stendhalWeight 2 (γ + η))) (v : L'), ¬ IsCapGood (γ + η) w →
+      TensorProductAlgebra.mk Q Λp (γ + η) (cupMap k Q Λp (γ + η) (e w)) • v = 0) :
+    let _ := windowIndModule N hN hQ
+    IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L') (J N) :=
+  isRightOrthogonal_windowInd_of_corner N hN hQ (isRightOrthogonal_windowCornerCap N hQ hγ hL')
+
+end CapOrthogonal
 
 end Categorification.Stendhal.CupCap

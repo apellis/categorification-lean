@@ -29,7 +29,8 @@ zero. Webster's proof does not spell this out.
 
 ## Main definitions
 
-* `Categorification.moduleOfKerKilled`, `Categorification.cornerBaseChangeMap`,
+* `Categorification.moduleOfKerKilled`, `Categorification.submoduleOfKerKilled`,
+  `Categorification.layerOfKerKilledEquiv`, `Categorification.cornerBaseChangeMap`,
   `Categorification.cornerBaseChangeEquiv`.
 
 ## Main results
@@ -70,6 +71,46 @@ theorem ker_smul_layer {E : Type u} [AddCommGroup E] [Module R E] (F G : Submodu
   apply Subtype.ext
   change a • G.mkQ x = 0
   rw [← map_smul, hE a ha x, map_zero]
+
+variable {E : Type u} [AddCommGroup E] [Module R E]
+  (hE : ∀ a, ρ a = 0 → ∀ x : E, a • x = 0)
+
+/-- A submodule of a module killed by the kernel has the same carrier over the quotient. -/
+def submoduleOfKerKilled (F : Submodule R E) :
+    letI := moduleOfKerKilled ρ hρ E hE
+    Submodule Rb E :=
+  letI := moduleOfKerKilled ρ hρ E hE
+  { F.toAddSubmonoid with
+    smul_mem' := fun b x hx => by
+      obtain ⟨a, rfl⟩ := hρ b
+      rw [moduleOfKerKilled_smul ρ hρ E hE]
+      exact F.smul_mem a hx }
+
+/-- Descending the action on the two filtration steps gives the same layer as descending
+the action on their quotient. The equivalence keeps the quotient class of each representative. -/
+def layerOfKerKilledEquiv (F G : Submodule R E) :
+    letI := moduleOfKerKilled ρ hρ E hE
+    let F' := submoduleOfKerKilled ρ hρ hE F
+    let G' := submoduleOfKerKilled ρ hρ hE G
+    letI := moduleOfKerKilled ρ hρ (F.map G.mkQ) (ker_smul_layer ρ F G hE)
+    F'.map G'.mkQ ≃ₗ[Rb] F.map G.mkQ := by
+  letI := moduleOfKerKilled ρ hρ E hE
+  let F' := submoduleOfKerKilled ρ hρ hE F
+  let G' := submoduleOfKerKilled ρ hρ hE G
+  letI := moduleOfKerKilled ρ hρ (F.map G.mkQ) (ker_smul_layer ρ F G hE)
+  change F'.map G'.mkQ ≃ₗ[Rb] F.map G.mkQ
+  refine { AddEquiv.refl (F.map G.mkQ) with map_smul' := ?_ }
+  intro b x
+  obtain ⟨a, rfl⟩ := hρ b
+  change (ρ a • x : F'.map G'.mkQ) = (ρ a • (show F.map G.mkQ from x) : F.map G.mkQ)
+  rw [moduleOfKerKilled_smul ρ hρ (F.map G.mkQ) (ker_smul_layer ρ F G hE)]
+  apply Subtype.ext
+  have hq (q : E ⧸ G') :
+      (ρ a • q : E ⧸ G') = a • (show E ⧸ G from q) := by
+    obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective G' q
+    exact congrArg (fun y => (Submodule.Quotient.mk y : E ⧸ G))
+      (moduleOfKerKilled_smul ρ hρ E hE a z)
+  exact hq x.val
 
 end KerKilled
 

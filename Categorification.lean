@@ -3768,6 +3768,7 @@ import Categorification.WeightedKLR.RedStrands.WindowBlackBlockConcat
 import Categorification.WeightedKLR.RedStrands.WindowBlackBlockQuotient
 import Categorification.WeightedKLR.RedStrands.WindowBlackBlockConcatStendhal
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutShuffle
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutBlockPass
 import Categorification.WeightedKLR.RedStrands.WindowBlackBlockLeftInduced
 import Categorification.WeightedKLR.Rigidity.GradedStandardResolution
 import Categorification.Algebra.Graded.InductionAlongSum

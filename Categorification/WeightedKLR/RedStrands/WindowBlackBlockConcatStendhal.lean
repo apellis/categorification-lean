@@ -57,6 +57,7 @@ def windowFactorQuot :
 
 theorem windowFactorQuot_surjective : Function.Surjective (windowFactorQuot Q Λ Λc γ η) :=
   Algebra.TensorProduct.map_surjective
+    ((topMap k Q Λ γ).comp (relabelHom (windowBlackRelabel Q Λ Λc γ))) (cupMap k Q Λc η)
     ((stendhalOfKLR_surjective Q Λ γ).comp (relabelEquiv (windowBlackRelabel Q Λ Λc γ)).surjective)
     (stendhalOfKLR_surjective Q Λc η)
 
@@ -68,7 +69,6 @@ theorem windowRelabel_concat_stendhal
       (concatNonUnitalAlgHom (stendhalQ Q Λc) (γ.map Sum.inl) (stendhalWeight 2 η) d) =
       blockTensor Q Λ Λc γ η (windowFactorQuot Q Λ Λc γ η d) := by
   induction d using TensorProduct.inductionOn with
-  | zero => simp only [map_zero]
   | add d d' hd hd' => simp only [map_add, hd, hd']
   | tmul a b =>
     rw [windowQuot, AlgHom.comp_apply, concatNonUnitalAlgHom_apply, windowRelabel_concat,

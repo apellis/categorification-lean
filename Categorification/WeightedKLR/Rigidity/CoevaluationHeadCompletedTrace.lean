@@ -26,7 +26,7 @@ open KLR CycKLR KLRAlgebra QuantumGroup QuantumGroup.UDot DirectSum KL2 KLGamma
 open Categorification.Graded Categorification.Stendhal.FirstWeight
 open LieLean LieLean.QuantumGroup LieLean.QuantumGroup.GrandLoop LusztigF
 open Categorification.Stendhal.QuantumDual _root_.Module
-open scoped TensorProduct
+open scoped RatFunc TensorProduct
 
 attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
 
@@ -82,7 +82,9 @@ theorem homSeries_eq_classFunctional {L : GFin (𝒜)} {c : ℤ}
   have hB (n : ℕ) : B v = B (s n) + (-1 : ℤ) ^ n • cf (r.syz n) := by
     induction n with
     | zero =>
-      simpa [s, classFunctional_congr C hQ hR Λ wt hwt ν r.iso] using hv.symm
+      rw [show s 0 = 0 by simp [s], map_zero, pow_zero, one_smul, zero_add,
+        classFunctional_congr C hQ hR Λ wt hwt ν r.iso]
+      exact hv.symm
     | succ n ih =>
       simp only [s, Finset.sum_range_succ, map_add, map_zsmul] at ih ⊢
       rw [← classFunctional_projective C hQ hR Λ wt hwt ν (r.termProj n),
@@ -96,11 +98,11 @@ theorem homSeries_eq_classFunctional {L : GFin (𝒜)} {c : ℤ}
     refine mem_blockSpan_of_orderedForm C hQ hR Λ wt hwt ν v fun x hx => ?_
     rw [← hv, classFunctional_eta, hx, map_zero, map_zero]
   have hsW (n : ℕ) : s n ∈ W := by
-    exact Submodule.sum_mem W fun i _ => W.toAddSubgroup.zsmul_mem
+    exact Submodule.sum_mem W fun i _ => (W).toAddSubgroup.zsmul_mem
       (eta_lof_mem_blockSpan C hQ hR Λ wt hwt ν _) _
-  letI : HasGdim (𝒜) := HasGdim.of_finiteDimensional _
-  letI : Finite (GProj.IndecClass (𝒜)) := GProj.IndecClass.finite
-  letI := Fintype.ofFinite (GProj.IndecClass (𝒜))
+  let : HasGdim (𝒜) := HasGdim.of_finiteDimensional _
+  let : Finite (GProj.IndecClass (𝒜)) := GProj.IndecClass.finite
+  let := Fintype.ofFinite (GProj.IndecClass (𝒜))
   obtain ⟨a, ha⟩ := exists_classFunctional_eq_sum C hQ hR Λ wt hwt ν N
   have hsum (n : ℕ) : series (RatFunc.bar (cf N (s n))) =
       lsCast (∑ i ∈ Finset.range n, r.homTerm N i) := by
@@ -114,9 +116,10 @@ theorem homSeries_eq_classFunctional {L : GFin (𝒜)} {c : ℤ}
       series (RatFunc.bar (cf N v)) - series (RatFunc.bar (cf N (s n))) =
         ∑ b, series (RatFunc.bar (a b)) * series (B (v - s n) (e b.rep)) := by
     rw [← map_sub, ← map_sub, ← map_sub, ha (v - s n) (W.sub_mem hvW (hsW n)), map_sum, map_sum]
-    simp only [map_mul, RatFunc.bar_bar] <;> rfl
+    simp only [map_mul, RatFunc.bar_bar]
   have hbound (b : GProj.IndecClass (𝒜)) : ∃ u : ℤ,
-      ∀ n j, j < (n : ℤ) - c - u → (series (B (v - s n) (e b.rep))).coeff j = 0 := by
+      ∀ (n : ℕ) (j : ℤ), j < (n : ℤ) - c - u →
+        (series (B (v - s n) (e b.rep))).coeff j = 0 := by
     obtain ⟨u, hu⟩ := GFin.UpResolution.exists_top b.rep.toGFin
     refine ⟨u, fun n j hj => ?_⟩
     rw [htail, LinearMap.smul_apply, map_zsmul, HahnSeries.coeff_smul]
@@ -125,7 +128,7 @@ theorem homSeries_eq_classFunctional {L : GFin (𝒜)} {c : ℤ}
         exact classFunctional_of C hQ hR Λ wt hwt ν (r.syz n) b.rep,
       series_eval, lsCast_coeff, coeff_toLaurentSeries, coeff_gdimPoly_eq_zero, Int.cast_zero,
       smul_zero]
-    exact homGrade_eq_bot_of_lt (U := u) (m := n - c) hu (r.syz_vanish n) (by omega)
+    exact homGrade_eq_bot_of_lt (U := u) (m := (n : ℤ) - c) hu (r.syz_vanish n) (by omega)
   choose u hu using hbound
   obtain ⟨t, ht⟩ := GFin.UpResolution.exists_top N
   ext m
@@ -188,7 +191,7 @@ local notation "aμ" => dualLowestScalar P hR μ weight hweight hm red hred hlon
 set_option hygiene false in
 local notation "qtr" => quantumTrace P hR μ weight hweight hm red hred hlong
 
-include hΛc hRD match_weight in
+include hΛc hRD match_weight hwt in
 /-- **The vacuum scalar for Webster's Proposition 7.20, trace half**
 (arXiv:1309.3796v3, §7.3, with Proposition 7.5). With the corrected trace shift from
 `traceFunctional_traceShift`, the completed Euler characteristic of `RHom(L_μ, L_μ)` is
@@ -303,7 +306,6 @@ theorem blocksStandardization_coevaluationHead_completedTrace_word_eq_orderedFac
   have h := cutStandardization_word_mul_eq_orderedFactorwise_tensorContractMiddle Λm C hP θ γ
     wtm hR wt h₁ h₄ φ x v y _ hχ X' Y' hhighestm hX' hY' hX'0 hY'0 w s ho hw
   have e := congrArg (fun b => series (RatFunc.bar b)) h
-  dsimp only at e
   rw [map_mul, RatFunc.bar_bar, map_mul] at e
   rw [homSeries_coevaluationHead_eq_quantumTrace hP Λc RD highest hΛc hRD P weight hweight
     match_weight red hred hlong hR wtL hwtL μ hm hwt₀ hwt₁ r]

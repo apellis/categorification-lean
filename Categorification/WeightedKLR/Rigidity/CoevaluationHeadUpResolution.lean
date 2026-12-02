@@ -22,7 +22,8 @@ noncomputable section
 
 namespace Categorification.Stendhal.CupCap
 
-open DirectSum KLR QuantumGroup QuantumGroup.UDot Categorification.Graded GProj
+open DirectSum KLR CycKLR KLRAlgebra QuantumGroup QuantumGroup.UDot
+open Categorification.Graded GProj
 
 private theorem exists_upResolution_of_topsResolvable_of_algEquiv
     {k A B : Type} [Field k] [Ring A] [Ring B] [Algebra k A] [Algebra k B] [Module.Finite k A]
@@ -32,7 +33,7 @@ private theorem exists_upResolution_of_topsResolvable_of_algEquiv
     (hσ' : ∀ ⦃d : ℤ⦄ ⦃a : A⦄, a ∈ 𝒜 d → σ.symm a ∈ ℬ d)
     (htops : TopsResolvable 𝒜) (M : GFin ℬ) : ∃ c, Nonempty (GFin.UpResolution M c) := by
   let M' := M.restrict σ hσ'
-  letI : HasGdim 𝒜 := HasGdim.of_finiteDimensional 𝒜
+  let := HasGdim.of_finiteDimensional 𝒜
   obtain ⟨c, ⟨R⟩⟩ : ∃ c, Nonempty (GFin.UpResolution M' c) := by
     apply GFin.exists_upResolution_of_isSubquotient
     intro L hL _
@@ -63,7 +64,7 @@ the one-red case of Theorem 5.28 for the two cyclotomic factors in Webster's gra
 theorem exists_upResolution_coevaluationHead_of_cyclotomic
     (hcyc : ∀ (r : Fin 2) (β : Multiset I), TopsResolvable (CycKLR.grade hP.gradingDatum (Λ₂ r) β)) :
     ∃ c, Nonempty (GFin.UpResolution (coevaluationHeadGFin hP Λ RD highest dw) c) := by
-  letI := tensorProductAlgebra_finite Λ₂ ν hP
+  let := tensorProductAlgebra_finite Λ₂ ν hP
   let ψ := FirstWeight.tensorReflectionG C hP Λ₂ ν
   refine exists_upResolution_of_topsResolvable_of_algEquiv ψ.unopAlgEquiv
     ψ.unopAlgEquiv_mem ψ.unopAlgEquiv_symm_mem ?_ (coevaluationHeadGFin hP Λ RD highest dw)
@@ -76,7 +77,7 @@ theorem exists_upResolution_coevaluationHead_of_cyclotomic
     intro s hs
     let labels := Λ₂ ∘ Fin.castSucc
     let σ := SingleRed.cyclotomicEquiv Q labels θ
-    letI := lastRedFinal_finite hP (Λ₂ 0) θ
+    let := lastRedFinal_finite hP (Λ₂ 0) θ
     exact exists_upResolution_of_topsResolvable_of_algEquiv σ.symm
       (SingleRed.cyclotomicEquiv_symm_mem_grade labels hP.gradingDatum d (dotDegree C hP) θ)
       (SingleRed.cyclotomicEquiv_mem_grade labels hP.gradingDatum d (dotDegree C hP) θ)
@@ -88,7 +89,7 @@ theorem exists_upResolution_coevaluationHead_rankOne [Unique I] :
     ∃ c, Nonempty (GFin.UpResolution (coevaluationHeadGFin hP Λ RD highest dw) c) := by
   apply exists_upResolution_coevaluationHead_of_cyclotomic hP Λ RD highest dw
   intro r β s hs
-  letI := lastRedFinal_finite hP (Λ₂ r) β
+  let := lastRedFinal_finite hP (Λ₂ r) β
   exact CycKLR.exists_upResolution_of_forall hP.gradingDatum (Λ₂ r) (c := default)
     (fun i _ => Subsingleton.elim i _) (C.dot_self_pos default)
     { toGMod := s.top, finiteDimensional := hs }

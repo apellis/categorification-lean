@@ -12778,6 +12778,8 @@ example := incomingCokernelTorOne_map_nonzero ℚ
 
 example := labelTwoSimpleAmbientTorThree_isZero ℚ
 
+example := labelTwoSimpleAmbientHomologyShift ℚ (-4) (by decide)
+
 example := labelTwoIncomingExterior_simple ℚ
 
 example := labelTwo_middleQuotient_not_simple ℚ

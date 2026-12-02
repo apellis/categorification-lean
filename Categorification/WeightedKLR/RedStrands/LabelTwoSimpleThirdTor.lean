@@ -14,14 +14,14 @@ import Categorification.Algebra.DerivedTensorFiltration
 import Categorification.Algebra.DerivedTensorCoefficientTriangle
 
 /-!
-# Third ambient Tor of the label-two final simple
+# Ambient Tor shifts for the label-two final simple
 
 Webster, arXiv:1309.3796v3, §8.2, proof of Proposition 8.4, pp. 84–85.
 
-The first ambient self Tor of the incoming cokernel vanishes by
-cancellation. Two dimension shifts across the final short exact
-sequence, using projectivity of the exterior term on both sides,
-identify it with the third Tor of the final simple.
+Two dimension shifts across the final short exact sequence, using projectivity of the
+exterior term on both sides, identify higher ambient Tor of the final simple with ambient
+Tor of the incoming cokernel. In degree three this reduces to the first Tor, which vanishes
+by cancellation when two is invertible.
 -/
 
 namespace Categorification
@@ -234,31 +234,39 @@ private theorem leftExterior_acyclic (X : Type) [AddCommGroup X] [Module k X] [M
   exact isZero_homology_of_isZero_intHomology k _ n
     (labelTwoLeftExterior_derivedTensorHomology_isZero k X n hn)
 
-private def leftShiftForSimple :
-    reflectedAmbientHomology k L L (-3) ≅ reflectedAmbientHomology k L K (-2) :=
+private def leftShiftForSimple (n : ℤ) (hn : n < -1) :
+    reflectedAmbientHomology k L L n ≅ reflectedAmbientHomology k L K (n + 1) :=
   derivedTensorOrdinaryLeftShift (R := ReflectedRight (σ) L) (outgoingCokernelShortComplex k)
-    (outgoingCokernelShortComplex_shortExact k) (-3)
-    (leftExterior_acyclic k (ReflectedRight (σ) L) (-3) (by decide))
-    (leftExterior_acyclic k (ReflectedRight (σ) L) (-3 + 1) (by decide))
+    (outgoingCokernelShortComplex_shortExact k) n
+    (leftExterior_acyclic k (ReflectedRight (σ) L) n (by omega))
+    (leftExterior_acyclic k (ReflectedRight (σ) L) (n + 1) (by omega))
 
-private def rightShiftForSimple :
-    reflectedAmbientHomology k L K (-2) ≅ reflectedAmbientHomology k K K (-1) := by
+private def rightShiftForSimple (n : ℤ) (hn : n < -1) :
+    reflectedAmbientHomology k L K n ≅ reflectedAmbientHomology k K K (n + 1) := by
   let X := ModuleCat.of T K
   let f : ReflectedRight (σ) K →ₗ[k] ReflectedRight (σ) P := reflectLinear (σ) (descendedOutgoing k)
   let g : ReflectedRight (σ) P →ₗ[k] ReflectedRight (σ) L := reflectLinear (σ) (finalAug k)
   exact derivedTensorOrdinaryCoefficientShift X f
     (reflectLinear_bimodule (σ) (descendedOutgoing k)) g
     (reflectLinear_bimodule (σ) (finalAug k)) (outgoing_reflected_exact k)
-    (incomingCokernelToExterior_injective k) (labelTwoNormalizedAugmentation_surjective k) (-2)
-    (rightExterior_acyclic k (X := K) (-2) (by decide))
-    (rightExterior_acyclic k (X := K) (-2 + 1) (by decide))
+    (incomingCokernelToExterior_injective k) (labelTwoNormalizedAugmentation_surjective k) n
+    (rightExterior_acyclic k (X := K) n (by omega))
+    (rightExterior_acyclic k (X := K) (n + 1) (by omega))
+
+/-- In every homological degree above two, the ambient self Tor of the label-two exterior
+cokernel is the self Tor of its incoming kernel two degrees lower. This shifts across the two
+projective exterior terms in Webster, arXiv:1309.3796v3, §8.2, proof of Proposition 8.4. -/
+def labelTwoSimpleAmbientHomologyShift (n : ℤ) (hn : n < -2) :
+    reflectedAmbientHomology k L L n ≅ reflectedAmbientHomology k K K (n + 2) := by
+  rw [show n + 2 = n + 1 + 1 by omega]
+  exact (leftShiftForSimple k n (by omega)).trans (rightShiftForSimple k (n + 1) (by omega))
 
 /-- The third ambient Tor of the final simple vanishes if the first ambient Tor
 of the intermediate incoming cokernel vanishes. -/
 theorem labelTwoSimpleTorThree_isZero_of_cokernel
     (h : IsZero (reflectedAmbientHomology k K K (-1))) :
     IsZero (reflectedAmbientHomology k L L (-3)) :=
-  h.of_iso ((leftShiftForSimple k).trans (rightShiftForSimple k))
+  h.of_iso (labelTwoSimpleAmbientHomologyShift k (-3) (by decide))
 
 /-- With two invertible, the third ambient self Tor of the actual
 final simple vanishes once the middle standard is acyclic in degree −1. -/

@@ -1501,6 +1501,9 @@ characteristic different from two it maps onto the target. The coefficient
 exact sequence then kills first self Tor of the incoming cokernel, and two
 dimension shifts give zero third Tor of the exterior cokernel paired with
 its diagram reflection (`Stendhal.LabelTwo.labelTwoSimpleAmbientTorThree_isZero`).
+In every homological degree above two, these shifts identify the Tor of the
+reflected exterior pair with the Tor of the reflected incoming cokernel pair
+two degrees lower (`Stendhal.LabelTwo.labelTwoSimpleAmbientHomologyShift`).
 The decomposition on p. 84 assigns a one-dimensional summand to degree three.
 Comparison of the reflected exterior cokernel with the unknot factors and
 reconciliation of these degree-three calculations remain open.

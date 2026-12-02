@@ -3,6 +3,7 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.Algebra.DerivedTensorRingEquiv
+import Categorification.WeightedKLR.RedStrands.BraidedStandardDerived
 import Categorification.WeightedKLR.RedStrands.BraidedStandardTor
 
 /-!
@@ -21,6 +22,9 @@ layers has Tor concentrated in degree `0` (`isZero_derivedTensorHomology_loading
 ## Main results
 
 * `isZero_braidingFunctor_homology_of_standardFiltration`: step `s_n`.
+* `isZero_doubleBraidingFunctor_loadingProjective_homology`: the domain of the
+  double-braid presentation in the trace half of Lemma 7.19 is concentrated in degree zero
+  when the single-braid column and bimodule have standard filtrations.
 * `isZero_derivedTensorHomology_braidingBimodule`: the `Tor` part of step `p_{n+1}`.
 -/
 
@@ -109,6 +113,38 @@ theorem isZero_braidingFunctor_homology_of_standardFiltration
   have := isZero_derivedTensorHomology_loadingStandard hρ hQ σ D hs ht n hn
   rw [htc, hsd] at this
   exact this
+
+include hρ hQ in
+/-- Webster v3, §7.3, proof of Lemma 7.19, trace half. Two positive braids through the
+intermediate order `κ`, starting from an ambient loading projective, give an object with
+homology in degree zero. For an adjacent transposition these are the two braids in the
+domain of Webster's proposed presentation. The single-braid column and return bimodule
+standard filtrations are inputs supplied by the argument of Lemma 6.12. -/
+theorem isZero_doubleBraidingFunctor_loadingProjective_homology
+    [HasDerivedCategory.{w, 0} (C κ)] [HasDerivedCategory.{w, 0} ℤ]
+    [HasDerivedCategory.{w, 0} (C κ)ᵐᵒᵖ] [HasDerivedCategory.{w, 0} (C (List.finRange ℓ))ᵐᵒᵖ]
+    (D : ModuleFiltration.OrderedStandardCovers
+      (fun s : {s : Seq μ // IsRedOrdered s} => ModuleCat.of (TensorProductAlgebra k Q (Λ ∘ σ) ν)
+        (leftStandard Q (Λ ∘ σ) s.1 s.2))
+      (fun s => seqIdem Q (Λ ∘ σ) s.1 s.2) (fun s t => StendhalLT s.1 t.1))
+    {s : Seq μ} (hs : redWord s = List.finRange ℓ)
+    {m m' : List {t : Seq μ // redWord t = κ ∧ ¬ IsViolated t}}
+    (hf : HasFiltration
+      (fun t => ModuleCat.of (C κ)ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) t.val κ)) m
+      (ModuleCat.of (C κ)ᵐᵒᵖ (B (List.finRange ℓ) κ)))
+    (hX : HasFiltration
+      (fun t => ModuleCat.of (C κ)ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) t.val κ)) m'
+      (ModuleCat.of (C κ)ᵐᵒᵖ (violCorner k Q Λ ν s κ)))
+    (n : ℤ) (hn : n ≠ 0) :
+    IsZero ((homologyFunctor (A := (C (List.finRange ℓ))ᵐᵒᵖ) ℤ n).obj
+      ((braidingFunctor.{w} k Q Λ ν (List.finRange ℓ) κ ⋙
+        braidingFunctor.{w} k Q Λ ν κ (List.finRange ℓ)).obj
+        (DG.DerivedCategory.Q.obj (DGModuleCat.of (C (List.finRange ℓ))ᵐᵒᵖ
+          (InDegreeZero ↥(rIdeal (violLoadingIdem (k := k) (Q := Q) (Λ := Λ) hs))))))) := by
+  let F := braidingFunctor.{w} k Q Λ ν κ (List.finRange ℓ)
+  let e := braidingFunctorObjLoadingProjectiveIso (k := k) (Q := Q) (Λ := Λ) (κ := κ) hs
+  have hz := isZero_braidingFunctor_homology_of_standardFiltration hρ hQ σ D hf hX n hn
+  exact hz.of_iso ((homologyFunctor (A := (C (List.finRange ℓ))ᵐᵒᵖ) ℤ n).mapIso (F.mapIso e))
 
 include hρ hQ in
 /-- **Composites of braid bimodules have no higher `Tor`** (Webster, arXiv:1309.3796v2, proof of

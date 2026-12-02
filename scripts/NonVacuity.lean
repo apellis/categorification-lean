@@ -17640,6 +17640,56 @@ example : (vacuum_bounds.signedPoincareSeries.coeff 0).coeff 0 = 1 := by
     show vacuumTerm 0 = ModuleCat.of ℚ ℚ from ite_eq_left rfl]
   simp
 
+open Categorification DG
+open scoped DG.DegreeZero
+
+local instance : InternalGrading ℚ := scalarInternalGrading ℚ
+local instance : BigradedDGRing ℚ := scalarBigradedDGRing ℚ
+
+private abbrev scalarVacuum := CatModule.representable (⟨0⟩ : WeightCategory ℚ)
+
+private abbrev scalarVacuumComplex := GradedCochainComplex.ofScalarWeightModule scalarVacuum
+
+private def scalarVacuumCoordinate (i j : ℤ) : (scalarVacuumComplex j).X i →ₗ[ℚ] ℚ where
+  toFun x := x.val.val
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+private theorem scalarVacuumCoordinate_injective (i j : ℤ) :
+    Function.Injective (scalarVacuumCoordinate i j) :=
+  fun _ _ h => Subtype.ext (WeightCategory.hom_ext h)
+
+private theorem scalarVacuum_isZero (i j : ℤ) (h : i ≠ 0 ∨ j ≠ 0) :
+    IsZero ((scalarVacuumComplex j).X i) := by
+  apply ModuleCat.isZero_iff_subsingleton.mpr
+  suffices ∀ x, scalarVacuumCoordinate i j x = 0 from
+    ⟨fun x y => scalarVacuumCoordinate_injective i j ((this x).trans (this y).symm)⟩
+  intro x
+  rcases h with hi | hj
+  · have hx : x.val ∈ DG.grading i := x.property
+    exact (InDegreeZero.ring_mem_grading_iff.mp (WeightCategory.mem_grading_iff.mp hx)).resolve_left hi
+  · have hx := WeightCategory.mem_wgrading x.val
+    change x.val.val ∈ DG.grading (M := ℚ) (j - 0) at hx
+    exact (InDegreeZero.ring_mem_grading_iff.mp hx).resolve_left (by omega)
+
+private theorem scalarVacuum_bounds : GradedCochainComplex.IsUpwardBounded scalarVacuumComplex :=
+  GradedCochainComplex.IsUpwardBounded.ofScaledDiagonal 2 (by decide)
+    (fun i j => FiniteDimensional.of_injective _ (scalarVacuumCoordinate_injective i j))
+    (fun i => (Set.finite_singleton (0 : ℤ)).subset fun j hj =>
+      Set.mem_singleton_iff.2 <| by
+        by_contra hn
+        exact hj (scalarVacuum_isZero i j (Or.inr hn)))
+    ⟨0, fun i j hi => scalarVacuum_isZero i j (Or.inl (by omega))⟩
+    ⟨0, fun i j hij => scalarVacuum_isZero i j (by omega)⟩
+
+example :
+    (∀ i, Module.Finite ℚ (⨁ j, (scalarVacuumComplex j).homology i)) ∧
+      (∀ j, Module.Finite ℚ (⨁ i, (scalarVacuumComplex j).homology i)) :=
+  scalarVacuum_bounds.finiteHomology
+
+example := GradedCochainComplex.signedPoincareSeries_eq_of_quasiIso
+  scalarVacuum_bounds scalarVacuum_bounds (𝟙 scalarVacuum) (CatModule.isQuasiIso_id scalarVacuum)
+
 end NonVacuityWebsterLinkPoincare
 
 end

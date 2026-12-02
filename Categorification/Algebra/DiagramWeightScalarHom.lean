@@ -44,7 +44,9 @@ private instance (X : W) : (scalarAt k X).IsDGFunctor where
   map_mem' hf := hf
   map_d' _ := rfl
 
-private def scalarEval (X : W) : CatModule.{u} W ⥤ DGModuleCat.{u} k :=
+/-- Evaluate a module over the scalar weight category at an internal degree, with the scalar
+action coming from the endomorphisms at that weight. -/
+def scalarWeightEval (X : W) : CatModule.{u} W ⥤ DGModuleCat.{u} k :=
   CatModule.precomp (scalarAt k X) ⋙ CatModule.toDGModuleCat k
 
 variable {B M : Type u} [Ring B] [InternalGrading B] [BigradedDGRing B] [AddCommGroup M]
@@ -69,7 +71,7 @@ theorem diagramWeightScalar_isKProjective (Y : WeightCategory B) :
     CatModule.IsKProjective ((diagramWeightBimodule G₀ (scalarWeightLeft k G) hr).left Y) := by
   let P := (diagramWeightBimodule G₀ (scalarWeightLeft k G) hr).left Y
   intro N hN f
-  let localMap (X : W) : InDegreeZero (G (X.as - Y.as)) →ᵈᵍ[k] (scalarEval k X).obj N :=
+  let localMap (X : W) : InDegreeZero (G (X.as - Y.as)) →ᵈᵍ[k] (scalarWeightEval k X).obj N :=
     { toFun := f.app X
       map_add' := map_add (f.app X)
       map_smul' := fun c x => f.map_smul ((scalarAt k X).map (X := SingleObj.star k) (Y := SingleObj.star k) c) x
@@ -77,7 +79,7 @@ theorem diagramWeightScalar_isKProjective (Y : WeightCategory B) :
       map_d' := fun x => f.map_d x }
   have hex (X : W) : DG.Homotopic (localMap X) 0 := by
     exact (InDegreeZero.isKProjective (A := k) (M := G (X.as - Y.as)))
-      _ (show DG.IsAcyclic ((scalarEval k X).obj N) from hN X) (localMap X)
+      _ (show DG.IsAcyclic ((scalarWeightEval k X).obj N) from hN X) (localMap X)
   let h (X : W) := (hex X).some
   let app (X : W) : P.obj X →+ N.obj X := (h X).hom.toAddMonoidHom
   refine ⟨CatModule.DGHomotopy.mk' (hom := {

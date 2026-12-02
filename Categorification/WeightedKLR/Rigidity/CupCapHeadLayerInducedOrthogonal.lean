@@ -133,7 +133,7 @@ theorem isRightOrthogonal_windowInd {L' : Type} [AddCommGroup L']
   let π : D →ₐ[k] B := windowFactorQuot Q Λ Λc γ η
   let ι : B →ₙₐ[k] A := blockTensor Q Λ Λc γ η
   have hcorner : IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L')
-      (BalancedTensor k A B (CornerLeftIdeal ι) N) := by
+      (BalancedTensor k A B (CornerLeftIdeal (k := k) (A := A) (D := B) ι) N) := by
     classical
     let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
     exact isRightOrthogonal_inducedEndCorner (ρ₁ := canWord _) (ρ₂ := canWord _) (ρ₃ := canWord _)

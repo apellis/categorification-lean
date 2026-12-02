@@ -116,7 +116,7 @@ theorem homSeries_eq_classFunctional {L : GFin (𝒜)} {c : ℤ}
       series (RatFunc.bar (cf N v)) - series (RatFunc.bar (cf N (s n))) =
         ∑ b, series (RatFunc.bar (a b)) * series (B (v - s n) (e b.rep)) := by
     rw [← map_sub, ← map_sub, ← map_sub, ha (v - s n) ((W).sub_mem hvW (hsW n)), map_sum, map_sum]
-    simp only [map_mul, RatFunc.bar_bar]
+    simp only [map_mul, RatFunc.bar_bar, e]
   have hbound (b : GProj.IndecClass (𝒜)) : ∃ u : ℤ,
       ∀ (n : ℕ) (j : ℤ), j < (n : ℤ) - c - u →
         (series (B (v - s n) (e b.rep))).coeff j = 0 := by

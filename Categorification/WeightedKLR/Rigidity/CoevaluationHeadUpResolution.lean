@@ -77,12 +77,14 @@ theorem exists_upResolution_coevaluationHead_of_cyclotomic
   · intro θ
     rw [restrictRedGrading_stendhalGradingDatum]
     intro s hs
-    let labels := Λ₂ ∘ Fin.castSucc
+    let labels : Fin 1 → I →₀ ℕ := Λ₂ ∘ Fin.castSucc
     let σ := SingleRed.cyclotomicEquiv Q labels θ
-    let := lastRedFinal_finite hP (Λ₂ 0) θ
-    exact exists_upResolution_of_topsResolvable_of_algEquiv σ.symm
-      (SingleRed.cyclotomicEquiv_symm_mem_grade labels hP.gradingDatum d (dotDegree C hP) θ)
-      (SingleRed.cyclotomicEquiv_mem_grade labels hP.gradingDatum d (dotDegree C hP) θ)
+    let 𝓡 := CycKLR.grade hP.gradingDatum (labels 0) θ
+    let 𝓣 := tensorProductGrade (stendhalGradingDatum labels hP.gradingDatum d (dotDegree C hP)) θ
+    let := lastRedFinal_finite hP (labels 0) θ
+    exact exists_upResolution_of_topsResolvable_of_algEquiv (𝒜 := 𝓡) (ℬ := 𝓣) σ.symm
+      (fun _ _ ha => SingleRed.cyclotomicEquiv_symm_mem_grade labels hP.gradingDatum d (dotDegree C hP) θ ha)
+      (fun _ _ ha => SingleRed.cyclotomicEquiv_mem_grade labels hP.gradingDatum d (dotDegree C hP) θ ha)
       (hcyc 0 θ) { toGMod := s.top, finiteDimensional := hs }
 
 /-- The coevaluation head has a projective resolution in `C↑` in rank one by the

@@ -52,9 +52,12 @@ private theorem blockTrace_mul_rightEmbed (x : Tp) (d : B) :
     τ (x * rightEmbed d) = τ x * d := by
   rw [blockTensorSwap_apply, blockTrace_mul_blockTensorR, tensorComm_tensorComm]
 
-private def dualWindowGen (c : FrontGen 0 ν ν₀) : Tp := by
-  classical
-  exact (dualElt Q Λ Λc ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ c).1
+section DualBasis
+
+variable [DecidableEq (FrontGen 0 ν ν₀)]
+
+private def dualWindowGen (c : FrontGen 0 ν ν₀) : Tp :=
+  (dualElt Q Λ Λc ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ c).1
 
 private def dualWindowCoord (c : FrontGen 0 ν ν₀) : Tp →ₗ[k] B :=
   LinearMap.comp τ (LinearMap.mulRight k (frontRightGen Q Λ Λc ρ₃ c).1)
@@ -83,7 +86,9 @@ private theorem blockTensor_one_mul_eq_sum_dualWindow [Fintype (FrontGen 0 ν ν
   change leftEmbed (τ (yL.1 * (frontRightGen Q Λ Λc ρ₃ c).1)) * _ =
     leftEmbed (τ (y * (frontRightGen Q Λ Λc ρ₃ c).1)) * _
   rw [show yL.1 = (endProj Q Λ Λc ν ν₀ y).1 from rfl, endProj_apply, ← blockTensor_one,
-    mul_assoc, blockTrace_blockTensor_mul, one_mul]
+    mul_assoc, blockTrace_blockTensor_mul, one_mul, dualWindowGen]
+
+end DualBasis
 
 include hQ hρ₁ hρ₂ hρ₃ in
 private theorem exists_blockTrace_mul (G : Tp →ₗ[k] B)
@@ -101,23 +106,35 @@ private theorem eq_zero_of_blockTrace_mul (z : Tp) (hz : z * rightEmbed 1 = z)
   refine h.unique ⟨hz, fun y => hzero y⟩ ⟨zero_mul _, fun y => ?_⟩
   rw [LinearMap.zero_apply, mul_zero, map_zero]
 
-include ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ in
-/-- `A e_R ⊗_D V` is right orthogonal to `L` when `e_L` annihilates `L`. This is the
-opposite-corner application of the window trace in the proof of Webster, arXiv:1309.3796v3,
-§7.3, Lemma 7.19, trace half. -/
-theorem isRightOrthogonal_inducedFrontCorner (V : Type u) [AddCommGroup V] [Module k V]
-    [Module B V] [IsScalarTower k B V] {L : Type u} [AddCommGroup L] [Module Tp L]
-    (hL : ∀ l : L, leftEmbed 1 • l = 0) :
-    IsRightOrthogonal Tp L
-      (BalancedTensor k Tp B (CornerLeftIdeal (k := k) (A := Tp) (D := B) rightEmbed) V) := by
+variable (V : Type u) [AddCommGroup V] [Module k V] [Module B V] [IsScalarTower k B V]
+
+private def inducedFrontCornerEquiv :
+    BalancedTensor k Tp B (CornerLeftIdeal (k := k) (A := Tp) (D := B) rightEmbed) V ≃ₗ[Tp]
+      CornerCoindAlong (leftEmbed 1) leftEmbed V := by
   classical
   let _ : Fintype (FrontGen 0 ν ν₀) := Fintype.ofFinite _
-  exact isRightOrthogonal_inducedCorner (k := k) (A := Tp) (D := B)
+  let comparison := inducedCornerEquiv (k := k) (A := Tp) (D := B)
     (ι := rightEmbed) (δ := leftEmbed) (V := V) (J := FrontGen 0 ν ν₀) τ
     (blockTrace_mul_rightEmbed hQ hρ₁ hρ₂ hρ₃)
     (blockTrace_blockTensor_mul hQ hρ₁ hρ₂ hρ₃)
     (dualWindowGen hQ hρ₁ hρ₂ hρ₃) (dualWindowCoord hQ hρ₁ hρ₂ hρ₃)
     (dualWindowCoord_mul hQ hρ₁ hρ₂ hρ₃) (blockTensor_one_mul_eq_sum_dualWindow hQ hρ₁ hρ₂ hρ₃)
-    (exists_blockTrace_mul hQ hρ₁ hρ₂ hρ₃) (eq_zero_of_blockTrace_mul hQ hρ₁ hρ₂ hρ₃) hL
+    (exists_blockTrace_mul hQ hρ₁ hρ₂ hρ₃) (eq_zero_of_blockTrace_mul hQ hρ₁ hρ₂ hρ₃)
+  exact comparison
+
+include ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ in
+/-- `A e_R ⊗_D V` is right orthogonal to `L` when `e_L` annihilates `L`. This is the
+opposite-corner application of the window trace in the proof of Webster, arXiv:1309.3796v3,
+§7.3, Lemma 7.19, trace half. -/
+theorem isRightOrthogonal_inducedFrontCorner {L : Type u} [AddCommGroup L] [Module Tp L]
+    (hL : ∀ l : L, leftEmbed 1 • l = 0) :
+    IsRightOrthogonal Tp L
+      (BalancedTensor k Tp B (CornerLeftIdeal (k := k) (A := Tp) (D := B) rightEmbed) V) := by
+  have he : IsIdempotentElem (leftEmbed 1) := by rw [IsIdempotentElem, ← map_mul, mul_one]
+  have hl (d : B) : leftEmbed 1 * leftEmbed d = leftEmbed d := by rw [← map_mul, one_mul]
+  have hr (d : B) : leftEmbed d * leftEmbed 1 = leftEmbed d := by rw [← map_mul, mul_one]
+  have hc : IsRightOrthogonal Tp L (CornerCoindAlong (leftEmbed 1) leftEmbed V) :=
+    CornerCoindAlong.isRightOrthogonal (W := V) he hl hr hL
+  exact hc.of_linearEquiv (inducedFrontCornerEquiv hQ hρ₁ hρ₂ hρ₃ V).symm
 
 end Categorification.Stendhal.CupCap

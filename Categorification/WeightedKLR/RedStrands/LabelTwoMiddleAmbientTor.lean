@@ -19,7 +19,8 @@ gives the vanishing sum map and the twice-epsilon difference map. The
 kernel and cokernel in these coordinates give the first positive Tor
 groups, and the higher groups follow by the two connecting
 isomorphisms. The resulting comparison with the relative groups is
-degreewise over the ground field.
+degreewise over the ground field in characteristic different from two. In characteristic two,
+both degree-zero maps vanish and the positive Tor groups are dual numbers.
 -/
 
 noncomputable section
@@ -433,19 +434,51 @@ private def ambientFirstDifference (h : MiddleAmbientAcyclic k) (h₂ : (2:k) �
       (ambientH0StandardCoords k).toModuleIso (differenceInclusion_square k) ≪≫
     twiceEpsKernelLine k h₂
 
-/-- In characteristic different from two the actual paired ambient Tor groups
-are one-dimensional in every positive homological degree. -/
-def ambientMiddlePositiveHomology (h : MiddleAmbientAcyclic k) (h₂ : (2:k) ≠ 0) :
-    (n : ℕ) → (ambientMiddleSumHomology k (Int.negSucc n) ≅ ModuleCat.of k k) ×
-      (ambientMiddleDifferenceHomology k (Int.negSucc n) ≅ ModuleCat.of k k)
-  | 0 => ⟨ambientFirstSum k h h₂, ambientFirstDifference k h h₂⟩
+/-- The first positive groups determine all the positive groups by the two connecting
+isomorphisms. -/
+private def ambientMiddlePositiveHomologyOfFirst (h : MiddleAmbientAcyclic k) {V : ModuleCat k}
+    (hs : ambientMiddleSumHomology k (-1) ≅ V) (hd : ambientMiddleDifferenceHomology k (-1) ≅ V) :
+    (n : ℕ) → (ambientMiddleSumHomology k (Int.negSucc n) ≅ V) ×
+      (ambientMiddleDifferenceHomology k (Int.negSucc n) ≅ V)
+  | 0 => ⟨hs, hd⟩
   | n + 1 => by
-    let ih := ambientMiddlePositiveHomology h h₂ n
+    let ih := ambientMiddlePositiveHomologyOfFirst h hs hd n
     have h₀ : Int.negSucc (n + 1) ≠ 0 := by omega
     have h₁ : Int.negSucc (n + 1) + 1 ≠ 0 := by omega
     have he : Int.negSucc (n + 1) + 1 = Int.negSucc n := by omega
     exact ⟨(by simpa only [he] using ambientMiddleSumShiftIso k h _ h₀ h₁) ≪≫ ih.2,
       (by simpa only [he] using ambientMiddleDifferenceShiftIso k h _ h₀ h₁) ≪≫ ih.1⟩
+
+/-- In characteristic different from two the actual paired ambient Tor groups
+are one-dimensional in every positive homological degree. -/
+def ambientMiddlePositiveHomology (h : MiddleAmbientAcyclic k) (h₂ : (2:k) ≠ 0) :
+    (n : ℕ) → (ambientMiddleSumHomology k (Int.negSucc n) ≅ ModuleCat.of k k) ×
+      (ambientMiddleDifferenceHomology k (Int.negSucc n) ≅ ModuleCat.of k k) :=
+  ambientMiddlePositiveHomologyOfFirst k h (ambientFirstSum k h h₂) (ambientFirstDifference k h h₂)
+
+private theorem twiceEps_hom_eq_zero (h₂ : (2 : k) = 0) : (Dε : _ ⟶ _) = 0 := by
+  rw [twiceEps_eq_zero_of_two_eq_zero h₂, ModuleCat.ofHom_zero]
+
+/-- In characteristic two the middle difference map is also zero after taking degree-zero
+tensor homology. Hence the first positive groups are dual numbers and the connecting
+isomorphisms propagate this in every degree. This is the characteristic-two case of the
+middle Tor calculation on p. 86 of Webster, arXiv:1309.3796v3, §8.2. -/
+def ambientMiddlePositiveHomology_of_two_eq_zero (h : MiddleAmbientAcyclic k) (h₂ : (2 : k) = 0) :
+    (n : ℕ) → (ambientMiddleSumHomology k (Int.negSucc n) ≅ ModuleCat.of k (DualNumber k)) ×
+      (ambientMiddleDifferenceHomology k (Int.negSucc n) ≅ ModuleCat.of k (DualNumber k)) := by
+  let e := ambientMiddleSumHomologyZero k
+  let e' := (ambientH0StandardCoords k).toModuleIso
+  have hzero := twiceEps_hom_eq_zero k h₂
+  let hdiff := differenceAugmentationCokernel k ≪≫
+    cokernel.mapIso _ Dε e e' (differenceInclusion_square k) ≪≫
+      cokernelIsoOfEq hzero ≪≫ cokernelZeroIsoTarget
+  let hfirst := ambientTensorHomology_toKernel k Cplus (middleSumShortExactSequence_exact k)
+      (h (-1) (by decide)) ≪≫ kernelIsoOfEq (sumInclusion_zero k) ≪≫
+    kernelZeroIsoSource ≪≫ hdiff
+  let hfirst' := ambientTensorHomology_toKernel k Cminus (middleDifferenceShortExactSequence_exact k)
+      (h (-1) (by decide)) ≪≫ kernel.mapIso _ Dε e e' (differenceInclusion_square k) ≪≫
+    kernelIsoOfEq hzero ≪≫ kernelZeroIsoSource
+  exact ambientMiddlePositiveHomologyOfFirst k h hfirst hfirst'
 
 end Categorification.Stendhal.LabelTwo
 

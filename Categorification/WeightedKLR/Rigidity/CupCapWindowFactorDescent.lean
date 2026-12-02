@@ -90,8 +90,13 @@ theorem windowFactorModule_of_indKilled_isScalarTower (hJ : IndKilled) :
   let _ := windowFactorModule_of_indKilled N (hQ := hQ) hJ
   refine ⟨fun c b n => ?_⟩
   obtain ⟨d, rfl⟩ := windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) b
-  rw [← (windowFactorQuot Q Λ Λc γ η).map_smul,
-    windowFactorModule_of_indKilled_smul N hQ hJ, windowFactorModule_of_indKilled_smul N hQ hJ]
-  exact smul_assoc c d n
+  let q := windowFactorQuot Q Λ Λc γ η
+  have hmap : q (c • d) = c • q d := q.toLinearMap.map_smul c d
+  calc
+    (c • q d) • n = q (c • d) • n := congrArg (fun b : B => b • n) hmap.symm
+    _ = (c • d) • n := windowFactorModule_of_indKilled_smul N hQ hJ (c • d) n
+    _ = c • (d • n) := smul_assoc c d n
+    _ = c • (q d • n) := congrArg (fun x : N => c • x)
+      (windowFactorModule_of_indKilled_smul N hQ hJ d n).symm
 
 end Categorification.Stendhal.CupCap

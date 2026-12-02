@@ -106,6 +106,23 @@ theorem indBaseChangeEquiv_smul (a : R) (y : Ind S ν ν' N) :
   rw [map_smul, cornerBaseChangeMap_smul]
 
 include hπ hcomp hN in
+/-- The base-change equivalence is linear over the quotient algebra. Lift a quotient scalar
+along `φ` to compute its action. -/
+def indQuotBaseChangeEquiv :
+    letI := indQuotModule hη hsym hν hφ hφker N hNe hNd
+    Ind S ν ν' N ≃ₗ[Ab] Mb := by
+  letI := indQuotModule hη hsym hν hφ hφker N hNe hNd
+  have hsmul : ∀ (a : R) (y : Ind S ν ν' N), φ a • y = a • y :=
+    moduleOfKerKilled_smul (φ : R →+* Ab) hφ _ (ker_smul_ind_of_le hη hsym hν hφker N hNe hNd)
+  exact
+    { indBaseChangeEquiv hη hsym hν hφ hφker hπ hcomp N hN hNe hNd with
+      map_smul' := fun ab y => by
+        obtain ⟨a, rfl⟩ := hφ ab
+        change indBaseChangeEquiv hη hsym hν hφ hφker hπ hcomp N hN hNe hNd (φ a • y) =
+          φ a • indBaseChangeEquiv hη hsym hν hφ hφker hπ hcomp N hN hNe hNd y
+        rw [hsmul, indBaseChangeEquiv_smul] }
+
+include hπ hcomp hN in
 /-- **`Ind N` is right orthogonal over `Ā` to every `Ā`-module to which its base change
 `Ā ῑ(1) ⊗_{D̄} N` is** (Webster v3, proof of Lemma 7.19, trace half, Claim B (B-e)). -/
 theorem isRightOrthogonal_ind_of_baseChange {L : Type} [AddCommGroup L] [Module Ab L]
@@ -113,15 +130,6 @@ theorem isRightOrthogonal_ind_of_baseChange {L : Type} [AddCommGroup L] [Module 
     letI := indQuotModule hη hsym hν hφ hφker N hNe hNd
     IsRightOrthogonal Ab L (Ind S ν ν' N) := by
   letI := indQuotModule hη hsym hν hφ hφker N hNe hNd
-  have hsmul : ∀ (a : R) (y : Ind S ν ν' N), φ a • y = a • y :=
-    moduleOfKerKilled_smul (φ : R →+* Ab) hφ _ (ker_smul_ind_of_le hη hsym hν hφker N hNe hNd)
-  let e : Ind S ν ν' N ≃ₗ[Ab] Mb :=
-    { indBaseChangeEquiv hη hsym hν hφ hφker hπ hcomp N hN hNe hNd with
-      map_smul' := fun ab y => by
-        obtain ⟨a, rfl⟩ := hφ ab
-        change indBaseChangeEquiv hη hsym hν hφ hφker hπ hcomp N hN hNe hNd (φ a • y) =
-          φ a • indBaseChangeEquiv hη hsym hν hφ hφker hπ hcomp N hN hNe hNd y
-        rw [hsmul, indBaseChangeEquiv_smul] }
-  exact h.of_linearEquiv e.symm
+  exact h.of_linearEquiv (indQuotBaseChangeEquiv hη hsym hν hφ hφker hπ hcomp N hN hNe hNd).symm
 
 end Categorification.Stendhal

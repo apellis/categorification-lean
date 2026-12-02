@@ -3338,6 +3338,7 @@ import Categorification.WeightedKLR.Rigidity.FundamentalMiddleCap
 import Categorification.WeightedKLR.Rigidity.FundamentalMiddleCup
 import Categorification.WeightedKLR.Rigidity.FundamentalMiddleHead
 import Categorification.WeightedKLR.Rigidity.FundamentalMiddleResolution
+import Categorification.WeightedKLR.Rigidity.FundamentalBlockProjectiveDimension
 import Categorification.WeightedKLR.Rigidity.FundamentalMiddleTor
 import Categorification.WeightedKLR.Rigidity.FundamentalQuantumTrace
 import Categorification.WeightedKLR.Rigidity.GradedMiddleCupCap

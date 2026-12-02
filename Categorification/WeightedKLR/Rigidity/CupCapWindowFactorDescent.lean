@@ -45,7 +45,11 @@ local notation "J" => Ind S νb νw
 variable (N : Type) [AddCommGroup N] [Module k N] [Module D N] [IsScalarTower k D N]
   (hQ : KLRSymm Q)
 
-local notation "IndKilled" => (∀ (a : R), windowQuot Q Λ Λc γ η a = 0 → ∀ x : J N, a • x = 0)
+private abbrev windowIndKilled : Prop :=
+  ∀ (a : R), windowQuot Q Λ Λc γ η a = 0 → ∀ x : J N, a • x = 0
+
+set_option hygiene false in
+local notation "IndKilled" => windowIndKilled (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N
 
 include hQ in
 /-- The Stendhal kernel on an induced window term annihilates the identity-shuffle

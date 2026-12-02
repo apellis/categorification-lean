@@ -120,16 +120,26 @@ theorem kPsiLift_suffix_firstRed (s : Seq (stendhalWeight ℓ (θ + γ))) (ρ : 
         (capGen j hj Q Λ Λc (θ + γ) ν₀ s (midCPos j s) (toCapCoef v)) =
       mkp (botp ((∏ a, Ring.inverse (cupScalar Q ν₀ (i a))) •
         (E s * ψw (List.map (· + windowWidth) ρ) * (ψw (List.range' (p + windowWidth) d) * ψw (blockPassWord p d windowWidth))))) • U y v := by
+  let u : KCutSrc j hj Q Λ Λc θ γ ν₀ Dc hQ L' := U y v
+  change _ = _ • u
   rw [kPsiLift_smul]
   change cutStandardLift Q (cutLabels j hj Λ) θ γ (kCapFamily Dc hQ hR hP hPL hκ)
     (isCutInputHom_kCapFamily Dc hQ hR hP hPL hκ)
     (cutStandardUnit Q (cutLabels j hj Λ) θ γ Dc y) _ = _
   rw [cutStandardLift_unit]
+  let σ := ρ ++ List.range' p d
+  let r : CapTilde k Q Λ Λc j hj (θ + γ) ν₀ Lc :=
+    capElt 1 s (midCPos j s) (toCapCoef v) 1
   change kCapLin Dc hQ hR hP hPL hκ y
-    (op (top (ψw (ρ ++ List.range' p d))) • toRefl (capElt 1 s (midCPos j s) (toCapCoef v) 1)) = _
-  rw [kCapLin_op_mk_smul, midCapModelEquiv_at_firstRed L' hR hP hPL hκ,
-    hflip_ψw, midKLRAct_ψw_tmul L' hR, kModelMap_tmul_midGen,
-    hflip_midCross_suffix_firstRed_pass ρ d p s hpos hρ i hb hi]
+    (op (top (ψw σ)) • toRefl r) = _
+  refine (kCapLin_op_mk_smul Dc hQ hR hP hPL hκ y (ψw σ) r).trans ?_
+  have hr : ofMidBimod Lc hL hR (midCapModelEquiv hP hPL hκ hR r) =
+      Ind.tmul (midGen j hj Q Λ Λc (θ + γ) ν₀ (botp (E s))) (toCapCoef v) :=
+    midCapModelEquiv_at_firstRed L' hR hP hPL hκ s (toCapCoef v)
+  rw [hr, hflip_ψw, midKLRAct_ψw_tmul L' hR]
+  exact (kModelMap_tmul_midGen Dc hQ y ((σ.reverse.map C).prod * E s) (toCapCoef v)).trans
+    (congrArg (fun z : Rp => mkp (botp z) • u)
+      (hflip_midCross_suffix_firstRed_pass ρ d p s hpos hρ i hb hi))
 
 private abbrev plusFactorNonAssocSemiring : NonAssocSemiring PF := Semiring.toNonAssocSemiring
 
@@ -139,6 +149,7 @@ private abbrev plusFactorSemiring : Semiring PF := Ring.toSemiring
 
 attribute [local instance high] plusFactorSemiring
 
+omit [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L'] in
 private theorem window_smul_capCoe_unit (s : Seq (stendhalWeight ℓ (θ + γ))) (v : L') :
     windowHomAt j hj Q Λ Λc θ γ ν₀ s (redOrderedKLR k Q Λc ν₀) •
       toReflectedCap ((capCoeEquiv hR hP hPL hκ).symm
@@ -256,7 +267,6 @@ local notation "WTop" s:max hsr:max => plusWindowTopCutEquiv
   Xw hQ s (fun _ ha _ hu => red_lt_of_lt_midPos hsr hu ha)
   (stendhalQ_symm Q (cutLabels j hj Λ) hQ) (stendhalQ_symm Q (plusBlockLabels Λ Λc j hj) hQ) hsr
 
-set_option maxHeartbeats 1000000 in
 /-- Transport through the plus Eilenberg–Watts equivalence and the postcomposition
 map evaluates the coefficient on the standardization unit. The original plus diagram
 acts on this same unit in the target module. -/
@@ -265,19 +275,26 @@ theorem plusTensorEquiv_postMap_kappaRight_unit (g : G) (a : Tp) (y : Dc) (v : L
       (kappaRight j hj Q Λ Λc θ γ ν₀ hQ L' (a • U y v))) =
       plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ a
         (plusStandardUnit (N := Xw) hQ (coef g y v)) := by
-  rw [map_smul, TensorMate.postMap_smul, plusTensorEquiv_smul]
-  apply congrArg (plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ a)
+  let u : KCutSrc j hj Q Λ Λc θ γ ν₀ Dc hQ L' := U y v
+  let r := kappaRight j hj Q Λ Λc θ γ ν₀ hQ L'
+  let post := TensorMate.postMap Spb g.toLin
+  let act := plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ a
+  change (PTE X) (post (r (a • u))) = act _
+  refine (congrArg (fun z => (PTE X) (post z)) (r.map_smul a u)).trans ?_
+  refine (congrArg (PTE X) (TensorMate.postMap_smul Spb g.toLin a (r u))).trans ?_
+  refine (plusTensorEquiv_smul (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) hQ X a (post (r u))).trans ?_
+  refine congrArg act ?_
   let hF := isTensorRepresented_kappaSpFunctor j hj Q Λ Λc θ γ ν₀ hQ
-  let f : ModuleCat.of (plusFactorAlgCat Q Λ Λc j hj θ ν₀ γ) Kb ⟶
-      ModuleCat.of (plusFactorAlgCat Q Λ Λc j hj θ ν₀ γ) X := ModuleCat.ofHom g.toLin
-  change ewEquiv F hF _ (DG.TensorProductOver.map LinearMap.id f.hom
-    (kappaRight j hj Q Λ Λc θ γ ν₀ hQ L' (U y v))) = _
-  rw [← ewEquiv_natural]
-  change ((F).map f).hom (ewEquiv F hF _ ((ewEquiv F hF _).symm
-    ((kappaSpEquivOf j hj Q Λ Λc θ γ ν₀ hQ L' _ (kbWrapEquiv j hj Q Λ Λc θ γ ν₀ L')).symm
-      (U y v)))) = _
-  rw [LinearEquiv.apply_symm_apply]
-  rfl
+  let B := ModuleCat.of (plusFactorAlgCat Q Λ Λc j hj θ ν₀ γ) Kb
+  let Y := ModuleCat.of (plusFactorAlgCat Q Λ Λc j hj θ ν₀ γ) X
+  let f : B ⟶ Y := ModuleCat.ofHom g.toLin
+  let b := (kappaSpEquivOf j hj Q Λ Λc θ γ ν₀ hQ L' B
+    (kbWrapEquiv j hj Q Λ Λc θ γ ν₀ L')).symm u
+  let t := (ewEquiv F hF B).symm b
+  change ewEquiv F hF Y (DG.TensorProductOver.map LinearMap.id f.hom t) = _
+  exact (ewEquiv_natural F hF f t).symm.trans
+    (congrArg ((F).map f).hom ((ewEquiv F hF B).apply_symm_apply b))
 
 /-- On the cut side of the Hom square the coefficient of a pure generator is
 `g(y ⊠ v)`. The cut diagram acts on the standardization unit with that coefficient
@@ -333,7 +350,6 @@ theorem capHomPlusCut_mateTheta_suffix_firstRed (g : G)
   apply congrArg Submodule.Quotient.mk
   exact EndCornerPart.ext (hx.trans hw.symm)
 
-set_option maxHeartbeats 1000000 in
 /-- Webster v3, Lemma 7.19, trace half. The normalized Hom square on a generator
 is equivalent to comparing two explicit classes in the cut Mackey layer, with
 coefficient `g(y ⊠ v)` on both sides. The left class is the window quotient of the
@@ -357,9 +373,32 @@ theorem mateTheta_leading_suffix_firstRed_iff (g : G)
       c • cutResProj (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ) (γ := γ)
         (ν₀ := ν₀) Xw hQ ⟨s, hsr⟩ (show KCutStd j hj Q Λ θ γ Rx hQ from
           a • kCutUnit j hj Q Λ θ γ Rx hQ (coef g y v)) := by
-  dsimp only
-  rw [(capHomPlusCut_mateTheta_suffix_firstRed hQ L' hR hP hPL hκ X g s hsr ρ d p hpos hρ
-    i hb hi y v).2, cutResLoadingHomEquiv_tmul_unit hQ L' X g _ y v ⟨s, hsr⟩]
+  intro c a t e w
+  have hp := (capHomPlusCut_mateTheta_suffix_firstRed hQ L' hR hP hPL hκ X g s hsr ρ d p hpos hρ
+    i hb hi y v).2
+  have hc := cutResLoadingHomEquiv_tmul_unit hQ L' X g a y v ⟨s, hsr⟩
+  exact Iff.of_eq (congrArg₂ (fun x z => x = c • z) (congrArg EndCornerPart.val hp) hc)
+
+/-- Webster v3, §7.3, proof of Lemma 7.19. If the prefix cannot come from the
+first block, the leading cut corner vanishes. The normalized Hom square then
+commutes at this loading for every input and every scalar. -/
+theorem mateTheta_leading_of_not_prefixInFirstBlock (t : DG.TensorProductOver Dc Sb G)
+    (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s})
+    (hn : ¬ PrefixInFirstBlock j hj θ s.1) (c : k) (v : WindowCoef Q Λc ν₀ L') :
+    (Πp (Θ t) s v).val = c • (Πc (Δ t) s v).val := by
+  let A := CutWindowLayerCorner (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1
+  have h := subsingleton_range_cutWindowCorner (Q := Q) (Λ := Λ) (Λc := Λc)
+    (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1
+    (stendhalQ_symm Q (cutLabels j hj Λ) hQ) (fun _ ha _ hu => red_lt_of_lt_midPos s.2 hu ha)
+    s.2 hn 1
+  rw [cutWindowCorner_one] at h
+  have e := cutWindowLayerCornerRangeEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1
+  have : Subsingleton A := e.toEquiv.subsingleton_congr.mp h
+  have hz (x : A) : EndCornerPart.val x = 0 :=
+    (congrArg EndCornerPart.val (Subsingleton.elim x 0)).trans EndCornerPart.val_zero
+  rw [hz (Πp (Θ t) s v), hz (Πc (Δ t) s v), smul_zero]
 
 end LeadingGenerators
 

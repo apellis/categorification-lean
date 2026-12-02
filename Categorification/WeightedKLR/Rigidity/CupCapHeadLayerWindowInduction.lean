@@ -95,7 +95,7 @@ abbrev WindowCornerInduced (N : Type) [AddCommGroup N] [Module k N] [Module B N]
   BalancedTensor k A B (CornerLeftIdeal (k := k) («A» := A) («D» := B)
     (blockTensor Q Λ Λc γ η)) N
 
-variable (N : Type) [AddCommGroup N] [Module D N] [Module B N]
+variable (N : Type) [nAdd : AddCommGroup N] [nD : Module D N] [nB : Module B N]
   (hN : ∀ (d : D) (n : N), windowFactorQuot Q Λ Λc γ η d • n = d • n)
 
 include hN in
@@ -119,7 +119,7 @@ private theorem mem_blackBlock_isLeft (x : I ⊕ Fin 2)
   obtain ⟨i, _, rfl⟩ := Multiset.mem_map.1 hx
   rfl
 
-variable [Module k N] [IsScalarTower k D N] (hQ : KLRSymm Q)
+variable [nk : Module k N] [nTower : IsScalarTower k D N] (hQ : KLRSymm Q)
 
 /-- The module induced with a black block on the left of the window, with scalars descended
 to the Stendhal algebra. -/
@@ -128,31 +128,39 @@ abbrev windowIndModule : Module A (J N) :=
     (windowQuot_surjective Q Λ Λc γ η) (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1)
     N (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN)
 
-/-- Descended window induction is the module induced from the Stendhal corner, over the
-two-red Stendhal algebra. -/
-private def windowIndCornerEquiv :
-    letI := windowIndModule (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ
-    J N ≃ₗ[A] WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N :=
-  indQuotBaseChangeEquiv (I := I) (k := k) (ℓ := 2) (Q := Q) (Λ := Λc)
-    (ν := Multiset.map Sum.inl γ) (ν' := stendhalWeight 2 η) (η := γ + η)
-    (Ab := A) (Db := B) (φ := windowQuot Q Λ Λc γ η)
-    (π := windowFactorQuot Q Λ Λc γ η) (ιb := blockTensor Q Λ Λc γ η)
+/-- Base change for the square of window quotient maps, with the inducing module
+and its scalar actions as parameters. -/
+private def windowFactorBaseChange :=
+  @indQuotBaseChangeEquiv I inferInstance k inferInstance 2 Q Λc
+    (Multiset.map Sum.inl γ) (stendhalWeight 2 η) (γ + η)
     (windowWeight_eq γ η) (stendhalQ_symm (Q := Q) (Λ := Λc) hQ)
-    (mem_blackBlock_isLeft (γ := γ)) (windowQuot_surjective Q Λ Λc γ η)
+    (mem_blackBlock_isLeft (γ := γ))
+    A B (inferInstanceAs (Ring A)) (inferInstanceAs (Algebra k A))
+    (inferInstanceAs (Ring B)) (inferInstanceAs (Algebra k B))
+    (windowQuot Q Λ Λc γ η) (windowQuot_surjective Q Λ Λc γ η)
     (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1)
+    (windowFactorQuot Q Λ Λc γ η)
     (windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η))
+    (blockTensor Q Λ Λc γ η)
     (windowRelabel_concat_stendhal (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η))
-    N hN (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN)
+
+/-- Descended window induction is the module induced from the Stendhal corner over the
+two-red Stendhal algebra. -/
+private def windowIndCornerEquiv :=
+  let changeScalars := windowFactorBaseChange (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) hQ
+  @changeScalars N nAdd nk nD nTower nB hN
+    (windowFactor_e_smul (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN)
+    (windowFactor_redDot_smul (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN)
 
 /-- Right orthogonality of induction from the Stendhal factors passes to the descended
 induction from the KLR factors. -/
 theorem isRightOrthogonal_windowInd_of_corner {L : Type} [AddCommGroup L] [Module A L]
     (hcorner : IsRightOrthogonal A L
       (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N)) :
-    letI := windowIndModule (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ
+    let _ := windowIndModule (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ
     IsRightOrthogonal A L (J N) := by
-  letI := windowIndModule (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ
-  exact hcorner.of_linearEquiv
+  let _ := windowIndModule (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ
+  exact IsRightOrthogonal.of_linearEquiv (C := A) (L := L) (G' := J N) hcorner
     (windowIndCornerEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ).symm
 
 end Induction

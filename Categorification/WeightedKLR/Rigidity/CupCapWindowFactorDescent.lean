@@ -45,7 +45,7 @@ local notation "J" => Ind S νb νw
 variable (N : Type) [AddCommGroup N] [Module k N] [Module D N] [IsScalarTower k D N]
   (hQ : KLRSymm Q)
 
-local notation "IndKilled" => ∀ (a : R), windowQuot Q Λ Λc γ η a = 0 → ∀ x : J N, a • x = 0
+local notation "IndKilled" => (∀ (a : R), windowQuot Q Λ Λc γ η a = 0 → ∀ x : J N, a • x = 0)
 
 include hQ in
 /-- The Stendhal kernel on an induced window term annihilates the identity-shuffle
@@ -74,5 +74,16 @@ theorem windowFactorModule_of_indKilled_smul (hJ : IndKilled) (d : D) (n : N) :
   moduleOfKerKilled_smul (windowFactorQuot Q Λ Λc γ η : D →+* B)
     (windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η)) N
     (windowFactorKer_smul_of_indKilled N hQ hJ) d n
+
+/-- The descended factor action retains the ground-ring scalar tower. -/
+theorem windowFactorModule_of_indKilled_isScalarTower (hJ : IndKilled) :
+    let _ := windowFactorModule_of_indKilled N hQ hJ
+    IsScalarTower k B N := by
+  let _ := windowFactorModule_of_indKilled N hQ hJ
+  refine ⟨fun c b n => ?_⟩
+  obtain ⟨d, rfl⟩ := windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) b
+  rw [← (windowFactorQuot Q Λ Λc γ η).map_smul,
+    windowFactorModule_of_indKilled_smul N hQ hJ, windowFactorModule_of_indKilled_smul N hQ hJ]
+  exact smul_assoc c d n
 
 end Categorification.Stendhal.CupCap

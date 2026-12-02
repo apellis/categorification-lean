@@ -11489,6 +11489,45 @@ noncomputable example := postTensorHomologyPositiveEven (k := ℚ) 1
 
 end NonVacuity.WebsterLabelTwoUnknot
 
+namespace NonVacuity.WebsterLabelTwoMiddleSeries
+
+open Categorification.Webster.LabelTwo
+
+noncomputable example := internalHomology_zero_scalar (k := ℚ)
+
+noncomputable example := internalHomology_zero_epsilon (k := ℚ)
+
+noncomputable example := internalHomology_odd (k := ℚ) 2 ⟨1, by decide⟩ (by decide)
+
+noncomputable example := internalHomology_positiveEven (k := ℚ) 1 (by decide) (by decide)
+
+example := internalHomology_off_support (k := ℚ) 3 (-8) (by decide) (by simp [InternalSupport])
+
+example : PowerSeries.coeff 3 signedMiddleSeries = -LaurentPolynomial.T (-6) :=
+  signedMiddleSeries_coeff_of_support 2 (-6) (by simp [InternalSupport])
+
+example : PowerSeries.coeff 2 signedMiddleSeries = LaurentPolynomial.T (-6) :=
+  signedMiddleSeries_coeff_of_support 1 (-6) (by simp [InternalSupport])
+
+example := signedMiddleSeries_coeff_eq_finrank (k := ℚ) (by decide) 3 (-6)
+
+example : IsUnit middleDenominator := middleDenominator_isUnit
+
+example := shiftedDecompositionSeries_polynomial_representation
+
+noncomputable example := internalHomology_scalar_of_two_eq_zero (k := ZMod 2) (by decide) 2
+
+noncomputable example := internalHomology_epsilon_of_two_eq_zero (k := ZMod 2) (by decide) 3
+
+example := internalHomology_off_support_of_two_eq_zero (k := ZMod 2) (by decide) 3 (-4)
+  (by decide) (by decide)
+
+example := signedMiddleSeriesCharacteristicTwo_coeff_eq_finrank (k := ZMod 2) (by decide) 3 (-8)
+
+example := signedMiddleSeriesCharacteristicTwo_relation
+
+end NonVacuity.WebsterLabelTwoMiddleSeries
+
 namespace NonVacuity.WebsterLabelTwoPolynomialPresentation
 
 open Categorification.Webster.LabelTwo

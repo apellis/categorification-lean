@@ -3798,6 +3798,7 @@ import Categorification.WeightedKLR.Rigidity.CoevaluationHeadCompletedTrace
 import Categorification.Algebra.CornerInducedBaseChange
 import Categorification.Algebra.CornerInducedCoinduced
 import Categorification.Algebra.CornerCoinducedExt
+import Categorification.Algebra.CornerFiltrationExt
 import Categorification.Algebra.DGDerivedTensorRegrade
 import Categorification.Algebra.DerivedCategoryIsoSingle
 import Categorification.Algebra.DerivedTensorRightAdjointDual

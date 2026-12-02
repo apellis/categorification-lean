@@ -17525,6 +17525,79 @@ end NonVacuityVacuumDimBlock
 
 noncomputable section
 
+namespace NonVacuity.WebsterCornerFiltration
+
+open CategoryTheory CategoryTheory.Abelian Categorification
+
+private abbrev PairRing := ℚ × ℚ
+
+local instance : Module PairRing ℚ := Module.compHom ℚ (RingHom.fst ℚ ℚ)
+
+local instance : HasExt.{0} (ModuleCat.{0} PairRing) :=
+  hasExt_of_enoughProjectives.{0} (ModuleCat.{0} PairRing)
+
+private def firstProjection : PairRing →ₗ[PairRing] ℚ where
+  toFun x := x.1
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+private def firstInclusion : ℚ →ₗ[PairRing] PairRing where
+  toFun x := (x, 0)
+  map_add' x y := by simp
+  map_smul' r x := by
+    change (r.1 * x, 0) = (r.1 * x, r.2 * 0)
+    rw [mul_zero]
+
+private def cornerExtFiltration (m : ℕ) : Submodule PairRing PairRing :=
+  if m ≤ 1 then LinearMap.ker firstProjection else ⊥
+
+private abbrev Layer := (cornerExtFiltration 1).map (cornerExtFiltration 2).mkQ
+
+private theorem firstCorner_kills_layer (y : Layer) : ((1, 0) : PairRing) • y = 0 := by
+  obtain ⟨_, t, ht, rfl⟩ := y
+  have ht₁ : t.1 = 0 := by
+    simp only [cornerExtFiltration, le_refl, ite_true] at ht
+    exact ht
+  apply Subtype.ext
+  change ((1, 0) : PairRing) • (cornerExtFiltration 2).mkQ t = 0
+  rw [← map_smul]
+  change (cornerExtFiltration 2).mkQ (((1, 0) : PairRing) * t) = 0
+  have ht₀ : ((1, 0) : PairRing) * t = 0 := Prod.ext
+    (by change 1 * t.1 = 0; simp [ht₁]) (by change 0 * t.2 = 0; simp)
+  rw [ht₀, map_zero]
+
+private theorem ext_zero_layer :
+    Subsingleton (Ext (ModuleCat.of PairRing ℚ) (ModuleCat.of PairRing Layer) 0) := by
+  refine @Function.Injective.subsingleton _ _ _ Ext.addEquiv₀.injective ?_
+  refine subsingleton_of_forall_eq 0 fun f => ?_
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change f.hom x = (0 : Layer)
+  have hx : ((1, 0) : PairRing) • x = x := by change 1 * x = x; simp
+  calc
+    f.hom x = f.hom (((1, 0) : PairRing) • x) := congrArg f.hom hx.symm
+    _ = ((1, 0) : PairRing) • f.hom x := f.hom.map_smul _ _
+    _ = 0 := firstCorner_kills_layer _
+
+example : Function.Bijective ((Ext.mk₀ (ModuleCat.ofHom (cornerExtFiltration 1).mkQ)).postcomp
+    (ModuleCat.of PairRing ℚ) (add_zero 0)) := by
+  refine bijective_ext_mkQ_of_layers (L := ℚ) cornerExtFiltration ?_ 2
+    (by simp [cornerExtFiltration]) 0 ?_
+  · intro m
+    by_cases hm : m + 1 ≤ 1
+    · have hm' : m ≤ 1 := by omega
+      simp [cornerExtFiltration, hm, hm']
+    · simp [cornerExtFiltration, hm]
+  · intro m hm hN
+    have hm' : m = 1 := by omega
+    subst m
+    have : Module.Projective PairRing ℚ :=
+      Module.Projective.of_split firstInclusion firstProjection (LinearMap.ext fun _ => rfl)
+    exact ⟨ext_zero_layer, Ext.subsingleton_of_projective _ _ 0⟩
+
+end NonVacuity.WebsterCornerFiltration
+
 namespace NonVacuity.WebsterFundamentalBlock
 
 open Stendhal Stendhal.FundamentalCorner

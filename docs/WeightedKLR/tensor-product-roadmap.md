@@ -1632,6 +1632,15 @@ For arbitrary minuscule labels the one-factor weight category equivalences, the
 highest weight argument and preservation of bounded complexes by the tangle
 functors remain to be proved.
 
+For Proposition 8.3, the quantitative homological dimension bound for finite modules
+in a block follows from the standard stratification and a lower simple filtration
+of each standard head kernel
+(`TensorProductCategorification.webster_hasProjectiveDimensionLE_of_lowerHeadFiltrations`).
+The head map is the adjoint of the projective cover in its stratum.
+Removal item: for minuscule labels prove that each nonzero one-factor weight category
+is equivalent to vector spaces and obtain the lower filtrations of these kernels.
+The boundedness of the composite tangle functor on the vacuum remains open.
+
 ### Phase G (optional): §9 comparisons and their inputs
 
 Optional item (maintainer, 2026-11-27): skipped for now, to be taken up only on request. It

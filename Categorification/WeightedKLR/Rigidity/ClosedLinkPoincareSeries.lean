@@ -2,18 +2,24 @@
 Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Categorification.Algebra.DiagramWeightScalarHom
+import DG.Homotopy.HomologyFunctor
 import Mathlib
 
 /-!
 # The signed Poincaré series of a complex at the empty sequence
 
-Webster, arXiv:1309.3796v3, Definition 4.8 and proof of Theorem 8.2, p. 84.
+Webster, arXiv:1309.3796v3, Definition 4.8 and proof of Theorem 8.2 in §8.1.
 At the empty sequence, write a graded complex as its internal-degree slices. It has
 finite-dimensional terms, vanishes in sufficiently high cohomological degrees, and
 has a uniform lower bound on the sum of the internal and cohomological degrees.
 Its cohomology has finite total dimension along each row and each column. The signed
 Poincaré series is a Laurent series in the negative cohomological degree with Laurent
 polynomial coefficients in the internal degree.
+
+For a dg module over the scalar weight category, the slice is the underlying
+cochain complex of its value at the given weight. The signed series is invariant
+under quasi-isomorphisms between representatives satisfying these bounds.
 -/
 
 noncomputable section
@@ -32,8 +38,8 @@ abbrev GradedCochainComplex (k : Type u) [Field k] :=
 
 namespace GradedCochainComplex
 
-/-- The bounds for Webster's category at the empty sequence. The degrees of the second
-condition are integer units of `1/D`. -/
+/-- Sufficient bounds for the empty-sequence finiteness argument. For internal degrees measured
+in units of `1/D`, use `IsUpwardBounded.ofScaledDiagonal` to pass from Webster's bounds. -/
 structure IsUpwardBounded (C : GradedCochainComplex k) : Prop where
   finitePiece : ∀ i j, Module.Finite k ((C j).X i)
   finiteWeights : ∀ i, {j | ¬ IsZero ((C j).X i)}.Finite
@@ -41,6 +47,27 @@ structure IsUpwardBounded (C : GradedCochainComplex k) : Prop where
   diagonalBound : ∃ c : ℤ, ∀ i j, j + i < c → IsZero ((C j).X i)
 
 variable {C : GradedCochainComplex k}
+
+/-- Webster's lower bound on `i + j/D` gives the integral diagonal bound used for
+Theorem 8.2 (arXiv:1309.3796v3, Definition 4.8 and §8.1). -/
+theorem IsUpwardBounded.ofScaledDiagonal (D : ℤ) (hD : 1 ≤ D)
+    (finitePiece : ∀ i j, Module.Finite k ((C j).X i))
+    (finiteWeights : ∀ i, {j | ¬ IsZero ((C j).X i)}.Finite)
+    (upperBound : ∃ b : ℤ, ∀ i j, b < i → IsZero ((C j).X i))
+    (diagonalBound : ∃ c : ℤ, ∀ i j, D * i + j < c → IsZero ((C j).X i)) :
+    IsUpwardBounded C := by
+  obtain ⟨b, hb⟩ := upperBound
+  obtain ⟨c, hc⟩ := diagonalBound
+  refine ⟨finitePiece, finiteWeights, ⟨b, hb⟩, ⟨c - (D - 1) * b, ?_⟩⟩
+  intro i j hij
+  by_cases hi : b < i
+  · exact hb i j hi
+  · apply hc i j
+    calc
+      D * i + j = (D - 1) * i + (j + i) := by ring
+      _ ≤ (D - 1) * b + (j + i) :=
+        add_le_add_left (mul_le_mul_of_nonneg_left (le_of_not_gt hi) (sub_nonneg.mpr hD)) _
+      _ < c := by omega
 
 private theorem homologyIsZero (i j : ℤ) (h : IsZero ((C j).X i)) :
     IsZero ((C j).homology i) :=
@@ -136,6 +163,61 @@ def IsUpwardBounded.signedPoincareSeries (h : IsUpwardBounded C) :
 @[simp] theorem IsUpwardBounded.signedPoincareSeries_coeff
     (h : IsUpwardBounded C) (n : ℤ) :
     h.signedPoincareSeries.coeff n = ((-1 : ℤˣ) ^ n : ℤˣ).val • h.homologyDimension (-n) := rfl
+
+open DG
+open scoped DG.DegreeZero
+
+local instance : InternalGrading k := scalarInternalGrading k
+local instance : BigradedDGRing k := scalarBigradedDGRing k
+
+/-- The underlying cochain complex of the scalar weight module in internal degree `j`. -/
+def scalarWeightComplex (j : ℤ) :
+    CatModule.{u} (WeightCategory k) ⥤ CochainComplex (ModuleCat.{u} k) ℤ :=
+  scalarWeightEval k ⟨j⟩ ⋙ DGModuleCat.forget k k
+
+/-- The graded cochain complex of a dg representative at the empty sequence, obtained by
+evaluating its scalar weight module at each internal degree. -/
+abbrev ofScalarWeightModule (M : CatModule.{u} (WeightCategory k)) : GradedCochainComplex k :=
+  fun j => (scalarWeightComplex j).obj M
+
+/-- At internal degree `j`, the homology of the slice is naturally the `k`-linear dg
+cohomology at weight `j`. -/
+def scalarWeightComplexCohomologyIso (i j : ℤ) :
+    scalarWeightComplex (k := k) j ⋙
+        HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) i ≅
+      scalarWeightEval k ⟨j⟩ ⋙ DGModuleCat.cohomologyFunctor k k i :=
+  Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft _ (DGModuleCat.forgetCompHomologyFunctorIso k k i)
+
+/-- A quasi-isomorphism of scalar weight modules induces a quasi-isomorphism on each
+internal-degree slice. -/
+theorem scalarWeightComplex_map_quasiIso {M N : CatModule.{u} (WeightCategory k)}
+    (f : M ⟶ N) (hf : CatModule.IsQuasiIso f) (j : ℤ) :
+    QuasiIso ((scalarWeightComplex j).map f) := by
+  rw [quasiIso_iff]
+  intro i
+  rw [quasiIsoAt_iff_isIso_homologyMap]
+  change IsIso ((scalarWeightComplex j ⋙
+    HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) i).map f)
+  apply (NatIso.isIso_map_iff (scalarWeightComplexCohomologyIso i j) f).2
+  rw [ConcreteCategory.isIso_iff_bijective]
+  exact hf ⟨j⟩ i
+
+/-- The signed Poincaré series of Theorem 8.2 (Webster, arXiv:1309.3796v3) agrees for two
+upward-bounded scalar weight modules connected by a quasi-isomorphism. -/
+theorem signedPoincareSeries_eq_of_quasiIso {M N : CatModule.{u} (WeightCategory k)}
+    (hM : IsUpwardBounded (ofScalarWeightModule M)) (hN : IsUpwardBounded (ofScalarWeightModule N))
+    (f : M ⟶ N) (hf : CatModule.IsQuasiIso f) :
+    hM.signedPoincareSeries = hN.signedPoincareSeries := by
+  apply HahnSeries.ext
+  funext n
+  rw [hM.signedPoincareSeries_coeff, hN.signedPoincareSeries_coeff]
+  congr 1
+  refine AddMonoidAlgebra.ext (Finsupp.ext fun j => ?_)
+  rw [hM.homologyDimension_coeff, hN.homologyDimension_coeff]
+  have : QuasiIso ((scalarWeightComplex j).map f) := scalarWeightComplex_map_quasiIso f hf j
+  exact congrArg (fun m : ℕ => (m : ℤ)) (LinearEquiv.finrank_eq
+    (isoOfQuasiIsoAt ((scalarWeightComplex j).map f) (-n)).toLinearEquiv)
 
 end GradedCochainComplex
 end Categorification.Stendhal

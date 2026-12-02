@@ -17517,6 +17517,22 @@ end NonVacuityVacuumDimBlock
 
 noncomputable section
 
+namespace NonVacuity.WebsterFundamentalBlock
+
+open Stendhal Stendhal.FundamentalCorner
+open scoped IsSimpleOrder
+
+local notation "T" => TensorProductAlgebra ℚ Q wt ({()} : Multiset Unit)
+
+/-- The middle head is a nonzero finite-length module in the block of Proposition 8.3. -/
+example : HasProjectiveDimensionLE (ModuleCat.of Tᵐᵒᵖ (rIdeal middleIdem ⧸ middleCutTrace)) 2 := by
+  have : IsSimpleModule Tᵐᵒᵖ (rIdeal middleIdem ⧸ middleCutTrace) :=
+    (middleCutTrace_eq_iff_simpleQuotient _).mp rfl
+  exact hasProjectiveDimensionLE_two_of_finiteLength _
+    (isFiniteLength_iff_isNoetherian_isArtinian.mpr ⟨inferInstance, inferInstance⟩)
+
+end NonVacuity.WebsterFundamentalBlock
+
 namespace NonVacuity.WebsterTensorProductCategorificationSl2
 
 open Categorification Categorification.Stendhal Categorification.TensorProductCategorification
@@ -17574,5 +17590,63 @@ example :
     (P := tpcPres) (fun r => r.elim) (fun r => r.elim) rfl tpcRegular
 
 end NonVacuity.WebsterTensorProductCategorificationSl2
+
+end
+
+noncomputable section
+
+namespace NonVacuityWebsterLinkPoincare
+open CategoryTheory CategoryTheory.Limits
+open Categorification.Stendhal
+open scoped DirectSum ZeroObject
+
+private def vacuumTerm (j : ℤ) : ModuleCat ℚ :=
+  if j = 0 then ModuleCat.of ℚ ℚ else 0
+
+private def vacuum : GradedCochainComplex ℚ := fun j =>
+  (HomologicalComplex.single (ModuleCat ℚ) (ComplexShape.up ℤ) 0).obj (vacuumTerm j)
+
+private theorem vacuum_isZero (i j : ℤ) (h : i ≠ 0 ∨ j ≠ 0) :
+    IsZero ((vacuum j).X i) := by
+  by_cases hi : i = 0
+  · subst i
+    rw [vacuum, HomologicalComplex.single_obj_X_self, vacuumTerm, ite_eq_right (h.resolve_left (by simp))]
+    exact isZero_zero _
+  · exact HomologicalComplex.isZero_single_obj_X _ _ _ _ hi
+
+private theorem vacuum_bounds : GradedCochainComplex.IsUpwardBounded vacuum where
+  finitePiece i j := by
+    by_cases h : i ≠ 0 ∨ j ≠ 0
+    · have := ModuleCat.subsingleton_of_isZero (vacuum_isZero i j h)
+      infer_instance
+    · push Not at h
+      obtain ⟨rfl, rfl⟩ := h
+      rw [vacuum, HomologicalComplex.single_obj_X_self, vacuumTerm, ite_eq_left rfl]
+      infer_instance
+  finiteWeights i := (Set.finite_singleton (0 : ℤ)).subset fun j hj =>
+    Set.mem_singleton_iff.2 <| by
+      by_contra h
+      exact hj (vacuum_isZero i j (Or.inr h))
+  upperBound := ⟨0, fun i j hi => vacuum_isZero i j (Or.inl (by omega))⟩
+  diagonalBound := ⟨0, fun i j hij => vacuum_isZero i j (by omega)⟩
+
+example :
+    (∀ i, Module.Finite ℚ (⨁ j, (vacuum j).homology i)) ∧
+      (∀ j, Module.Finite ℚ (⨁ i, (vacuum j).homology i)) :=
+  vacuum_bounds.finiteHomology
+
+example : (vacuum_bounds.signedPoincareSeries.coeff 0).coeff 0 = 1 := by
+  rw [GradedCochainComplex.IsUpwardBounded.signedPoincareSeries_coeff]
+  simp only [zpow_zero, Units.val_one, one_zsmul, neg_zero,
+    GradedCochainComplex.IsUpwardBounded.homologyDimension_coeff]
+  have e :=
+    HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 (vacuumTerm 0)
+  change (Module.finrank ℚ (((HomologicalComplex.single (ModuleCat ℚ)
+    (ComplexShape.up ℤ) 0).obj (vacuumTerm 0)).homology 0) : ℤ) = 1
+  rw [LinearEquiv.finrank_eq e.toLinearEquiv,
+    show vacuumTerm 0 = ModuleCat.of ℚ ℚ from ite_eq_left rfl]
+  simp
+
+end NonVacuityWebsterLinkPoincare
 
 end

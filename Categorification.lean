@@ -2812,6 +2812,7 @@ import Categorification.WeightedKLR.Rigidity.WeightModuleFiltration
 import Categorification.WeightedKLR.Rigidity.WeightModuleDerivedFiltration
 import Categorification.WeightedKLR.Rigidity.GradedMiddleScalarRepresentables
 import Categorification.WeightedKLR.Rigidity.FundamentalClockwiseClass
+import Categorification.WeightedKLR.Rigidity.RibbonComparisonSign
 import Categorification.WeightedKLR.Rigidity.SingleBlackExtremal
 import Categorification.WeightedKLR.Rigidity.ExtremalNorm
 import Categorification.WeightedKLR.Rigidity.ExtremalWeightRank
@@ -3338,6 +3339,7 @@ import Categorification.WeightedKLR.Rigidity.FundamentalMiddleCap
 import Categorification.WeightedKLR.Rigidity.FundamentalMiddleCup
 import Categorification.WeightedKLR.Rigidity.FundamentalMiddleHead
 import Categorification.WeightedKLR.Rigidity.FundamentalMiddleResolution
+import Categorification.WeightedKLR.Rigidity.FundamentalBlockProjectiveDimension
 import Categorification.WeightedKLR.Rigidity.FundamentalMiddleTor
 import Categorification.WeightedKLR.Rigidity.FundamentalQuantumTrace
 import Categorification.WeightedKLR.Rigidity.GradedMiddleCupCap
@@ -3821,3 +3823,4 @@ import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowHomForm
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowHomNatural
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowSplit
 import Categorification.WeightedKLR.Rigidity.CupCapWindowCoefRightOrthogonal
+import Categorification.WeightedKLR.Rigidity.ClosedLinkPoincareSeries

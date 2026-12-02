@@ -18,7 +18,7 @@ noncomputable section
 
 namespace Categorification.Stendhal.CupCap
 
-open KLR KLRAlgebra
+open KLR KLRAlgebra TypeA
 open scoped TensorProduct
 
 attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
@@ -117,6 +117,42 @@ abbrev windowIndModule : Module A (J N) :=
   indQuotModule (windowWeight_eq γ η) (stendhalQ_symm (Q := Q) (Λ := Λc) hQ) mem_blackBlock_isLeft
     (windowQuot_surjective Q Λ Λc γ η) (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1)
     N (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN)
+
+variable [IsScalarTower k B N]
+
+/-- An induced window term with a nonempty left black block is right orthogonal to cap
+coefficients (Webster, arXiv:1309.3796v3, proof of Lemma 7.19, trace half). -/
+theorem isRightOrthogonal_windowInd {L' : Type} [AddCommGroup L']
+    [Module (TensorProductAlgebra k Q Λp (γ + η)) L'] (hγ : γ ≠ 0)
+    (hL' : ∀ (w : Seq (stendhalWeight 2 (γ + η))) (v : L'), ¬ IsCapGood (γ + η) w →
+      TensorProductAlgebra.mk Q Λp (γ + η) (cupMap k Q Λp (γ + η) (e w)) • v = 0) :
+    let _ := windowIndModule N hN hQ
+    IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L') (J N) := by
+  let π : D →ₐ[k] B := windowFactorQuot Q Λ Λc γ η
+  let ι : B →ₙₐ[k] A := blockTensor Q Λ Λc γ η
+  let _ : DecidableEq (EndGen η (canWord (Multiset.card (stendhalWeight 0 γ)))) := Classical.decEq _
+  let _ : DecidableEq (FrontGen 0 γ η) := Classical.decEq _
+  let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
+  have hcorner := isRightOrthogonal_inducedEndCorner (Q := Q) (Λ := Λ) (Λc := Λc)
+    (ν := γ) (ν₀ := η) (ρ₁ := canWord _) (ρ₂ := canWord _) (ρ₃ := canWord _)
+    hQ (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
+    (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
+    (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩) N
+    (blockTensorR_one_smul_windowCoef hγ hL')
+  have hπ : Function.Surjective π := windowFactorQuot_surjective
+  have hcomp (d : D) : windowQuot Q Λ Λc γ η
+      (concatNonUnitalAlgHom S (Multiset.map Sum.inl γ) (stendhalWeight 2 η) d) = ι (π d) :=
+    windowRelabel_concat_stendhal d
+  refine isRightOrthogonal_ind_of_baseChange (Q := Q) (Λ := Λc)
+    (ν := Multiset.map Sum.inl γ) (ν' := stendhalWeight 2 η) (Ab := A) (Db := B)
+    (φ := windowQuot Q Λ Λc γ η) (π := π) (ιb := ι)
+    (windowWeight_eq γ η) (stendhalQ_symm (Q := Q) (Λ := Λc) hQ)
+    mem_blackBlock_isLeft (windowQuot_surjective Q Λ Λc γ η)
+    (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1) hπ hcomp N ?_
+    (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN) hcorner
+  intro d n
+  change windowFactorQuot Q Λ Λc γ η d • n = d • n
+  exact hN d n
 
 end Induction
 

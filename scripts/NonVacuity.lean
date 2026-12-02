@@ -12729,6 +12729,14 @@ example := incomingLiftShortComplex_shortExact ℚ
 
 example := outgoingCokernelShortComplex_shortExact ℚ
 
+local instance incomingCokernelDerivedCategory : HasDerivedCategory.{0,0}
+    (TensorProductAlgebra ℚ (parameter ℚ) weights (({()} : Multiset Unit) + {()})) :=
+  HasDerivedCategory.small _
+
+example := incomingCokernelTorOne_map_nonzero ℚ
+
+example := labelTwoSimpleAmbientTorThree_isZero ℚ
+
 example := labelTwoIncomingExterior_simple ℚ
 
 example := labelTwo_middleQuotient_not_simple ℚ

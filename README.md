@@ -1485,6 +1485,15 @@ sequence (`Stendhal.LabelTwo.incomingLiftShortComplex_shortExact`).
 The outgoing differential embeds the incoming cokernel in the exterior
 projective with quotient the final simple
 (`Stendhal.LabelTwo.outgoingCokernelShortComplex_shortExact`).
+For Webster, arXiv:1309.3796v3, §8.2, the reflected incoming crossing
+induces a nonzero first Tor map on this cokernel. Over a field of
+characteristic different from two it maps onto the target. The coefficient
+exact sequence then kills first self Tor of the incoming cokernel, and two
+dimension shifts give zero third Tor of the exterior cokernel paired with
+its diagram reflection (`Stendhal.LabelTwo.labelTwoSimpleAmbientTorThree_isZero`).
+The decomposition on p. 84 assigns a one-dimensional summand to degree three.
+Comparison of the reflected exterior cokernel with the unknot factors and
+reconciliation of these degree-three calculations remain open.
 
 The incoming divided exterior standard and the final augmentation
 are simple. The middle quotient and outgoing projective each have a

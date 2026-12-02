@@ -1432,6 +1432,10 @@ module, to the coevaluation head of Lemma 7.3 for the divided word
 idempotent, and the simple quotient of the wrapped projective has the cut
 trace as kernel
 (`Stendhal.LabelTwo.exteriorCoevaluationHead_iso_reflectedCokernel`).
+Under these identifications, the dotted left head in Proposition 7.13 is
+the exterior cokernel and its ordinary right dual is the right head.
+These comparisons forget the internal gradings
+(`Stendhal.LabelTwo.exteriorCoevaluationHead_coefficients`).
 The simple augmentation inherits the quotient grading from the exterior
 projective. It preserves degree under their common shift by `−1` and
 completes the exact sequence of graded diagrammatic terms

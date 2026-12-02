@@ -132,15 +132,15 @@ theorem isRightOrthogonal_windowInd {L' : Type} [AddCommGroup L']
     IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L') (J N) := by
   let π : D →ₐ[k] B := windowFactorQuot Q Λ Λc γ η
   let ι : B →ₙₐ[k] A := blockTensor Q Λ Λc γ η
-  have hcorner : IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L')
-      (BalancedTensor k A B (CornerLeftIdeal (k := k) (A := A) (D := B) ι) N) := by
-    classical
-    let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
-    exact isRightOrthogonal_inducedEndCorner (ρ₁ := canWord _) (ρ₂ := canWord _) (ρ₃ := canWord _)
-      hQ (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
-      (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
-      (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩) N
-      (blockTensorR_one_smul_windowCoef hγ hL')
+  let _ : DecidableEq (EndGen η (canWord (Multiset.card (stendhalWeight 0 γ)))) := Classical.decEq _
+  let _ : DecidableEq (FrontGen 0 γ η) := Classical.decEq _
+  let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
+  have hcorner := isRightOrthogonal_inducedEndCorner (Q := Q) (Λ := Λ) (Λc := Λc)
+    (ν := γ) (ν₀ := η) (ρ₁ := canWord _) (ρ₂ := canWord _) (ρ₃ := canWord _)
+    hQ (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
+    (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
+    (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩) N
+    (blockTensorR_one_smul_windowCoef hγ hL')
   have hπ : Function.Surjective π := windowFactorQuot_surjective
   have hcomp (d : D) : windowQuot Q Λ Λc γ η
       (concatNonUnitalAlgHom S (Multiset.map Sum.inl γ) (stendhalWeight 2 η) d) = ι (π d) :=

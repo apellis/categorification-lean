@@ -17527,6 +17527,46 @@ private theorem tpcRouquier : IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGrap
 
 private theorem tpcSymm : KLRSymm tpcQ := fun _ _ _ => rfl
 
+open CategoryTheory.Limits
+
+private theorem head_isIso_of_projective_simple {C : Type*} [Category* C] [Abelian C]
+    {P D L : C} [Simple L] [Projective L] (p : P ⟶ L) (hp : IsProjectiveCover p)
+    (g : P ⟶ D) [Epi g] (q : D ⟶ L) [Epi q] : IsIso q := by
+  have := hp.epi
+  let i := Projective.factorThru (𝟙 L) p
+  have hip : i ≫ p = 𝟙 L := Projective.factorThru_comp _ _
+  have hi : Epi (i ≫ p) := by rw [hip]; infer_instance
+  have := hp.essential i hi
+  have hpi : p ≫ i = 𝟙 P := (cancel_epi i).mp (by
+    rw [← Category.assoc, hip, Category.id_comp, Category.comp_id])
+  have : Simple P := Simple.of_iso (⟨p, i, hpi, hip⟩ : P ≅ L)
+  have hgq : g ≫ q ≠ 0 := by
+    intro h
+    have : Epi (0 : P ⟶ L) := h ▸ inferInstanceAs (Epi (g ≫ q))
+    exact Simple.not_isZero L (IsZero.of_epi_zero P L)
+  have := isIso_of_hom_simple hgq
+  have := mono_of_mono g q
+  have := isIso_of_mono_of_epi g
+  exact IsIso.of_isIso_comp_left g q
+
+/-- The vacuum block for one fundamental red strand is the ground field. Its regular
+module exercises the bound of Proposition 8.3, including the lower filtration hypothesis. -/
+example :
+    let A := TensorProductAlgebra ℚ tpcQ tpcΛ (0 : Multiset Unit)
+    HasProjectiveDimensionLE (ModuleCat.of A A) (2 * Nat.card (SimpleLabel A)) := by
+  let A := TensorProductAlgebra ℚ tpcQ tpcΛ (0 : Multiset Unit)
+  have : IsSemisimpleRing A := (tensorProductAlgebraZeroEquiv tpcQ tpcΛ).symm.toRingEquiv.isSemisimpleRing
+  apply webster_hasProjectiveDimensionLE_of_lowerHeadFiltrations tpcQ tpcΛ tpcRouquier tpcSymm _ A
+  intro l
+  have : Module.Projective A l.simple := Module.projective_of_isSemisimpleRing _ _
+  have : Projective l.simple := (IsProjective.iff_projective _).mp ‹Module.Projective A l.simple›
+  obtain ⟨g, hg⟩ := exists_epi_websterProj tpcQ tpcΛ tpcRouquier l
+  have := epi_websterStandardHead tpcQ tpcΛ tpcRouquier l
+  have := head_isIso_of_projective_simple (websterProjCover tpcQ tpcΛ tpcRouquier l)
+    (isProjectiveCover_websterProjCover tpcQ tpcΛ tpcRouquier l) g
+    (websterStandardHead tpcQ tpcΛ tpcRouquier l)
+  exact .zero (isZero_kernel_of_mono _)
+
 private theorem tpcRegular : (CycKLR.projectiveRootDatum sl2RootDatum).IsXRegular := by
   change LinearIndependent ℤ (CycKLR.projectiveRootDatum sl2RootDatum).root
   rw [linearIndependent_unique_iff]

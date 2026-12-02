@@ -222,7 +222,7 @@ private theorem windowFrontCoord_sum (y : A) :
 
 include hQ frontDec frontFintype in
 private theorem windowOppositeCorner_hasDualBasis :
-    HasCornerDualBasis (windowOppositeCorner Q Λ Λc γ η) (FrontGen 0 γ η) :=
+    @HasCornerDualBasis A B _ _ (windowOppositeCorner Q Λ Λc γ η) (FrontGen 0 γ η) _ :=
   ⟨genEltF Q Λ Λc (canWord _), windowFrontCoord hQ, windowFrontCoord_mul hQ,
     windowFrontCoord_sum hQ⟩
 
@@ -272,7 +272,8 @@ private theorem subsingleton_ext_windowCornerCap (hγ : γ ≠ 0)
     change blockTensorSwap Q Λ Λc γ η 1 • x = 0
     rw [blockTensorSwap_one]
     exact blockTensorR_one_smul_windowCoef hγ hL' x
-  have hBasis := windowOppositeCorner_hasDualBasis (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) hQ
+  have hBasis :=
+    windowOppositeCorner_hasDualBasis (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) (hQ := hQ)
   have hExt := @subsingleton_ext_of_cornerDualBasis A B _ _
     (windowOppositeCorner Q Λ Λc γ η) (FrontGen 0 γ η) _ hBasis L (ModuleCat.of B N) hL n
   exact subsingleton_ext_of_iso_target (windowCornerCoindIso N hQ) n hExt

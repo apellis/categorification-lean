@@ -485,6 +485,21 @@ set_option hygiene false in
 local notation "Λ₀" => CycKLR.coevaluationLabels (fun _ => 2) UDot.sl2RootDatum 2
   (KLRAlgebra.expandDiv slTwoDw : Multiset Unit)
 
+/-- For the coevaluation word of label two, the cut trace is the unique kernel of a
+simple quotient of the wrapped divided projective (Webster, arXiv:1309.3796v3, Lemma 7.3). -/
+theorem coevaluationTrace_eq_iff_isSimpleModule_sl₂_two {k : Type} [Field k]
+    {Q : Unit → Unit → MvPolynomial (Fin 2) k}
+    (hP : IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit)) Q) :
+    ∀ N : Submodule (TensorProductAlgebra k Q (Λ₂) (KLRAlgebra.expandDiv [((), 2)]))ᵐᵒᵖ
+        (rIdeal (TwoRedErase.wrapIdem Q (Λ₂) _ (CycKLR.dividedIdem (Q := Q) (fun _ => 2) [((), 2)]))),
+      N = coevaluationTrace (TwoRedErase.cutIdem Q (Λ₂) _) ↔
+        IsSimpleModule _ (_ ⧸ N) := by
+  rw [← slTwoDw_eq]
+  intro N
+  exact CycKLR.coevaluationTrace_eq_iff_isSimpleModule hP (fun _ => 2) UDot.sl2RootDatum 2
+    slTwoDominant slTwoRegular slTwoP slTwoWeight slTwoWeightDominant slTwoMatchWeight
+    [()] slTwoReduced slTwoLongest N
+
 private abbrev slTwoR := CycKLR.projectiveRootDatum UDot.sl2RootDatum
 
 /-- The red weights `(2ϖ, 2ϖ)` read off the labels (the coroot of `sl₂` is `1`). -/

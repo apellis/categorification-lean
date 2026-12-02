@@ -12722,6 +12722,8 @@ example := incomingLiftShortComplex_shortExact ℚ
 
 example := outgoingCokernelShortComplex_shortExact ℚ
 
+example := exteriorCoevaluationHead_iso_reflectedCokernel ℚ
+
 example := labelTwoIncomingExterior_simple ℚ
 
 example := labelTwo_middleQuotient_not_simple ℚ

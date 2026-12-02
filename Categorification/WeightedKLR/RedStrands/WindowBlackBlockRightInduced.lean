@@ -62,6 +62,7 @@ private def dualWindowGen (c : FrontGen 0 ν ν₀) : Tp :=
 private def dualWindowCoord (c : FrontGen 0 ν ν₀) : Tp →ₗ[k] B :=
   LinearMap.comp τ (LinearMap.mulRight k (frontRightGen Q Λ Λc ρ₃ c).1)
 
+omit [DecidableEq (FrontGen 0 ν ν₀)] in
 include hQ hρ₁ hρ₂ hρ₃ in
 private theorem dualWindowCoord_mul (c : FrontGen 0 ν ν₀) (d : B) (y : Tp) :
     dualWindowCoord hQ hρ₁ hρ₂ hρ₃ c (leftEmbed d * y) =
@@ -106,7 +107,9 @@ private theorem eq_zero_of_blockTrace_mul (z : Tp) (hz : z * rightEmbed 1 = z)
   refine h.unique ⟨hz, fun y => hzero y⟩ ⟨zero_mul _, fun y => ?_⟩
   rw [LinearMap.zero_apply, mul_zero, map_zero]
 
-variable (V : Type u) [AddCommGroup V] [Module k V] [Module B V] [IsScalarTower k B V]
+variable (V : Type u) [AddCommGroup V] [Module k V]
+  [Module (StendhalAlgebra k Q Λ ν ⊗[k] StendhalAlgebra k Q Λc ν₀) V]
+  [IsScalarTower k (StendhalAlgebra k Q Λ ν ⊗[k] StendhalAlgebra k Q Λc ν₀) V]
 
 private def inducedFrontCornerEquiv :
     BalancedTensor k Tp B (CornerLeftIdeal (k := k) (A := Tp) (D := B) rightEmbed) V ≃ₗ[Tp]

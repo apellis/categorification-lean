@@ -1614,8 +1614,23 @@ functor is not a derived tensor product for non-minuscule labels. Removal item: 
 
 Tangle functors and decategorification (Prop 8.1); finiteness for links (Thm 8.2) and
 minuscule tangles (Prop 8.3); the unknot for `sl₂` (Prop 8.4); independence of the
-projection (Thm 8.6, Lemma 8.7); ribbon elements (Prop 8.8); minuscule duality
-(Thm 8.11). All open.
+projection (Thm 8.6, Lemma 8.7); minuscule duality (Thm 8.11). All open.
+
+For Proposition 8.8, `Stendhal.ribbonComparisonSign_eq_of_even_sub` proves that the
+printed sign depends only on the parity of each component's self-writhe.
+`Stendhal.framedUnlink_ribbonComparisonSign` proves the framed-unlink scalar formula
+given the change of twist and zero-framed circle scalars. The remaining steps are to
+prove the local ribbon-map comparisons for the two Reshetikhin–Turaev evaluations,
+define labelled blackboard-framed link diagrams and their moves, and prove the
+reduction to the framed unlink.
+
+For the finite homological dimension step of Proposition 8.3, every finite-length
+right module in the one-black block for two fundamental type A₁ labels over `ℚ`
+has projective dimension at most two
+(`Stendhal.FundamentalCorner.hasProjectiveDimensionLE_two_of_finiteLength`).
+For arbitrary minuscule labels the one-factor weight category equivalences, the
+highest weight argument and preservation of bounded complexes by the tangle
+functors remain to be proved.
 
 ### Phase G (optional): §9 comparisons and their inputs
 

@@ -17657,4 +17657,19 @@ example : (vacuum_bounds.signedPoincareSeries.coeff 0).coeff 0 = 1 := by
 
 end NonVacuityWebsterLinkPoincare
 
+namespace NonVacuityWebsterExtTor
+
+open CategoryTheory.Limits DG.DegreeZero DG.DerivedCategory
+
+local instance : DG.HasDerivedCategory.{0, 0} ℚ := DG.HasDerivedCategory.small ℚ
+local instance : DG.HasDerivedCategory.{0, 0} ℤ := DG.HasDerivedCategory.small ℤ
+
+example : IsZero ((homologyFunctor ℤ (-1 : ℤ)).obj ((derivedTensor.{0} ℤ ℚ
+    (ModuleCat.of ℚᵐᵒᵖ ℚ)).obj (Q.obj ((degreeZeroModuleFunctor ℚ).obj (ModuleCat.of ℚ ℚ))))) :=
+  (isZero_derivedTensorHomology_iff_subsingleton_ext_rightDual (k := ℚ) ℚ
+    (ModuleCat.of ℚ ℚ) 1).2
+      (Abelian.Ext.subsingleton_of_projective (ModuleCat.of ℚ ℚ) (ModuleCat.of ℚ (RightDual ℚ ℚ)) 0)
+
+end NonVacuityWebsterExtTor
+
 end

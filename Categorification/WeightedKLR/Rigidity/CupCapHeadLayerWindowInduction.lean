@@ -180,8 +180,8 @@ section CornerExt
 
 variable [Field k] {Q : I → I → MvPolynomial (Fin 2) k}
 
-variable (Q Λ Λc γ η) in
-private def windowOppositeCorner : B →ₙ+* A :=
+private def windowOppositeCorner (Q : I → I → MvPolynomial (Fin 2) k)
+    (Λ : Fin 0 → I →₀ ℕ) (Λc : Fin 2 → I →₀ ℕ) (γ η : Multiset I) : B →ₙ+* A :=
   NonUnitalRingHomClass.toNonUnitalRingHom (blockTensorSwap Q Λ Λc γ η)
 
 private theorem canWord_spec (m : ℕ) (w : Equiv.Perm (Fin m)) :
@@ -293,7 +293,7 @@ theorem subsingleton_ext_windowInd (hγ : γ ≠ 0)
     let _ := windowIndModule N hN hQ
     Subsingleton (Ext (ModuleCat.of A (WindowCoef Q Λp (γ + η) L')) (ModuleCat.of A (J N)) n) := by
   let _ := windowIndModule N hN hQ
-  exact subsingleton_ext_of_iso_target (windowIndCornerIso N hN hQ) n
+  exact subsingleton_ext_of_iso_target (windowIndCornerIso (N := N) (hQ := hQ) (hN := hN)) n
     (subsingleton_ext_windowCornerCap N hQ hγ hL' n)
 
 end CapOrthogonal

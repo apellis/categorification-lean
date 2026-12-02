@@ -1,0 +1,123 @@
+/-
+Copyright (c) 2026 Alex Ellis. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Categorification.WeightedKLR.RedStrands.WindowBlackBlockConcatStendhal
+import Categorification.WeightedKLR.Rigidity.CupCapWindowCoefRightOrthogonal
+
+/-!
+# Descent of induction across the window
+
+For the head-strand filtration in the trace half of Webster, arXiv:1309.3796v3, §7.3,
+Lemma 7.19, consider a term induced with a nonempty black block to the left of the window.
+The action descends to the Stendhal quotient. The opposite corner idempotent kills the
+cap coefficients because every loading contributing to it ends in a black strand.
+-/
+
+noncomputable section
+
+namespace Categorification.Stendhal.CupCap
+
+open KLR KLRAlgebra
+open scoped TensorProduct
+
+attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
+
+variable {I : Type} [DecidableEq I] {k : Type} [Field k]
+  {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin 0 → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ}
+  {γ η : Multiset I}
+
+set_option hygiene false in
+local notation "S" => stendhalQ Q Λc
+set_option hygiene false in
+local notation "D" => TensorKLR S (Multiset.map Sum.inl γ) (stendhalWeight 2 η)
+set_option hygiene false in
+local notation "B" => StendhalAlgebra k Q Λ γ ⊗[k] StendhalAlgebra k Q Λc η
+set_option hygiene false in
+local notation "Λp" => plusLabels Λ Λc 0 le_rfl
+set_option hygiene false in
+local notation "A" => StendhalAlgebra k Q Λp (γ + η)
+set_option hygiene false in
+local notation "J" => Ind S (Multiset.map Sum.inl γ) (stendhalWeight 2 η)
+
+private theorem frontLoading_last_ne (hγ : γ ≠ 0) (w : Seq (stendhalWeight 2 (γ + η)))
+    (hw : w ∈ frontSet (ℓ := 0) γ η) :
+    w.lbl ⟨Multiset.card (stendhalWeight 2 (γ + η)) - 1,
+      Nat.sub_lt (lt_of_lt_of_le (by norm_num) (two_le_card_stendhalWeight (γ + η))) one_pos⟩ ≠
+      .inr 1 := by
+  obtain ⟨s, t, rfl⟩ := mem_frontSet.1 hw
+  have hpos : 0 < Multiset.card (stendhalWeight 0 γ) := by
+    simpa [stendhalWeight] using Multiset.card_pos.2 hγ
+  let a : Fin (Multiset.card (stendhalWeight 0 γ)) :=
+    ⟨Multiset.card (stendhalWeight 0 γ) - 1, Nat.sub_lt hpos one_pos⟩
+  rw [insertSeq_lbl_ge s (Nat.zero_le _) t a (Nat.zero_le _) (by
+    have h := card_plus' (I := I) (ℓ := 0) (ν := γ) (ν₀ := η)
+    change Multiset.card (stendhalWeight 2 (γ + η)) =
+      Multiset.card (stendhalWeight 0 γ) + Multiset.card (stendhalWeight 2 η) at h
+    change Multiset.card (stendhalWeight 2 (γ + η)) - 1 =
+      Multiset.card (stendhalWeight 0 γ) - 1 + Multiset.card (stendhalWeight 2 η)
+    omega)]
+  cases s.lbl a with
+  | inl b => exact Sum.inl_ne_inr
+  | inr r => exact r.elim0
+
+section Coefficients
+
+variable {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λp (γ + η)) L']
+
+/-- The right black-block corner kills coefficients supported at the cap loadings: its
+loadings end in black, while cap loadings end in `μ*`. -/
+theorem blockTensorR_one_smul_windowCoef (hγ : γ ≠ 0)
+    (hL' : ∀ (w : Seq (stendhalWeight 2 (γ + η))) (v : L'), ¬ IsCapGood (γ + η) w →
+      TensorProductAlgebra.mk Q Λp (γ + η) (cupMap k Q Λp (γ + η) (e w)) • v = 0)
+    (v : WindowCoef Q Λp (γ + η) L') : blockTensorR Q Λ Λc γ η 1 • v = 0 := by
+  have hfront (y : WindowCoef Q Λp (γ + η) L') :
+      frontIdem Q Λ Λc γ η • y = 0 := by
+    change botMap k Q Λ Λc 0 le_rfl γ η (eSum _ (frontSet γ η)) • y = 0
+    rw [eSum, map_sum, Finset.sum_smul]
+    refine Finset.sum_eq_zero fun w hw => ?_
+    exact e_smul_windowCoef_of_last_ne hL' w (frontLoading_last_ne hγ w hw) y
+  rw [blockTensorR_one]
+  obtain ⟨b, hb⟩ := frontStendhal_eq Q Λ Λc (ν := γ) (ν₀ := η) 1
+  rw [hb, ← frontIdem_mul_frontBot Q Λ Λc b, mul_smul, hfront]
+
+end Coefficients
+
+section Induction
+
+variable (N : Type) [AddCommGroup N] [Module D N] [Module B N]
+  (hN : ∀ (d : D) (n : N), windowFactorQuot Q Λ Λc γ η d • n = d • n)
+
+include hN in
+private theorem windowFactor_e_smul (i : Seq (Multiset.map (Sum.inl : I → I ⊕ Fin 2) γ))
+    (w : Seq (stendhalWeight 2 η)) (hw : ¬ IsRedOrdered w) (n : N) :
+    (e i ⊗ₜ e w : D) • n = 0 := by
+  rw [← hN, windowFactorQuot, Algebra.TensorProduct.map_tmul]
+  have hzero : cupMap k Q Λc η (e w) = 0 := stendhalOfKLR_e_of_not hw
+  rw [hzero, TensorProduct.tmul_zero, zero_smul]
+
+include hN in
+private theorem windowFactor_redDot_smul (r : Fin 2) (n : N) :
+    (1 ⊗ₜ klrRedDotSum Q Λc (stendhalWeight 2 η) r : D) • n = 0 := by
+  rw [← hN, windowFactorQuot, Algebra.TensorProduct.map_tmul, klrRedDotSum_stendhalWeight]
+  have hzero : cupMap k Q Λc η (redDotSum Q Λc η r) = 0 := stendhalOfKLR_redDotSum r
+  rw [hzero, TensorProduct.tmul_zero, zero_smul]
+
+omit [DecidableEq I] in
+private theorem mem_blackBlock_isLeft (x : I ⊕ Fin 2)
+    (hx : x ∈ Multiset.map (Sum.inl : I → I ⊕ Fin 2) γ) : x.isLeft := by
+  obtain ⟨i, _, rfl⟩ := Multiset.mem_map.1 hx
+  rfl
+
+variable [Module k N] [IsScalarTower k D N] (hQ : KLRSymm Q)
+
+/-- The module induced with a black block on the left of the window, with scalars descended
+to the Stendhal algebra. -/
+abbrev windowIndModule : Module A (J N) :=
+  indQuotModule (windowWeight_eq γ η) (stendhalQ_symm (Q := Q) (Λ := Λc) hQ) mem_blackBlock_isLeft
+    (windowQuot_surjective Q Λ Λc γ η) (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1)
+    N (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN)
+
+end Induction
+
+end Categorification.Stendhal.CupCap

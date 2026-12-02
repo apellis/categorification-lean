@@ -42,6 +42,10 @@ local notation "B" => StendhalAlgebra k Q Λ γ ⊗[k] StendhalAlgebra k Q Λc �
 set_option hygiene false in
 local notation "J" => Ind S νb νw
 
+private abbrev windowFactorSemiring : Semiring B := Ring.toSemiring
+
+attribute [local instance high] windowFactorSemiring
+
 variable (N : Type) [AddCommGroup N] [Module k N] [Module D N] [IsScalarTower k D N]
   (hQ : KLRSymm Q)
 
@@ -67,13 +71,13 @@ theorem windowFactorKer_smul_of_indKilled (hJ : IndKilled)
 
 /-- The coefficient action of the descended induced window term. -/
 abbrev windowFactorModule_of_indKilled (hJ : IndKilled) : Module B N :=
-  moduleOfKerKilled (windowFactorQuot Q Λ Λc γ η : D →+* B)
+  moduleOfKerKilled (R := D) (Rb := B) (windowFactorQuot Q Λ Λc γ η : D →+* B)
     (windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η)) N
     (windowFactorKer_smul_of_indKilled N hQ hJ)
 
 /-- The descended action restricts along the window factor quotient to the given action. -/
 theorem windowFactorModule_of_indKilled_smul (hJ : IndKilled) (d : D) (n : N) :
-    let _ := windowFactorModule_of_indKilled N hQ hJ
+    let _ := windowFactorModule_of_indKilled N (hQ := hQ) hJ
     windowFactorQuot Q Λ Λc γ η d • n = d • n :=
   moduleOfKerKilled_smul (windowFactorQuot Q Λ Λc γ η : D →+* B)
     (windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η)) N
@@ -81,9 +85,9 @@ theorem windowFactorModule_of_indKilled_smul (hJ : IndKilled) (d : D) (n : N) :
 
 /-- The descended factor action retains the ground-ring scalar tower. -/
 theorem windowFactorModule_of_indKilled_isScalarTower (hJ : IndKilled) :
-    let _ := windowFactorModule_of_indKilled N hQ hJ
+    let _ := windowFactorModule_of_indKilled N (hQ := hQ) hJ
     IsScalarTower k B N := by
-  let _ := windowFactorModule_of_indKilled N hQ hJ
+  let _ := windowFactorModule_of_indKilled N (hQ := hQ) hJ
   refine ⟨fun c b n => ?_⟩
   obtain ⟨d, rfl⟩ := windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) b
   rw [← (windowFactorQuot Q Λ Λc γ η).map_smul,

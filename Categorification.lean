@@ -134,6 +134,7 @@ import Categorification.Algebra.ModuleTowerK0
 import Categorification.Algebra.ModuleTowerSl2
 import Categorification.Algebra.NilHeckeModuleRecognition
 import Categorification.Algebra.RightDualBimoduleFiltration
+import Categorification.Algebra.RightDualCoefficient
 import Categorification.Algebra.RightDualDoubleDual
 import Categorification.Algebra.RightDualFiltration
 import Categorification.Algebra.RightDualModule
@@ -3471,6 +3472,7 @@ import Categorification.WeightedKLR.Rigidity.CoevaluationHeadTraceEuler
 import Categorification.WeightedKLR.Rigidity.CoevaluationHeadTraceNormalization
 import Categorification.WeightedKLR.Rigidity.CoevaluationHeadResolutionLattice
 import Categorification.WeightedKLR.Rigidity.CoevaluationHeadInfiniteProjDim
+import Categorification.WeightedKLR.Rigidity.LabelTwoExteriorCoevaluationHead
 import Categorification.WeightedKLR.Rigidity.CoevaluationHeadExtAmplitude
 import Categorification.WeightedKLR.Rigidity.CupCapProp721BrundanData
 import Categorification.WeightedKLR.Rigidity.CupCapProp721BrundanUnit
@@ -3792,6 +3794,7 @@ import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyLoading
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyWindowCoefficients
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutMackeyPass
 import Categorification.WeightedKLR.RedStrands.WindowBlackBlockICTranspose
+import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerFrontCorner
 import Categorification.WeightedKLR.RedStrands.WindowBlackBlockLeftInduced
 import Categorification.WeightedKLR.Rigidity.GradedStandardResolution
 import Categorification.Algebra.Graded.InductionAlongSum
@@ -3828,6 +3831,7 @@ import Categorification.WeightedKLR.Rigidity.PlusOuterTensorUnit
 import Categorification.WeightedKLR.Rigidity.SingCutEquivUnit
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerStendhalAction
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomSplit
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutDualCoefficient
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutExchange
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutNaturalCorner
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutNaturalLayer

@@ -3776,6 +3776,8 @@ import Categorification.WeightedKLR.Rigidity.GradedStandardResolution
 import Categorification.Algebra.Graded.InductionAlongSum
 import Categorification.Algebra.Graded.IndecClassFinite
 import Categorification.Algebra.Graded.UpResolutionHomSeries
+import Categorification.WeightedKLR.Rigidity.CoevaluationHeadUpResolution
+import Categorification.WeightedKLR.Rigidity.CoevaluationHeadCompletedTrace
 import Categorification.Algebra.CornerInducedBaseChange
 import Categorification.Algebra.CornerInducedCoinduced
 import Categorification.Algebra.DGDerivedTensorRegrade

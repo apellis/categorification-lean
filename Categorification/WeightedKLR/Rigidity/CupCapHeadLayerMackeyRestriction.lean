@@ -211,7 +211,7 @@ def mackeyTopFirstLayerEquiv (c : ℕ) :
 
 theorem mackeyTopFirstLayerEquiv_tmul {c : ℕ} (x : mackeyBimodFilt Q h c)
     (y : IndBimod Q q.γ q.δ) :
-    mackeyTopFirstLayerEquiv q h c (subquotOf h x.val x.2 ⊗ₜ y) =
+    mackeyTopFirstLayerEquiv (Q := Q) q h c (subquotOf h x.val x.2 ⊗ₜ[k] y) =
       Submodule.Quotient.mk
         ((mackeyTopFirstInclusion q h _ (mackeyBimodFilt_le_bimod h c)).rangeRestrict
           (x ⊗ₜ y)) := rfl

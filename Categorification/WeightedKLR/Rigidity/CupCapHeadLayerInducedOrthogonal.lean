@@ -29,11 +29,17 @@ variable {I : Type} [DecidableEq I] {k : Type} [Field k]
   {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin 0 → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ}
   {γ η : Multiset I}
 
+set_option hygiene false in
 local notation "S" => stendhalQ Q Λc
+set_option hygiene false in
 local notation "D" => TensorKLR S (Multiset.map Sum.inl γ) (stendhalWeight 2 η)
+set_option hygiene false in
 local notation "B" => StendhalAlgebra k Q Λ γ ⊗[k] StendhalAlgebra k Q Λc η
+set_option hygiene false in
 local notation "Λp" => plusLabels Λ Λc 0 le_rfl
+set_option hygiene false in
 local notation "A" => StendhalAlgebra k Q Λp (γ + η)
+set_option hygiene false in
 local notation "J" => Ind S (Multiset.map Sum.inl γ) (stendhalWeight 2 η)
 
 private theorem frontLoading_last_ne (hγ : γ ≠ 0) (w : Seq (stendhalWeight 2 (γ + η)))

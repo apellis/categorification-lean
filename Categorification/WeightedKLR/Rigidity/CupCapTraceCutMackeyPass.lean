@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2026 Alex Ellis. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Categorification.KLR.MackeyMap
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutBlockPass
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutShuffle
+
+/-!
+# The crossing word of the leading Mackey comparison
+
+Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half. At the cut after
+the window, the Mackey map uses the minimal double coset representative. Its
+diagram is the block passage of the outgoing head strands across the window.
+-/
+
+namespace Categorification.KLR.KLRAlgebra
+
+open Equiv TypeA
+
+variable {I : Type*} {ν ν' ν'' ν''' : Multiset I}
+
+private theorem quad_blockPassWord_bound (q : MackeyQuad ν ν' ν'' ν''') :
+    q.α.card + q.γ.card + q.β.card ≤ (ν + ν').card := by
+  have hleft := congrArg Multiset.card q.h₁
+  have hright := congrArg Multiset.card q.h₂
+  simp only [Multiset.card_add] at hleft hright ⊢
+  omega
+
+/-- The explicit block passage represents the minimal double coset permutation of the
+Mackey datum. It exchanges the `γ` and `β` blocks and fixes `α` and `δ`. -/
+theorem wordProd_blockPassWord_eq_quadPerm (h : ν'' + ν''' = ν + ν')
+    (q : MackeyQuad ν ν' ν'' ν''') :
+    wordProd (ν + ν').card (blockPassWord q.α.card q.γ.card q.β.card) = quadPerm h q := by
+  apply Equiv.ext
+  intro p
+  apply Fin.ext
+  rw [wordProd_blockPassWord_val _ _ _ (quad_blockPassWord_bound q), quadPerm_val]
+  have hc := congrArg Multiset.card q.h₃
+  rw [Multiset.card_add] at hc
+  split_ifs <;> omega
+
+variable {k : Type*} [DecidableEq I] [CommRing k] {Q : I → I → MvPolynomial (Fin 2) k}
+
+/-- The KLR diagram of the Mackey permutation is the diagram of the explicit block passage.
+This identifies the crossing in the leading Mackey map of Webster v3, Lemma 7.19, with the
+passage across the window. -/
+theorem ψw_blockPassWord_eq_quadPerm (h : ν'' + ν''' = ν + ν')
+    (q : MackeyQuad ν ν' ν'' ν''') :
+    (ψw (blockPassWord q.α.card q.γ.card q.β.card) : KLRAlgebra k Q (ν + ν')) =
+      ψw (canWord (ν + ν').card (quadPerm h q)) := by
+  have hperm := wordProd_blockPassWord_eq_quadPerm h q
+  apply ψw_eq_of_isReduced_isShuffle (isReduced_blockPassWord _ _ _ (quad_blockPassWord_bound q))
+    (isReduced_canWord _ _) (hperm.trans (wordProd_canWord _ _).symm)
+  rw [hperm]
+  exact (quadPerm_spec h q).1.1
+
+end Categorification.KLR.KLRAlgebra

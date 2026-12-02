@@ -103,7 +103,7 @@ theorem headLayerMackey_windowWeights {ν ν' δ p : Multiset C}
     have hw : Multiset.filterMap (Sum.getLeft? : C → Option I) W = ν₀ := by
       rw [windowWeight_eq_leftContent_add, Multiset.filterMap_add,
         Multiset.filterMap_map, Multiset.filterMap_map]
-      simp [Function.comp_def, windowColour_eq_comp, filterMap_none]
+      simp [Function.comp_def, filterMap_none]
     have h := congrArg (Multiset.filterMap (Sum.getLeft? : C → Option I)) r.h₂
     rwa [Multiset.filterMap_add, hw] at h
   refine ⟨b, η, fun he => hne (by rw [← hb, he, Multiset.map_zero]), hsum, hb.symm, ?_⟩

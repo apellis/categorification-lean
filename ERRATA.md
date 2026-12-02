@@ -370,7 +370,7 @@ minuscule, e.g. `sl₂`, `μ = 2ϖ`, where `L_μ` has infinite projective dimens
 
 ### 16. Proposition 8.4, the characteristic of the middle Tor calculation
 
-Locator: arXiv:1309.3796v3, §8.2, proof of Proposition 8.4, p. 86.
+Locator: arXiv:1309.3796v3, §8.2, proof of Proposition 8.4, p. 85.
 
 **Printed.** After specialization along the quotient by `y₁ + y₂`, the middle complex
 has a two-dimensional group in degree zero and a one-dimensional group in each

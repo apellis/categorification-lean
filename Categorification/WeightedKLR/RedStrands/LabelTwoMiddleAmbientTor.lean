@@ -462,7 +462,7 @@ private theorem twiceEps_hom_eq_zero (h₂ : (2 : k) = 0) : (Dε : _ ⟶ _) = 0 
 /-- In characteristic two the middle difference map is also zero after taking degree-zero
 tensor homology. Hence the first positive groups are dual numbers and the connecting
 isomorphisms propagate this in every degree. This is the characteristic-two case of the
-middle Tor calculation on p. 86 of Webster, arXiv:1309.3796v3, §8.2. -/
+middle Tor calculation on p. 85 of Webster, arXiv:1309.3796v3, §8.2. -/
 def ambientMiddlePositiveHomology_of_two_eq_zero (h : MiddleAmbientAcyclic k) (h₂ : (2 : k) = 0) :
     (n : ℕ) → (ambientMiddleSumHomology k (Int.negSucc n) ≅ ModuleCat.of k (DualNumber k)) ×
       (ambientMiddleDifferenceHomology k (Int.negSucc n) ≅ ModuleCat.of k (DualNumber k)) := by

@@ -49,15 +49,24 @@ private theorem top_right_window (x : IndBimod Q r.α r.β) (y : IndBimod Q r.γ
         mackeyTopTensorEquiv r (ExtTensor.tmul x y) := by
   simpa using mackeyTopTensorEquiv_op_smul_tmul r 1 t x y
 
+/-- Balance the window induction against the bottom with a given vector in the first
+induction bimodule. -/
+def mackeyWindowTensorMap (x : IndBimod Q r.α r.β) : J →ₗ[k] MackeyLeftInd Q N r :=
+  BalancedTensor.lift
+    (BalancedTensor.mkBil k _ _ _ _ ∘ₗ (mackeyTopTensorEquiv (Q := Q) r).toLinearMap ∘ₗ
+      TensorProduct.mk k _ _ x) (fun y t z => by
+        change BalancedTensor.tmul (mackeyTopTensorEquiv r (ExtTensor.tmul x
+            (op t • y))) z = BalancedTensor.tmul _ (t • z)
+        rw [top_right_window, BalancedTensor.op_smul_tmul]; rfl)
+
+theorem mackeyWindowTensorMap_tmul (x : IndBimod Q r.α r.β) (y : IndBimod Q r.γ r.δ) (z : BotN) :
+    mackeyWindowTensorMap r N x (BalancedTensor.tmul y z) =
+      BalancedTensor.tmul (mackeyTopTensorEquiv r (ExtTensor.tmul x y)) z := rfl
+
 /-- The window induction map for a prefix shuffle, with coefficients
 `MackeyBot r ⊗ N`. -/
 def mackeyWindowShuffleMap (u : Sh) : J →ₗ[k] MackeyLeftInd Q N r :=
-  BalancedTensor.lift
-    (BalancedTensor.mkBil k _ _ _ _ ∘ₗ (mackeyTopTensorEquiv (Q := Q) r).toLinearMap ∘ₗ
-      TensorProduct.mk k _ _ (hatWRevSub u)) (fun y t z => by
-        change BalancedTensor.tmul (mackeyTopTensorEquiv r (ExtTensor.tmul (hatWRevSub u)
-            (op t • y))) z = BalancedTensor.tmul _ (t • z)
-        rw [top_right_window, BalancedTensor.op_smul_tmul]; rfl)
+  mackeyWindowTensorMap r N (hatWRevSub u)
 
 theorem mackeyWindowShuffleMap_tmul (u : Sh) (y : IndBimod Q r.γ r.δ) (z : BotN) :
     mackeyWindowShuffleMap r N u (BalancedTensor.tmul y z) =

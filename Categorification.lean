@@ -3820,3 +3820,4 @@ import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowHomForm
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowHomNatural
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowSplit
 import Categorification.WeightedKLR.Rigidity.CupCapWindowCoefRightOrthogonal
+import Categorification.WeightedKLR.Rigidity.ClosedLinkPoincareSeries

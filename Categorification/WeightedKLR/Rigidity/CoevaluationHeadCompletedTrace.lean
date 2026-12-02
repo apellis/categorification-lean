@@ -115,7 +115,7 @@ theorem homSeries_eq_classFunctional {L : GFin (𝒜)} {c : ℤ}
   have hexpand (n : ℕ) :
       series (RatFunc.bar (cf N v)) - series (RatFunc.bar (cf N (s n))) =
         ∑ b, series (RatFunc.bar (a b)) * series (B (v - s n) (e b.rep)) := by
-    rw [← map_sub, ← map_sub, ← map_sub, ha (v - s n) (W.sub_mem hvW (hsW n)), map_sum, map_sum]
+    rw [← map_sub, ← map_sub, ← map_sub, ha (v - s n) ((W).sub_mem hvW (hsW n)), map_sum, map_sum]
     simp only [map_mul, RatFunc.bar_bar]
   have hbound (b : GProj.IndecClass (𝒜)) : ∃ u : ℤ,
       ∀ (n : ℕ) (j : ℤ), j < (n : ℤ) - c - u →
@@ -150,6 +150,11 @@ theorem homSeries_eq_classFunctional {L : GFin (𝒜)} {c : ℤ}
   omega
 
 end ClassFunctional
+
+private theorem mul_homSeries_of_shift {s : LaurentSeries ℚ} {a b d : 𝕂}
+    (hs : s = series (RatFunc.bar b)) (hd : RatFunc.bar (a * b) = d) :
+    series (RatFunc.bar a) * s = series d := by
+  rw [hs, ← map_mul, ← map_mul, hd]
 
 section CoevaluationHead
 
@@ -205,15 +210,24 @@ theorem homSeries_coevaluationHead_eq_quantumTrace
       series (qtr (wrapPairEquiv P weight hweight red hred hlong wt μ hm hwt₀ hwt₁
         (coevaluationPairVector P weight hweight red hred hlong hR wt μ hm hwt₀ hwt₁))) := by
   let v := coevaluationPairVector P weight hweight red hred hlong hR wt μ hm hwt₀ hwt₁
-  have hv : classFunctional C hP hR (Λ₀) wt hwt ν₀ (L₀) = TensorPairing.orderedForm hR wt v := by
-    rw [classFunctional_coevaluationHead_eq_quantumTrace_wrapPairEquiv hP Λc RD highest hΛc hRD P
-      weight hweight match_weight red hred hlong hR wt hwt μ hm hwt₀ hwt₁]
-    exact LinearMap.ext fun y =>
-      (orderedForm_coevaluationPairVector P weight hweight red hred hlong hR wt μ hm hwt₀ hwt₁ y).symm
-  rw [homSeries_eq_classFunctional C hP hR (Λ₀) wt hwt ν₀ r (L₀) v hv,
-    hv, ← map_mul, ← map_mul, ← traceFunctional_apply]
-  exact congrArg (fun f => series (f v))
-    (traceFunctional_traceShift P weight hweight red hred hlong hR wt μ hm hwt₀ hwt₁)
+  let Φ := wrapPairEquiv P weight hweight red hred hlong wt μ hm hwt₀ hwt₁
+  let σ := RatFunc.bar (aμ) / aμ
+  let f := classFunctional C hP hR (Λ₀) wt hwt ν₀ (L₀)
+  have hv : f = TensorPairing.orderedForm hR wt v := by
+    calc
+      f = qtr ∘ₗ Φ.toLinearMap :=
+        classFunctional_coevaluationHead_eq_quantumTrace_wrapPairEquiv hP Λc RD highest hΛc hRD P
+          weight hweight match_weight red hred hlong hR wt hwt μ hm hwt₀ hwt₁
+      _ = TensorPairing.orderedForm hR wt v := LinearMap.ext fun y =>
+        (orderedForm_coevaluationPairVector P weight hweight red hred hlong hR wt μ hm hwt₀ hwt₁ y).symm
+  have hSeries : lsCast (r.homSeries (L₀)) = series (RatFunc.bar (f v)) :=
+    homSeries_eq_classFunctional C hP hR (Λ₀) wt hwt ν₀ r (L₀) v hv
+  have hTrace : traceFunctional hR wt σ v v = qtr (Φ v) :=
+    LinearMap.congr_fun (traceFunctional_traceShift P weight hweight red hred hlong hR wt μ hm
+      hwt₀ hwt₁) v
+  have hShift : RatFunc.bar (σ * f v) = qtr (Φ v) :=
+    (congrArg (fun b => RatFunc.bar (σ * b)) (LinearMap.congr_fun hv v)).trans hTrace
+  exact mul_homSeries_of_shift hSeries hShift
 
 end Vacuum
 

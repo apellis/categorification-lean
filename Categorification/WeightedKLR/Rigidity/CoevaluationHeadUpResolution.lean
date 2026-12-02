@@ -43,7 +43,7 @@ private theorem exists_upResolution_of_topsResolvable_of_algEquiv
     exact ⟨_, ⟨(Rs.shift a).congr e.symm⟩⟩
   exact ⟨c, ⟨(R.restrict σ.symm hσ).congr (GFin.restrictSymmRestrictIso σ hσ' hσ M)⟩⟩
 
-variable {I : Type} [Fintype I] [DecidableEq I] {k : Type} [Field k] {C : CartanDatum I}
+variable {I : Type} [Fintype I] [decEq : DecidableEq I] {k : Type} [Field k] {C : CartanDatum I}
   {Q : I → I → MvPolynomial (Fin 2) k} (hP : IsRouquierQ C Q) (Λ : I → ℕ)
   {X Y : Type*} [AddCommGroup X] [AddCommGroup Y] (RD : WeightDatum C X Y)
   (highest : X) (dw : List (I × ℕ))
@@ -64,6 +64,8 @@ the one-red case of Theorem 5.28 for the two cyclotomic factors in Webster's gra
 theorem exists_upResolution_coevaluationHead_of_cyclotomic
     (hcyc : ∀ (r : Fin 2) (β : Multiset I), TopsResolvable (CycKLR.grade hP.gradingDatum (Λ₂ r) β)) :
     ∃ c, Nonempty (GFin.UpResolution (coevaluationHeadGFin hP Λ RD highest dw) c) := by
+  obtain rfl : decEq = fun i j => Classical.propDecidable (i = j) := Subsingleton.elim _ _
+  let : DecidableEq I := fun i j => Classical.propDecidable (i = j)
   let := tensorProductAlgebra_finite Λ₂ ν hP
   let ψ := FirstWeight.tensorReflectionG C hP Λ₂ ν
   refine exists_upResolution_of_topsResolvable_of_algEquiv ψ.unopAlgEquiv

@@ -17556,15 +17556,16 @@ example :
     HasProjectiveDimensionLE (ModuleCat.of A A) (2 * Nat.card (SimpleLabel A)) := by
   let A := TensorProductAlgebra ℚ tpcQ tpcΛ (0 : Multiset Unit)
   have : IsSemisimpleRing A := (tensorProductAlgebraZeroEquiv tpcQ tpcΛ).symm.toRingEquiv.isSemisimpleRing
-  apply webster_hasProjectiveDimensionLE_of_lowerHeadFiltrations tpcQ tpcΛ tpcRouquier tpcSymm _ A
+  refine webster_hasProjectiveDimensionLE_of_lowerHeadFiltrations (ν := 0) tpcQ tpcΛ
+    tpcRouquier tpcSymm ?_ A
   intro l
   have : Module.Projective A l.simple := Module.projective_of_isSemisimpleRing _ _
   have : Projective l.simple := (IsProjective.iff_projective _).mp ‹Module.Projective A l.simple›
-  obtain ⟨g, hg⟩ := exists_epi_websterProj tpcQ tpcΛ tpcRouquier l
-  have := epi_websterStandardHead tpcQ tpcΛ tpcRouquier l
-  have := head_isIso_of_projective_simple (websterProjCover tpcQ tpcΛ tpcRouquier l)
-    (isProjectiveCover_websterProjCover tpcQ tpcΛ tpcRouquier l) g
-    (websterStandardHead tpcQ tpcΛ tpcRouquier l)
+  obtain ⟨g, hg⟩ := exists_epi_websterProj (ν := 0) tpcQ tpcΛ tpcRouquier l
+  have := epi_websterStandardHead (ν := 0) tpcQ tpcΛ tpcRouquier l
+  have := head_isIso_of_projective_simple (websterProjCover (ν := 0) tpcQ tpcΛ tpcRouquier l)
+    (isProjectiveCover_websterProjCover (ν := 0) tpcQ tpcΛ tpcRouquier l) g
+    (websterStandardHead (ν := 0) tpcQ tpcΛ tpcRouquier l)
   exact .zero (isZero_kernel_of_mono _)
 
 private theorem tpcRegular : (CycKLR.projectiveRootDatum sl2RootDatum).IsXRegular := by

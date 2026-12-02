@@ -456,6 +456,7 @@ def ambientMiddlePositiveHomology (h : MiddleAmbientAcyclic k) (h₂ : (2:k) ≠
       (ambientMiddleDifferenceHomology k (Int.negSucc n) ≅ ModuleCat.of k k) :=
   ambientMiddlePositiveHomologyOfFirst k h (ambientFirstSum k h h₂) (ambientFirstDifference k h h₂)
 
+omit [HasDerivedCategory.{w, 0} Ambient] [HasDerivedCategory.{w, 0} k] in
 private theorem twiceEps_hom_eq_zero (h₂ : (2 : k) = 0) : (Dε : _ ⟶ _) = 0 := by
   rw [twiceEps_eq_zero_of_two_eq_zero h₂, ModuleCat.ofHom_zero]
 

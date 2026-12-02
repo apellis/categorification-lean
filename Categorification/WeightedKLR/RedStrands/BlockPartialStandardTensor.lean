@@ -217,6 +217,25 @@ instance : AddCommGroup (BraidCutQuotient Q Λ t a b κ) :=
 instance : Module Uᵐᵒᵖ (BraidCutQuotient Q Λ t a b κ) :=
   Submodule.Quotient.module (braidCutUpper Q Λ t a b κ)
 
+/-- The first braid cut modulo its higher retained-root diagrams inherits the annihilated
+prefix of the column filtration in Webster v3, proof of Lemma 7.19. -/
+theorem braidCutQuotient_hasStandardFiltration
+    {m n : List {u : Seq (stendhalWeight ℓ ν) // redWord u = κ}}
+    (h : ModuleFiltration.HasFiltration
+      (fun u => ModuleCat.of Uᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) u.1 κ))
+      (m ++ n) (ModuleCat.of Uᵐᵒᵖ (violCorner k Q Λ ν t κ)))
+    (hkill : ∀ u ∈ m, ∀ e ∈ braidCutHigherIdempotents Q Λ t a b κ,
+      ∀ x : ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) u.1 κ, e • x = 0)
+    (hgt : ∀ u ∈ n, adjacentBlockRoot a b t < adjacentBlockRoot a b u.1) :
+    ModuleFiltration.HasFiltration
+      (fun u => ModuleCat.of Uᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) u.1 κ))
+      m (ModuleCat.of Uᵐᵒᵖ (BraidCutQuotient Q Λ t a b κ)) := by
+  have hquot := h.quotientIdempotentTrace (braidCutHigherIdempotents Q Λ t a b κ)
+    (braidCutHigherIdempotent Q Λ t a b κ) hkill
+    (fun u hu => braidCutHigherStandard_trace_eq_top Q Λ t a b κ u.2 (hgt u hu))
+  exact hquot.of_equiv
+    (Submodule.quotEquivOfEq _ _ (braidCutUpper_eq_idempotentTrace Q Λ t a b κ).symm)
+
 /-- The quotient map onto `BraidCutQuotient`. -/
 def braidCutMk : violCorner k Q Λ ν t κ →ₗ[Uᵐᵒᵖ] BraidCutQuotient Q Λ t a b κ :=
   (braidCutUpper Q Λ t a b κ).mkQ

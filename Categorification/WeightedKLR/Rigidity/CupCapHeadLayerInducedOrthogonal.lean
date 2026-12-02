@@ -87,7 +87,7 @@ end Coefficients
 
 section Induction
 
-variable (N : Type) [AddCommGroup N] [Module k N] [Module D N] [Module B N]
+variable (N : Type) [AddCommGroup N] [Module D N] [Module B N]
   (hN : ∀ (d : D) (n : N), windowFactorQuot Q Λ Λc γ η d • n = d • n)
 
 include hN in
@@ -105,17 +105,18 @@ private theorem windowFactor_redDot_smul (r : Fin 2) (n : N) :
   have hzero : cupMap k Q Λc η (redDotSum Q Λc η r) = 0 := stendhalOfKLR_redDotSum r
   rw [hzero, TensorProduct.tmul_zero, zero_smul]
 
+omit [DecidableEq I] in
 private theorem mem_blackBlock_isLeft (x : I ⊕ Fin 2)
     (hx : x ∈ Multiset.map (Sum.inl : I → I ⊕ Fin 2) γ) : x.isLeft := by
   obtain ⟨i, _, rfl⟩ := Multiset.mem_map.1 hx
   rfl
 
-variable [IsScalarTower k D N] (hQ : KLRSymm Q)
+variable [Module k N] [IsScalarTower k D N] (hQ : KLRSymm Q)
 
 /-- The module induced with a black block on the left of the window, with scalars descended
 to the Stendhal algebra. -/
 abbrev windowIndModule : Module A (J N) :=
-  indQuotModule (windowWeight_eq γ η) (stendhalQ_symm hQ) mem_blackBlock_isLeft
+  indQuotModule (windowWeight_eq γ η) (stendhalQ_symm (Q := Q) (Λ := Λc) hQ) mem_blackBlock_isLeft
     (windowQuot_surjective Q Λ Λc γ η) (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1)
     N (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN)
 
@@ -131,7 +132,8 @@ theorem isRightOrthogonal_windowInd {L' : Type} [AddCommGroup L']
     IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L') (J N) := by
   classical
   let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
-  refine isRightOrthogonal_ind_of_baseChange (windowWeight_eq γ η) (stendhalQ_symm hQ)
+  refine isRightOrthogonal_ind_of_baseChange (windowWeight_eq γ η)
+    (stendhalQ_symm (Q := Q) (Λ := Λc) hQ)
     mem_blackBlock_isLeft (windowQuot_surjective Q Λ Λc γ η)
     (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1) windowFactorQuot_surjective
     windowRelabel_concat_stendhal N hN (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN) ?_

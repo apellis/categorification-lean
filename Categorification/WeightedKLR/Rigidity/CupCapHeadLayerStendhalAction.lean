@@ -196,23 +196,23 @@ def headFiltStendhal (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
   submoduleOfKerKilled π hπ (hE s) (F s m)
 
 set_option hygiene false in
-local notation "FSt" s:max => headFiltStendhal (j := j) (hj := hj) (Q := Q) (Λ := Λ)
+local notation:max "FSt[" s "]" => headFiltStendhal (j := j) (hj := hj) (Q := Q) (Λ := Λ)
   (Λc := Λc) (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s
 
 theorem mem_headFiltStendhal (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) (x : Epart s) :
     letI := ESt s
-    x ∈ FSt s m ↔ x ∈ F s m := Iff.rfl
+    x ∈ FSt[s] m ↔ x ∈ F s m := Iff.rfl
 
 theorem headFiltStendhal_antitone (s : Seq (stendhalWeight ℓ (θ + γ))) :
     letI := ESt s
-    Antitone (FSt s) :=
+    Antitone (FSt[s]) :=
   antitone_nat_of_succ_le fun m _ hx =>
     plusHeadFilt_anti (j := j) (hj := hj) (Λ := Λ) (Λc := Λc) (θ := θ) (γ := γ) (ν₀ := ν₀)
       X hQ s m hx
 
 theorem headFiltStendhal_last (s : Seq (stendhalWeight ℓ (θ + γ))) :
     letI := ESt s
-    FSt s (Multiset.card (stendhalWeight 2 ν₀) + 1) = ⊥ := by
+    FSt[s] (Multiset.card (stendhalWeight 2 ν₀) + 1) = ⊥ := by
   let _ := ESt s
   refine le_antisymm (fun x hx => ?_) bot_le
   have hx' : x.val ∈ plusHeadFilt j hj Q Λ Λc θ γ ν₀ X hQ s
@@ -250,7 +250,7 @@ def headLayerStendhalEquiv (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
     letI := ESt s
     letI := headLayerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
       (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m
-    (FSt s m).map (FSt s (m + 1)).mkQ ≃ₗ[Tc] headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m :=
+    (FSt[s] m).map (FSt[s] (m + 1)).mkQ ≃ₗ[Tc] headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m :=
   layerOfKerKilledEquiv π hπ (hE s) (F s m) (F s (m + 1))
 
 variable {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λc ν₀) L']
@@ -291,10 +291,10 @@ theorem plusWindowCorner_ext_bijective [HasExt.{0} (ModuleCat.{0} Tc)]
       Subsingleton (Ext (ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')) (ModuleCat.of Tc (HL s m)) n) ∧
       Subsingleton (Ext (ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')) (ModuleCat.of Tc (HL s m)) (n + 1))) :
     letI := ESt s
-    Function.Bijective ((Ext.mk₀ (ModuleCat.ofHom (FSt s 1).mkQ)).postcomp
+    Function.Bijective ((Ext.mk₀ (ModuleCat.ofHom (FSt[s] 1).mkQ)).postcomp
       (ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')) (add_zero n)) := by
   let _ := ESt s
-  refine bijective_ext_mkQ_of_layers (L := WindowCoef Q Λc ν₀ L') (FSt s)
+  refine bijective_ext_mkQ_of_layers (L := WindowCoef Q Λc ν₀ L') (FSt[s])
     (fun m => headFiltStendhal_antitone (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
       (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s (Nat.le_succ m))
     (Multiset.card (stendhalWeight 2 ν₀) + 1)
@@ -306,8 +306,8 @@ theorem plusWindowCorner_ext_bijective [HasExt.{0} (ModuleCat.{0} Tc)]
     (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m).toModuleIso
   let A := ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')
   have transfer (d : ℕ) (h : Subsingleton (Ext A (ModuleCat.of Tc (HL s m)) d)) :
-      Subsingleton (Ext A (ModuleCat.of Tc ((FSt s m).map (FSt s (m + 1)).mkQ)) d) := by
-    let eExt : Ext A (ModuleCat.of Tc ((FSt s m).map (FSt s (m + 1)).mkQ)) d ≃
+      Subsingleton (Ext A (ModuleCat.of Tc ((FSt[s] m).map (FSt[s] (m + 1)).mkQ)) d) := by
+    let eExt : Ext A (ModuleCat.of Tc ((FSt[s] m).map (FSt[s] (m + 1)).mkQ)) d ≃
         Ext A (ModuleCat.of Tc (HL s m)) d :=
       Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso ((extFunctorObj A d).map e.hom))
     exact eExt.subsingleton_congr.mpr h

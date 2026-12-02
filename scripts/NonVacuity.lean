@@ -11515,6 +11515,17 @@ example : IsUnit middleDenominator := middleDenominator_isUnit
 
 example := shiftedDecompositionSeries_polynomial_representation
 
+noncomputable example := internalHomology_scalar_of_two_eq_zero (k := ZMod 2) (by decide) 2
+
+noncomputable example := internalHomology_epsilon_of_two_eq_zero (k := ZMod 2) (by decide) 3
+
+example := internalHomology_off_support_of_two_eq_zero (k := ZMod 2) (by decide) 3 (-4)
+  (by decide) (by decide)
+
+example := signedMiddleSeriesCharacteristicTwo_coeff_eq_finrank (k := ZMod 2) (by decide) 3 (-8)
+
+example := signedMiddleSeriesCharacteristicTwo_relation
+
 end NonVacuity.WebsterLabelTwoMiddleSeries
 
 namespace NonVacuity.WebsterLabelTwoPolynomialPresentation

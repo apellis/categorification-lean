@@ -12,7 +12,8 @@ The scalar and epsilon lines in the term of homological degree `n` have
 internal shifts `-2n` and `-2n-2`. The specialized differentials preserve that
 internal index. In positive degrees the homology calculation uses a field
 of characteristic different from two, since the nonzero differential is
-multiplication by twice epsilon.
+multiplication by twice epsilon. In characteristic two every differential
+vanishes and both classes survive in all homological degrees.
 -/
 
 namespace Categorification.Webster.LabelTwo
@@ -272,6 +273,42 @@ theorem internalHomology_off_support (n : ℕ) (q : ℤ) (h2 : (2:k)≠0)
         by_cases hs : q = -2*((n+1:ℕ):ℤ)
         · rw [hs,internalPiece_scalar,scalarLine_inf_epsilonLine]
         · rw [internalPiece_zero_of_ne _ _ hs he,bot_inf_eq]
+
+private theorem nextDifferential_eq_zero_of_two_eq_zero (h₂ : (2 : k) = 0) (n : ℕ) :
+    nextDifferential (k := k) n = 0 := by
+  rw [nextDifferential, postTensorComplex_d_succ, twiceEps_eq_zero_of_two_eq_zero h₂, ite_self]
+
+/-- In characteristic two both differential maps vanish, so the homology
+in each internal degree is the corresponding homogeneous term. -/
+def internalHomology_of_two_eq_zero (h₂ : (2 : k) = 0) (n : ℕ) (q : ℤ) :
+    internalHomology (k := k) n q ≃ₗ[k] internalPiece (k := k) n q := by
+  apply internalHomologyEquivOfBoundariesZero
+  · cases n with
+    | zero => exact internalCycles_zero q
+    | succ n =>
+      simp [internalCycles, previousDifferential, nextDifferential_eq_zero_of_two_eq_zero h₂]
+  · simp [internalBoundaries, nextDifferential_eq_zero_of_two_eq_zero h₂]
+
+/-- The scalar class survives in internal shift `-2n` in characteristic two. -/
+def internalHomology_scalar_of_two_eq_zero (h₂ : (2 : k) = 0) (n : ℕ) :
+    internalHomology (k := k) n (-2 * (n : ℤ)) ≃ₗ[k] k :=
+  (internalHomology_of_two_eq_zero h₂ n _).trans
+    ((LinearEquiv.ofEq _ _ (internalPiece_scalar n)).trans scalarLineEquiv)
+
+/-- The epsilon class survives in internal shift `-2n-2` in characteristic two. -/
+def internalHomology_epsilon_of_two_eq_zero (h₂ : (2 : k) = 0) (n : ℕ) :
+    internalHomology (k := k) n (-2 * (n : ℤ) - 2) ≃ₗ[k] k :=
+  (internalHomology_of_two_eq_zero h₂ n _).trans
+    ((LinearEquiv.ofEq _ _ (internalPiece_epsilon n)).trans epsilonLineEquiv)
+
+/-- All other homogeneous middle homology components vanish in characteristic two. -/
+theorem internalHomology_off_support_of_two_eq_zero (h₂ : (2 : k) = 0) (n : ℕ) (q : ℤ)
+    (hs : q ≠ -2 * (n : ℤ)) (he : q ≠ -2 * (n : ℤ) - 2) :
+    Subsingleton (internalHomology (k := k) n q) := by
+  suffices Subsingleton (internalPiece (k := k) n q) from
+    (internalHomology_of_two_eq_zero h₂ n q).injective.subsingleton
+  rw [internalPiece_zero_of_ne n q hs he]
+  infer_instance
 
 end
 

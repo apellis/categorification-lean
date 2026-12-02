@@ -21,6 +21,9 @@ power series ring with Laurent polynomial coefficients.
 This calculation uses the shifts of the displayed decomposition as input.
 The comparison with the diagrammatic unknot's graded derived tensor
 remains open.
+
+In characteristic two the scalar and epsilon classes survive in every
+homological degree, giving a different signed middle series.
 -/
 
 namespace Categorification.Webster.LabelTwo
@@ -213,6 +216,68 @@ theorem shiftedDecompositionSeries_polynomial_representation :
     rw [mul_right_inj' hden]
     have ht : (q[2] + 1 + q[-2] : L) = q[-2] + 1 + q[2] := by ring
     rw [ht, eq_comm]
+
+private def middleCharacteristicTwoCoeff (n : ℕ) : L :=
+  if Even n then q[-2 * (n : ℤ)] + q[-2 * (n : ℤ) - 2]
+  else -(q[-2 * (n : ℤ)] + q[-2 * (n : ℤ) - 2])
+
+/-- The signed series of the specialized middle homology in characteristic
+two. Both homogeneous classes occur in every homological degree. -/
+def signedMiddleSeriesCharacteristicTwo : PowerSeries L :=
+  PowerSeries.mk middleCharacteristicTwoCoeff
+
+/-- The characteristic-two series records the signed dimensions over the
+field of all homogeneous components of the specialized middle homology. -/
+theorem signedMiddleSeriesCharacteristicTwo_coeff_eq_finrank {k : Type*} [Field k]
+    (h₂ : (2 : k) = 0) (n : ℕ) (j : ℤ) :
+    (PowerSeries.coeff n signedMiddleSeriesCharacteristicTwo).coeff j =
+      if Even n then (Module.finrank k (internalHomology (k := k) n j) : ℤ)
+      else -(Module.finrank k (internalHomology (k := k) n j) : ℤ) := by
+  have hdim : Module.finrank k (internalHomology (k := k) n j) =
+      (if j = -2 * (n : ℤ) then 1 else 0) +
+        (if j = -2 * (n : ℤ) - 2 then 1 else 0) := by
+    by_cases hs : j = -2 * (n : ℤ)
+    · subst j
+      have hne : -2 * (n : ℤ) ≠ -2 * (n : ℤ) - 2 := by omega
+      rw [ite_eq_left rfl, ite_eq_right hne, add_zero]
+      exact (internalHomology_scalar_of_two_eq_zero h₂ n).finrank_eq.trans (Module.finrank_self k)
+    · by_cases he : j = -2 * (n : ℤ) - 2
+      · subst j
+        rw [ite_eq_right hs, ite_eq_left rfl, zero_add]
+        exact (internalHomology_epsilon_of_two_eq_zero h₂ n).finrank_eq.trans (Module.finrank_self k)
+      · let : Subsingleton (internalHomology (k := k) n j) :=
+          internalHomology_off_support_of_two_eq_zero h₂ n j hs he
+        rw [ite_eq_right hs, ite_eq_right he, add_zero]
+        exact Module.finrank_zero_of_subsingleton
+  rw [signedMiddleSeriesCharacteristicTwo, PowerSeries.coeff_mk, middleCharacteristicTwoCoeff, hdim]
+  by_cases hn : Even n <;>
+    simp [hn, AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_neg, eq_comm]
+
+private theorem middleCharacteristicTwoCoeff_succ (n : ℕ) :
+    middleCharacteristicTwoCoeff (n + 1) + q[-2] * middleCharacteristicTwoCoeff n = 0 := by
+  have hs : (-2 : ℤ) + -2 * (n : ℤ) = -2 * ((n + 1 : ℕ) : ℤ) := by omega
+  have he : (-2 : ℤ) + (-2 * (n : ℤ) - 2) = -2 * ((n + 1 : ℕ) : ℤ) - 2 := by omega
+  have hshift : q[-2] * (q[-2 * (n : ℤ)] + q[-2 * (n : ℤ) - 2]) =
+      q[-2 * ((n + 1 : ℕ) : ℤ)] + q[-2 * ((n + 1 : ℕ) : ℤ) - 2] := by
+    rw [mul_add, ← LaurentPolynomial.T_add, ← LaurentPolynomial.T_add, hs, he]
+  unfold middleCharacteristicTwoCoeff
+  by_cases hn : Even n
+  · have hsucc : ¬ Even (n + 1) := by simp [Nat.even_add_one, hn]
+    rw [ite_eq_right hsucc, ite_eq_left hn, hshift, neg_add_cancel]
+  · have hsucc : Even (n + 1) := by simp [Nat.even_add_one, hn]
+    rw [ite_eq_left hsucc, ite_eq_right hn, mul_neg, hshift, add_neg_cancel]
+
+/-- The signed middle series in characteristic two is
+`(1 + q⁻²) / (1 + q⁻²t)`, written with the denominator cleared. -/
+theorem signedMiddleSeriesCharacteristicTwo_relation :
+    (1 + Cₚ q[-2] * t) * signedMiddleSeriesCharacteristicTwo = Cₚ (1 + q[-2]) := by
+  apply PowerSeries.ext
+  intro n
+  rw [add_mul, one_mul, mul_assoc, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C]
+  cases n with
+  | zero => simp [signedMiddleSeriesCharacteristicTwo, middleCharacteristicTwoCoeff]
+  | succ n =>
+    simpa [signedMiddleSeriesCharacteristicTwo] using middleCharacteristicTwoCoeff_succ n
 
 end
 

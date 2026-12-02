@@ -88,7 +88,8 @@ local notation "Λ₂" => CycKLR.coevaluationLabels (fun _ => 2) UDot.sl2RootDat
 /-- The two red labels of the coevaluation word for the weight-two representation of sl₂. -/
 theorem coevaluationLabels_eq_weights : Λ₂ = weights := by
   funext r
-  ext i
+  apply Finsupp.ext
+  intro i
   fin_cases r <;> cases i <;>
     simp [weights, CycKLR.coevaluationLabels, CycKLR.dualRedLabel, expandDiv, UDot.sl2RootDatum]
 

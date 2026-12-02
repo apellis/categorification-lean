@@ -493,7 +493,8 @@ theorem coevaluationTrace_eq_iff_isSimpleModule_sl₂_two {k : Type} [Field k]
     ∀ N : Submodule (TensorProductAlgebra k Q (Λ₂) (KLRAlgebra.expandDiv [((), 2)]))ᵐᵒᵖ
         (rIdeal (TwoRedErase.wrapIdem Q (Λ₂) _ (CycKLR.dividedIdem (Q := Q) (fun _ => 2) [((), 2)]))),
       N = coevaluationTrace (TwoRedErase.cutIdem Q (Λ₂) _) ↔
-        IsSimpleModule _ (_ ⧸ N) := by
+        IsSimpleModule (TensorProductAlgebra k Q (Λ₂) (KLRAlgebra.expandDiv [((), 2)]))ᵐᵒᵖ
+          (_ ⧸ N) := by
   rw [← slTwoDw_eq]
   intro N
   exact CycKLR.coevaluationTrace_eq_iff_isSimpleModule hP (fun _ => 2) UDot.sl2RootDatum 2

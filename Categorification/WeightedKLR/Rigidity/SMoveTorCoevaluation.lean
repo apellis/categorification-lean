@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.SMoveTorWrapHeadCast
 import Categorification.WeightedKLR.Rigidity.RigidityExtCoevaluationWrapHyp
+import Categorification.WeightedKLR.Rigidity.CupCapDiagrams
 
 /-!
 # Proposition 7.22 (c) for the coevaluation heads
@@ -122,6 +123,21 @@ theorem rightLabels_sMoveCoevaluationLabels
     rightLabels (sMoveCoevaluationLabels Λ RD highest ν) = coevaluationLabels Λ RD highest ν := by
   funext i
   fin_cases i <;> rfl
+
+omit [DecidableEq I] in
+include hΛ in
+/-- The two insertions for `S₂` have the same red labels, `(λ, λ*, λ)` (Webster,
+arXiv:1309.3796v3, §7.3, Proposition 7.22 and Figure 10). The cup inserts `(λ, λ*)`
+before `λ`, and the cap removes `(λ*, λ)` after `λ`. -/
+theorem plusLabels_sMoveCoevaluation :
+    CupCap.plusLabels (fun _ : Fin 1 => Finsupp.equivFunOnFinite.symm Λ)
+        ΦY 0 (Nat.zero_le 1) =
+      CupCap.plusLabels (fun _ : Fin 1 => Finsupp.equivFunOnFinite.symm Λ)
+        ΦX 1 le_rfl := by
+  rw [← coe_expandDiv_dualCoevaluationDividedWord P weight w,
+    coevaluationLabels_dualHighest Λ RD highest hΛ]
+  funext r
+  fin_cases r <;> rfl
 
 variable (Ξ : Fin (1 + (1 + 1)) → I →₀ ℕ)
 

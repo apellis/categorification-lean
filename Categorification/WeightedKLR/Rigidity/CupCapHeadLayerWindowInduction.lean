@@ -176,6 +176,19 @@ private theorem subsingleton_ext_of_iso_target {R : Type} [Ring R] {L X Y : Modu
   @Function.Injective.subsingleton _ _ _ (AddCommGrpCat.injective_of_mono
     ((extFunctorObj L n).mapIso e).hom) h
 
+private def HasCornerDualBasis {R T : Type} [Ring R] [Ring T] (δ : T →ₙ+* R)
+    (ι : Type) [Fintype ι] : Prop :=
+  ∃ (gen : ι → R) (coord : ι → R →+ T),
+    (∀ i d y, coord i (δ d * y) = d * coord i y) ∧
+    (∀ y, δ 1 * y = ∑ i, δ (coord i y) * gen i)
+
+private theorem subsingleton_ext_of_cornerDualBasis {R T : Type} [Ring R] [Ring T]
+    (δ : T →ₙ+* R) {ι : Type} [Fintype ι] (hBasis : HasCornerDualBasis δ ι)
+    (L : ModuleCat R) (V : ModuleCat T) (hL : ∀ x : L, δ 1 • x = 0) (n : ℕ) :
+    Subsingleton (Ext L ((CornerCoindAlong.functor δ).obj V) n) := by
+  obtain ⟨gen, coord, hcoord, hsum⟩ := hBasis
+  exact CornerCoindAlong.subsingleton_ext δ gen coord hcoord hsum L V hL n
+
 section CornerExt
 
 variable [Field k] {Q : I → I → MvPolynomial (Fin 2) k}
@@ -208,12 +221,10 @@ private theorem windowFrontCoord_sum (y : A) :
   blockTensorSwap_one_mul_eq_sum hQ (canWord_spec _) (canWord_spec _) (canWord_spec _) y
 
 include hQ frontDec frontFintype in
-private theorem subsingleton_ext_windowCoind (L : ModuleCat A) (V : ModuleCat B)
-    (hL : ∀ x : L, windowOppositeCorner Q Λ Λc γ η 1 • x = 0) (n : ℕ) :
-    Subsingleton (Ext L ((CornerCoindAlong.functor (windowOppositeCorner Q Λ Λc γ η)).obj V) n) :=
-  CornerCoindAlong.subsingleton_ext (windowOppositeCorner Q Λ Λc γ η)
-    (genEltF Q Λ Λc (canWord _)) (windowFrontCoord hQ) (windowFrontCoord_mul hQ)
-    (windowFrontCoord_sum hQ) L V hL n
+private theorem windowOppositeCorner_hasDualBasis :
+    HasCornerDualBasis (windowOppositeCorner Q Λ Λc γ η) (FrontGen 0 γ η) :=
+  ⟨genEltF Q Λ Λc (canWord _), windowFrontCoord hQ, windowFrontCoord_mul hQ,
+    windowFrontCoord_sum hQ⟩
 
 end CornerExt
 
@@ -261,8 +272,10 @@ private theorem subsingleton_ext_windowCornerCap (hγ : γ ≠ 0)
     change blockTensorSwap Q Λ Λc γ η 1 • x = 0
     rw [blockTensorSwap_one]
     exact blockTensorR_one_smul_windowCoef hγ hL' x
-  exact subsingleton_ext_of_iso_target (windowCornerCoindIso N hQ) n
-    (subsingleton_ext_windowCoind hQ L (ModuleCat.of B N) hL n)
+  have hBasis := windowOppositeCorner_hasDualBasis (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) hQ
+  have hExt := @subsingleton_ext_of_cornerDualBasis A B _ _
+    (windowOppositeCorner Q Λ Λc γ η) (FrontGen 0 γ η) _ hBasis L (ModuleCat.of B N) hL n
+  exact subsingleton_ext_of_iso_target (windowCornerCoindIso N hQ) n hExt
 
 variable [Module D N] [IsScalarTower k D N]
   (hN : ∀ (d : D) (n : N), windowFactorQuot Q Λ Λc γ η d • n = d • n)

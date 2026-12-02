@@ -202,6 +202,21 @@ theorem capHomPlusPiEquiv_capGen (X : Type) [AddCommGroup X] [Module PF X]
     (θ := θ) (γ := γ) (ν₀ := ν₀) hQ X e (f r)).symm.trans <|
       congrArg (PTE X) ((f.map_smul e r).symm.trans (congrArg f h))
 
+private theorem kPsi_kappaLeft_tmul_symm (r : Kσ) (n : KCutStd j hj Q Λ θ γ Dc hQ) :
+    kPsi Dc hQ hR hP hPL hκ (kappaLeft j hj Q Λ Λc θ γ ν₀ hQ L'
+      (DG.TensorProductOver.tmul (TensorProductAlgebra k Q Λ (θ + γ)) r
+        ((kappaSEquiv j hj Q Λ θ γ hQ).symm n))) = kPsiLift Dc hQ hR hP hPL hκ n r := by
+  let e := kappaSEquiv j hj Q Λ θ γ hQ
+  let t (a : KCutStd j hj Q Λ θ γ Dc hQ) : KCutTarget j hj Q Λ Λc θ γ ν₀ Dc hQ L' :=
+    BalancedTensor.tmul r a
+  let Ψ := kPsi Dc hQ hR hP hPL hκ
+  have hleft : kappaLeft j hj Q Λ Λc θ γ ν₀ hQ L'
+      (DG.TensorProductOver.tmul (TensorProductAlgebra k Q Λ (θ + γ)) r (e.symm n)) =
+        t (e (e.symm n)) := kappaLeft_tmul j hj Q Λ Λc θ γ ν₀ hQ L' r (e.symm n)
+  have ht : t (e (e.symm n)) = t n := congrArg t (e.apply_symm_apply n)
+  have hΨ : Ψ (t n) = kPsiLift Dc hQ hR hP hPL hκ n r := rfl
+  exact (congrArg Ψ (hleft.trans ht)).trans hΨ
+
 /-- Webster v3, §7.3, proof of Lemma 7.19, trace half. The Hom mate on a pure tensor
 with suffix diagram and coefficient map `g`, evaluated at a reflected cap generator.
 The right side is the explicit plus diagram transported by Eilenberg–Watts and
@@ -226,7 +241,9 @@ theorem mateTheta_suffix_firstRed (X : Type) [AddCommGroup X] [Module PF X]
   rw [kappaCut_apply]
   apply congrArg (TensorMate.postMap Spb g.toLin)
   apply congrArg (kappaRight j hj Q Λ Λc θ γ ν₀ hQ L')
-  rw [kappaLeft_tmul j hj Q Λ Λc θ γ ν₀ hQ L' _ _, LinearEquiv.apply_symm_apply, kPsi_tmul]
+  refine (kPsi_kappaLeft_tmul_symm hQ L' hR hP hPL hκ
+    (capGen j hj Q Λ Λc (θ + γ) ν₀ s (midCPos j s) (toCapCoef v))
+    (top (ψw (ρ ++ List.range' p d)) • kCutUnit j hj Q Λ θ γ Dc hQ y)).trans ?_
   exact kPsiLift_suffix_firstRed hQ L' hR hP hPL hκ s ρ d p hpos hρ i hb hi y v
 
 section LeadingGenerators

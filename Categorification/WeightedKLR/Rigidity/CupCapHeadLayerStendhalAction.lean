@@ -3,6 +3,7 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomSplit
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowTop
 import Categorification.WeightedKLR.Rigidity.CupCapWindowCoefRightOrthogonal
 import Categorification.Algebra.CornerInducedBaseChange
 
@@ -20,7 +21,8 @@ KLR algebra `W` of the strands at the maximum acts on `e'_s S_+(X)` through the 
   of `λ⁺`, which vanishes in `T^{λ⁺}`.
 
 So the kernel of `stendhalOfKLR` kills `e'_s S_+(X)` (`windowEndAt_ker_smul`) and every layer of
-its head-strand filtration (`ker_smul_layer`). Each layer is therefore a `T̃^{μ μ*}`-module
+its head-strand filtration (`ker_smul_layer`). Each layer through the last nonzero step is
+the window corner of its outer Mackey layer (`headLayerCutMackeyCornerEquiv`). A layer is therefore a `T̃^{μ μ*}`-module
 (`Categorification.moduleOfKerKilled`) on which `W` acts through `stendhalOfKLR`, and the route
 hypothesis `HeadLayersRightOrthogonal` at `L = WindowCoef L'` follows from right orthogonality
 of the layers over `T̃^{μ μ*}` (`headLayersRightOrthogonal_of_stendhal`). This is the
@@ -31,7 +33,7 @@ Webster's proof does not spell this out. No new hypothesis.
 ## Main definitions
 
 * `Stendhal.CupCap.headLayer`,
-  `Stendhal.CupCap.headLayerStendhalModule`.
+  `Stendhal.CupCap.headLayerCutMackeyCornerEquiv`, `Stendhal.CupCap.headLayerStendhalModule`.
 
 ## Main results
 
@@ -169,6 +171,34 @@ abbrev headLayer (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
     (plusHeadFilt j hj Q Λ Λc θ γ ν₀ X hQ s m) (plusHeadFilt_action X hQ s m)).map
   (endCornerSub _ _ (windowEndAt_comm X hQ s) (windowEndAt_one_mul X hQ s)
     (plusHeadFilt j hj Q Λ Λc θ γ ν₀ X hQ s (m + 1)) (plusHeadFilt_action X hQ s (m + 1))).mkQ
+
+local notation "N" => Multiset.card (stendhalWeight 2 ν₀)
+
+set_option hygiene false in
+local notation "WE" s => windowEndAt j hj Q Λ Λc θ γ ν₀ X hQ s
+
+set_option hygiene false in
+local notation "Bp" => BlocksMid Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
+  (PlusInput Q Λ Λc j hj θ ν₀ γ X) hQ
+
+/-- A head-strand layer is the window corner of the corresponding outer
+Mackey layer, with the window algebra acting on both sides. -/
+def headLayerCutMackeyCornerEquiv (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) (hm : m ≤ N) :
+    headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m ≃ₗ[Rc]
+      LayerCorner (WE s)
+        (G := cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp (midPos j s + N) (N - m))
+        (F := cutMackeyFiltLower Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+          (midPos j s + N) (N - m))
+        (fun g _ hv => plusMackeyFilt_insertMap j hj Q Λ Λc θ γ ν₀ hQ X s g hv)
+        (fun g v hv => windowEndAt_mem_lower X hQ s (N - m) g v hv)
+        (redOrderedKLR k Q Λc ν₀) (windowEndAt_comm X hQ s) (windowEndAt_one_mul X hQ s) :=
+  (endCornerLayerEquiv (WE s) (plusHeadFilt_action X hQ s m)
+    (plusHeadFilt_action X hQ s (m + 1)) (redOrderedKLR k Q Λc ν₀)
+    redOrderedKLR_mul_self (windowEndAt_comm X hQ s) (windowEndAt_one_mul X hQ s)).trans
+    (LayerCorner.congr (WE s) _ _ _ _ _ _ _
+      (by simp only [plusHeadFilt, show N + 1 - m = (N - m) + 1 by omega,
+          cutMackeyFiltLower_succ])
+      (by simp only [plusHeadFilt, show N + 1 - (m + 1) = N - m by omega]))
 
 /-- **The `m`-th head-strand layer of `e'_s S_+(X)` as a `T̃^{μ μ*}`-module**, through which
 the window acts (`headLayerStendhalModule_smul`). -/

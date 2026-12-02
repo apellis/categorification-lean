@@ -132,7 +132,8 @@ theorem isRightOrthogonal_windowInd {L' : Type} [AddCommGroup L']
     IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L') (J N) := by
   classical
   let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
-  refine isRightOrthogonal_ind_of_baseChange (windowWeight_eq γ η)
+  refine isRightOrthogonal_ind_of_baseChange (π := windowFactorQuot Q Λ Λc γ η)
+    (ιb := blockTensor Q Λ Λc γ η) (windowWeight_eq γ η)
     (stendhalQ_symm (Q := Q) (Λ := Λc) hQ)
     mem_blackBlock_isLeft (windowQuot_surjective Q Λ Λc γ η)
     (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1) windowFactorQuot_surjective

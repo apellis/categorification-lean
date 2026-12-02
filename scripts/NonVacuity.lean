@@ -16718,6 +16718,13 @@ example (n : ℕ) :
       (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)
   not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two rouquierZero n
 
+example (n : ℕ) :=
+  let _ := tensorProductAlgebra_op_finite (k := ℚ)
+    (CycKLR.coevaluationLabels (fun _ => 2) datum 2
+      (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)) rouquierZero
+    (KLRAlgebra.expandDiv [((), 2)] : Multiset Unit)
+  exists_ext_coevaluationHead_sl₂_two_ne_zero rouquierZero n
+
 private theorem rouquierZeroZMod :
     KLR.IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGraph Unit))
       (fun _ _ => (0 : MvPolynomial (Fin 2) (ZMod 3))) where

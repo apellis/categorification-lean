@@ -3,7 +3,10 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.KLR.MackeyIso
+import Categorification.KLR.MackeyBotCorner
+import Categorification.WeightedKLR.RedStrands.CutStandardMackeyLayer
 import Categorification.WeightedKLR.RedStrands.PartialStandardizationAction
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutMackeyPass
 
 /-!
 # The bottom loading of a cut suffix shuffle
@@ -167,4 +170,167 @@ theorem e_mul_ψw_shiftWord_eq_concat (i : Seq ν) (j : Seq ν') (w : List ℕ)
   rw [← mul_one (e i), ← Algebra.TensorProduct.tmul_mul_tmul,
     concat_mul, hc, ← hcomm, ← mul_assoc, concat_mul_oneConcat, concat_e_tmul_e]
 
+variable {A D : Multiset I}
+
+/-- The loaded suffix word in the top factor of its Mackey datum. -/
+def mackeySuffixTop (q : MackeyQuad ν ν' A D) (i : Seq ν) (j : Seq ν') (w : List ℕ) :
+    MackeyTop Q q :=
+  ⟨((e i : KLRAlgebra k Q ν) ⊗ₜ (e j * ψw w : KLRAlgebra k Q ν')) * quadTop q 1, by
+    rw [Graded.mem_leftIdeal, mul_assoc, quadTop_mul_one]⟩
+
+variable {M : Type*} [AddCommGroup M] [Module k M] [Module (TensorKLR Q A D) M]
+
+/-- The pure Mackey tensor of a loaded suffix word and a chosen input coefficient. -/
+def mackeySuffixTensor (q : MackeyQuad ν ν' A D) (i : Seq ν) (j : Seq ν') (w : List ℕ)
+    (x : M) : MackeyLeftInd Q M q :=
+  BalancedTensor.tmul (mackeySuffixTop (Q := Q) q i j w)
+    (BalancedTensor.tmul (mackeyBotOne Q q) x)
+
+private theorem mackeySuffixTensor_zero (q : MackeyQuad ν ν' A D)
+    (i : Seq ν) (j : Seq ν') (w : List ℕ) :
+    mackeySuffixTensor (Q := Q) q i j w (0 : M) = 0 := by
+  simp only [mackeySuffixTensor, BalancedTensor.tmul_zero]
+
+private theorem mackeySuffixTensor_layer [IsScalarTower k (TensorKLR Q A D) M]
+    (h : A + D = ν + ν') (q : MackeyQuad ν ν' A D) {c : ℕ} (hc : q.β.card = c)
+    (i : Seq ν) (j : Seq ν') (w : List ℕ) (x : M) :
+    let t := mackeySuffixTop (Q := Q) q i j w
+    let b := mackeyBotOne Q q
+    let p := concat Q ν ν' t * ψw (canWord (ν + ν').card (quadPerm h q)) * botConcat Q h b
+    indMackeyLeftMap h M q hc (mackeySuffixTensor (Q := Q) q i j w x) =
+      indSubquotBil h M c (subquotOf h p (concat_mul_ψD_mul_mem (Q := Q) h q hc t b)) x := by
+  intro t b p
+  exact (indMackeyLeftMap_tmul h M q hc t b x).trans
+    (congrArg (fun y => indSubquotBil h M c y x) (mackeyMap_tmul h q hc t b))
+
+private theorem ψw_quadPerm_of_β_eq_zero (h : A + D = ν + ν')
+    (q : MackeyQuad ν ν' A D) (hβ : q.β = 0) :
+    (ψw (canWord (ν + ν').card (quadPerm h q)) : KLRAlgebra k Q (ν + ν')) = 1 := by
+  rw [← ψw_blockPassWord_eq_quadPerm h q]
+  have hn : blockPassWord q.α.card q.γ.card q.β.card = [] := by
+    rw [hβ, Multiset.card_zero, blockPassWord, List.flatMap_eq_nil_iff]
+    simp
+  rw [hn, ψw_nil]
+
+private theorem mackeySuffixTop_read (h : A + D = ν + ν')
+    (q : MackeyQuad ν ν' A D) (hβ : q.β = 0) (i : Seq ν) (j : Seq ν')
+    (w : List ℕ) (hw : ValidWord ν'.card w) :
+    let t := mackeySuffixTop (Q := Q) q i j w
+    let b := mackeyBotOne Q q
+    castAlg Q h.symm (concat Q ν ν' t *
+      ψw (canWord (ν + ν').card (quadPerm h q)) * botConcat Q h b) =
+      e (seqCast h.symm (i.append j)) * ψw (shiftWord ν.card w) *
+        concat Q A D (quadBot q 1) := by
+  have hp := ψw_quadPerm_of_β_eq_zero (Q := Q) h q hβ
+  have hi := concat_quadTop_one_mul_ψD (Q := Q) h q
+  rw [hp, mul_one, one_mul] at hi
+  change castAlg Q h.symm (concat Q ν ν' (_ * quadTop q 1) *
+    ψw (canWord (ν + ν').card (quadPerm h q)) * botConcat Q h (quadBot q 1)) = _
+  rw [hp, mul_one, concat_mul, hi, mul_assoc, ← botConcat_mul, quadBot_one_mul,
+    ← e_mul_ψw_shiftWord_eq_concat i j w hw, botConcat_apply, map_mul, map_mul,
+    castAlg_e, castAlg_ψw, castAlg_symm_castAlg]
+
 end Categorification.KLR.KLRAlgebra
+
+namespace Categorification.Stendhal
+
+open KLR KLRAlgebra TypeA
+
+variable {I k : Type*} [DecidableEq I] [CommRing k] {a r : ℕ}
+  {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin (a + r) → I →₀ ℕ} {θ β : Multiset I}
+
+local notation "A" => Multiset.map (Sum.map (id : I → I) (Fin.castAdd r)) (stendhalWeight a θ)
+local notation "D" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd a)) (stendhalWeight r β)
+local notation "S" => stendhalQ Q Λ
+
+variable {N : Type*} [AddCommGroup N] [Module k N] [Module (cutFactorAlgebra Q Λ θ β) N]
+  [IsScalarTower k (cutFactorAlgebra Q Λ θ β) N]
+
+local notation "In" => CutInput Q Λ θ β N
+local notation "U" => cutStandardUnit Q Λ θ β N
+local notation "Uaff" => indShuffleUnit (Q := S) (ν := A) (ν' := D) In
+local notation "act" => cutStandardAction Q Λ θ β N
+local notation "aff" => affineToTensor Q Λ θ β
+local notation "Filt" n:max => cutMackeyFilt Q Λ θ β N n 0
+local notation "Lay" n:max => SubLayer (Filt n) (cutMackeyFiltLower Q Λ θ β N n 0)
+
+omit [IsScalarTower k (cutFactorAlgebra Q Λ θ β) N] in
+private theorem cutLayerClass_eq_zero {n : ℕ} {v : CutStandard Q Λ θ β N}
+    (hv : v ∈ Filt n) (hz : v = 0) :
+    (Submodule.Quotient.mk ⟨v, hv⟩ : Lay n) = 0 := by
+  have h : (⟨v, hv⟩ : Filt n) = 0 := Subtype.ext hz
+  rw [h, Submodule.Quotient.mk_zero]
+
+private theorem cutSuffix_action (hQ : KLRSymm Q) (s : Seq (A + D))
+    (w : List ℕ) (x : N) :
+    act hQ (aff (e s * ψw w)) (U x) =
+      act hQ (aff (ψw w)) (U (concatIdem (Q := S) ((wordProd (A + D).card w)⁻¹ • s) •
+        (show In from x))) := by
+  have hp : (e s * ψw w : KLRAlgebra k S (A + D)) • Uaff (show In from x) =
+      (ψw w : KLRAlgebra k S (A + D)) • Uaff
+        (concatIdem (Q := S) ((wordProd (A + D).card w)⁻¹ • s) • (show In from x)) := by
+    rw [e_mul_ψw, mul_smul, idem_smul_indShuffleUnit]
+  exact (cutStandardAction_affineToTensor Q Λ θ β hQ _ (Uaff x)).trans
+    ((congrArg (Submodule.mkQ _) hp).trans
+      (cutStandardAction_affineToTensor Q Λ θ β hQ _ (Uaff _)).symm)
+
+/-- The projected suffix generator of the cut is the class of a specific pure
+Mackey tensor. The coefficient is its inverse-shuffled loading component. If that
+component is zero, both classes vanish. This is the cut-side computation in the
+trace half of Webster v3, Lemma 7.19. -/
+theorem cutMackeyLayerMap_suffixShuffle_unit (hQ : KLRSymm Q)
+    {ν ν' : Multiset (I ⊕ Fin (a + r))} (h : A + D = ν + ν')
+    (q : MackeyQuad ν ν' A D) (hβ : q.β = 0) (i : Seq ν) (j : Seq ν')
+    (w : List ℕ) (hw : ValidWord ν'.card w) (u : Shuffle (Seq.card_add' A D))
+    (hu : u.1 = (wordProd (A + D).card (shiftWord ν.card w))⁻¹) (x : N)
+    (hx : act hQ (aff (e (seqCast h.symm (i.append j)) * ψw (shiftWord ν.card w)))
+      (U x) ∈ Filt (ν.card)) :
+    let s := seqCast h.symm (i.append j)
+    let x' : In := concatIdem (Q := S) (u.1 • s) • (show In from x)
+    let h₀ : q.β.card = 0 := by rw [hβ, Multiset.card_zero]
+    cutMackeyLayerMap Q Λ θ β N ν.card 0
+      (indMackeyLeftMap h In q h₀ (mackeySuffixTensor (Q := S) q i j w x')) =
+      (Submodule.Quotient.mk ⟨_, hx⟩ : Lay (ν.card)) := by
+  intro s x' h₀
+  let z : KLRAlgebra k S (A + D) := e s * ψw (shiftWord ν.card w)
+  have hact (y : N) : act hQ (aff z) (U y) =
+      act hQ (aff (ψw (shiftWord ν.card w)))
+        (U (concatIdem (Q := S) (u.1 • s) • (show In from y))) := by
+    rw [hu]
+    exact cutSuffix_action hQ s (shiftWord ν.card w) y
+  by_cases hm : x' = 0
+  · have hzero : (show N from x') = (0 : N) := hm
+    have hx0 : act hQ (aff z) (U x) = 0 := by
+      calc act hQ (aff z) (U x) = act hQ (aff (ψw (shiftWord ν.card w))) (U x') := hact x
+        _ = act hQ (aff (ψw (shiftWord ν.card w))) (U (0 : N)) :=
+          congrArg (fun y : N => act hQ (aff (ψw (shiftWord ν.card w))) (U y)) hzero
+        _ = 0 := by rw [map_zero, map_zero]
+    have ht : mackeySuffixTensor (Q := S) q i j w x' = 0 :=
+      (congrArg (mackeySuffixTensor (Q := S) q i j w) hm).trans
+        (mackeySuffixTensor_zero q i j w)
+    let F : MackeyLeftInd S In q →ₗ[k] Lay (ν.card) :=
+      (cutMackeyLayerMap Q Λ θ β N ν.card 0).comp (indMackeyLeftMap h In q h₀)
+    change F (mackeySuffixTensor (Q := S) q i j w x') = _
+    exact ((congrArg (fun y => F y) ht).trans F.map_zero).trans
+      (cutLayerClass_eq_zero hx hx0).symm
+  · have hsame : act hQ (aff z) (U (show N from x')) = act hQ (aff z) (U x) := by
+      rw [hact (show N from x'), hact x]
+      change act hQ _ (U (concatIdem (Q := S) (u.1 • s) •
+        (concatIdem (Q := S) (u.1 • s) • (show In from x)))) = _
+      rw [smul_smul, (concatIdem_idem (Q := S) (u.1 • s)).eq]
+    have hz : z * concat S A D (quadBot q 1) = z :=
+      cutInput_suffixShuffle_mul_botIdem h q hβ i j w hw u hu (show In from x) hm
+    have hz' : z * oneConcat S A D = z := by
+      calc z * oneConcat S A D = (z * concat S A D (quadBot q 1)) * oneConcat S A D :=
+            congrArg (· * oneConcat S A D) hz.symm
+        _ = z := by rw [mul_assoc, concat_mul_oneConcat, hz]
+    have hread := mackeySuffixTop_read (Q := S) h q hβ i j w hw
+    refine (congrArg (fun y => cutMackeyLayerMap Q Λ θ β N ν.card 0 y)
+      (mackeySuffixTensor_layer (Q := S) h q h₀ i j w x')).trans ?_
+    refine (cutMackeyLayerMap_indSubquotBil_unit Q Λ θ β N hQ h _
+      (hread.trans (hz.trans hz'.symm)) (show N from x') ?_).trans ?_
+    · exact hsame.symm ▸ hx
+    · exact congrArg (fun y : Filt (ν.card) => (Submodule.Quotient.mk y : Lay (ν.card)))
+        (Subtype.ext hsame)
+
+end Categorification.Stendhal

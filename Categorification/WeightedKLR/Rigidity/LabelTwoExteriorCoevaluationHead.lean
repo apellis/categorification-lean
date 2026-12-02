@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Categorification.WeightedKLR.Rigidity.CoevaluationHeadInfiniteProjDim
 import Categorification.WeightedKLR.Rigidity.RigidityExtCoevaluationTop
 import Categorification.WeightedKLR.RedStrands.LabelTwoExteriorCokernelSimple
+import Categorification.WeightedKLR.RedStrands.LabelTwoMiddleDots
 import Categorification.WeightedKLR.RedStrands.SelfDualSimple
 import Categorification.WeightedKLR.Rigidity.RigidityExtCoevaluationExt
 import Categorification.WeightedKLR.RedStrands.BoundaryHomReflection
@@ -19,7 +20,7 @@ The splitting of the undivided loading through the horizontally flipped divided 
 gives a nonzero map from the projective. Lemma 7.3 identifies its kernel with the cut trace.
 -/
 
-open MulOpposite
+open CategoryTheory MulOpposite
 
 namespace Categorification
 
@@ -91,6 +92,8 @@ private noncomputable def doubleReflectionIso {k A M : Type} [Field k] [Ring A] 
 end Categorification
 
 namespace Categorification.Stendhal.LabelTwo
+
+set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory KLR KLRAlgebra QuantumGroup MulOpposite
 noncomputable section

@@ -134,6 +134,7 @@ import Categorification.Algebra.ModuleTowerK0
 import Categorification.Algebra.ModuleTowerSl2
 import Categorification.Algebra.NilHeckeModuleRecognition
 import Categorification.Algebra.RightDualBimoduleFiltration
+import Categorification.Algebra.RightDualCoefficient
 import Categorification.Algebra.RightDualDoubleDual
 import Categorification.Algebra.RightDualFiltration
 import Categorification.Algebra.RightDualModule
@@ -3827,6 +3828,7 @@ import Categorification.WeightedKLR.Rigidity.PlusOuterTensorUnit
 import Categorification.WeightedKLR.Rigidity.SingCutEquivUnit
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerStendhalAction
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomSplit
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutDualCoefficient
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutExchange
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutNaturalCorner
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutNaturalLayer

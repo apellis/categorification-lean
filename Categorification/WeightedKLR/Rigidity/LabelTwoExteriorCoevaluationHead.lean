@@ -202,7 +202,7 @@ theorem exteriorCoevaluationHead_coefficients :
   let : IsSimpleModule (ambient k weights) L :=
     simple_iff_isSimpleModule.mp (labelTwoExteriorCokernel_simple (parameter k))
   obtain ⟨e⟩ := exteriorCoevaluationHead_iso_reflectedCokernel k
-  obtain ⟨s⟩ := nonempty_equiv_twistDual (L := L) weights ν (parameterRouquier k)
+  obtain ⟨s⟩ := nonempty_equiv_twistDual («L» := L) weights ν (parameterRouquier k)
   let d := VectorDualRight.reflectedEquivOfTwistDual (σ) unop_tensorReflect_unop_tensorReflect s
   let F := ModuleCat.restrictScalars (σ).toRingHom
   exact ⟨⟨e ≪≫ d.toModuleIso⟩,

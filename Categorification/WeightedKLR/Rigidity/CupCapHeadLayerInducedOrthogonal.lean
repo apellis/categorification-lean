@@ -130,19 +130,31 @@ theorem isRightOrthogonal_windowInd {L' : Type} [AddCommGroup L']
       TensorProductAlgebra.mk Q Λp (γ + η) (cupMap k Q Λp (γ + η) (e w)) • v = 0) :
     let _ := windowIndModule N hN hQ
     IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L') (J N) := by
-  classical
-  let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
-  refine isRightOrthogonal_ind_of_baseChange (π := windowFactorQuot Q Λ Λc γ η)
-    (ιb := blockTensor Q Λ Λc γ η) (windowWeight_eq γ η)
-    (stendhalQ_symm (Q := Q) (Λ := Λc) hQ)
+  let π : D →ₐ[k] B := windowFactorQuot Q Λ Λc γ η
+  let ι : B →ₙₐ[k] A := blockTensor Q Λ Λc γ η
+  have hcorner : IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L')
+      (BalancedTensor k A B (CornerLeftIdeal ι) N) := by
+    classical
+    let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
+    exact isRightOrthogonal_inducedEndCorner (ρ₁ := canWord _) (ρ₂ := canWord _) (ρ₃ := canWord _)
+      hQ (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
+      (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
+      (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩) N
+      (blockTensorR_one_smul_windowCoef hγ hL')
+  have hπ : Function.Surjective π := windowFactorQuot_surjective
+  have hcomp (d : D) : windowQuot Q Λ Λc γ η
+      (concatNonUnitalAlgHom S (Multiset.map Sum.inl γ) (stendhalWeight 2 η) d) = ι (π d) :=
+    windowRelabel_concat_stendhal d
+  refine isRightOrthogonal_ind_of_baseChange (Q := Q) (Λ := Λc)
+    (ν := Multiset.map Sum.inl γ) (ν' := stendhalWeight 2 η) (Ab := A) (Db := B)
+    (φ := windowQuot Q Λ Λc γ η) (π := π) (ιb := ι)
+    (windowWeight_eq γ η) (stendhalQ_symm (Q := Q) (Λ := Λc) hQ)
     mem_blackBlock_isLeft (windowQuot_surjective Q Λ Λc γ η)
-    (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1) windowFactorQuot_surjective
-    windowRelabel_concat_stendhal N hN (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN) ?_
-  exact isRightOrthogonal_inducedEndCorner (ρ₁ := canWord _) (ρ₂ := canWord _) (ρ₃ := canWord _)
-    hQ (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
-    (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩)
-    (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩) N
-    (blockTensorR_one_smul_windowCoef hγ hL')
+    (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1) hπ hcomp N ?_
+    (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN) hcorner
+  intro d n
+  change windowFactorQuot Q Λ Λc γ η d • n = d • n
+  exact hN d n
 
 end Induction
 

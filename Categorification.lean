@@ -76,6 +76,7 @@ import Categorification.Algebra.DerivedTensorProjectiveCoefficient
 import Categorification.Algebra.DerivedTensorProjective
 import Categorification.Algebra.ExtTorDuality
 import Categorification.Algebra.ExtTorDualityConverse
+import Categorification.Algebra.DerivedRegularDualDetection
 import Categorification.Algebra.ExtTorDualityModule
 import Categorification.Algebra.ExtTorVanishing
 import Categorification.Algebra.DegreeZeroHeart

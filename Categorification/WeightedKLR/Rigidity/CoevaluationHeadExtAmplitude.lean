@@ -58,7 +58,7 @@ private theorem exists_ext_ne_zero (n : ℕ) : ∀ (M : GFin 𝒜),
     refine ⟨coverKernel M, hT.extClass, ?_⟩
     intro hz
     have hδ : hT.extClass.comp (Ext.mk₀ (𝟙 T.X₁)) (rfl : 1 + 0 = 1) = 0 := by
-      rw [Ext.comp_mk₀_id, hz]
+      simpa only [Ext.comp_mk₀_id] using hz
     obtain ⟨b, hb⟩ := Ext.contravariant_sequence_exact₁ hT T.X₁
       (Ext.mk₀ (𝟙 T.X₁)) (rfl : 1 + 0 = 1) hδ
     obtain ⟨r, rfl⟩ := Ext.homEquiv₀.symm.surjective b

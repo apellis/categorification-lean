@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomSplit
 import Categorification.WeightedKLR.Rigidity.CupCapWindowCoefRightOrthogonal
 import Categorification.Algebra.CornerInducedBaseChange
+import Categorification.Algebra.CornerFiltrationExt
 
 /-!
 # The window acts on the head-strand layers through `T̃^{μ μ*}`
@@ -42,7 +43,8 @@ Webster's proof does not spell this out. No new hypothesis.
 * `Stendhal.CupCap.tensorOfKLR_x_mul_e_of_isRight`, `Stendhal.CupCap.windowHomAt_e_of_not`,
   `Stendhal.CupCap.windowHomAt_x_mul_e_of_red`, `Stendhal.CupCap.windowHomAt_redDotSum`,
   `Stendhal.CupCap.windowEndAt_ker_smul`, `Stendhal.CupCap.headLayerStendhalModule_smul`,
-  `Stendhal.CupCap.headLayersRightOrthogonal_of_stendhal`.
+  `Stendhal.CupCap.headLayersRightOrthogonal_of_stendhal`,
+  `Stendhal.CupCap.plusWindowCorner_ext_bijective`.
 -/
 
 universe u
@@ -211,7 +213,7 @@ theorem headFiltStendhal_antitone (s : Seq (stendhalWeight ℓ (θ + γ))) :
 theorem headFiltStendhal_last (s : Seq (stendhalWeight ℓ (θ + γ))) :
     letI := ESt s
     FSt s (Multiset.card (stendhalWeight 2 ν₀) + 1) = ⊥ := by
-  letI := ESt s
+  let _ := ESt s
   refine le_antisymm (fun x hx => ?_) bot_le
   have hx' : x.val ∈ plusHeadFilt j hj Q Λ Λc θ γ ν₀ X hQ s
       (Multiset.card (stendhalWeight 2 ν₀) + 1) := hx
@@ -269,5 +271,46 @@ theorem headLayersRightOrthogonal_of_stendhal (s : Seq (stendhalWeight ℓ (θ +
   exact isRightOrthogonal_windowCoef_of_stendhal
     (fun a y => headLayerStendhalModule_smul (j := j) (hj := hj) (Q := Q) (Λ := Λ)
       (Λc := Λc) (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m a y) (h m hm)
+
+set_option hygiene false in
+local notation "HL" s:max m:max => headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m
+set_option hygiene false in
+local notation "HLSt" s:max m:max =>
+  headLayerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m
+
+open CategoryTheory CategoryTheory.Abelian in
+/-- Webster v3, §7.3, proof of Lemma 7.19, trace half, Claim B. The projection to the
+leading quotient induces a bijection on Ext over the Stendhal algebra. The route hypothesis
+`hlay` is vanishing in degrees `n` and `n + 1` on each lower head layer with its descended
+Stendhal action. -/
+theorem plusWindowCorner_ext_bijective [HasExt.{0} (ModuleCat.{0} Tc)]
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (n : ℕ)
+    (hlay : ∀ m, 1 ≤ m → m < Multiset.card (stendhalWeight 2 ν₀) + 1 →
+      letI := HLSt s m
+      Subsingleton (Ext (ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')) (ModuleCat.of Tc (HL s m)) n) ∧
+      Subsingleton (Ext (ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')) (ModuleCat.of Tc (HL s m)) (n + 1))) :
+    letI := ESt s
+    Function.Bijective ((Ext.mk₀ (ModuleCat.ofHom (FSt s 1).mkQ)).postcomp
+      (ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')) (add_zero n)) := by
+  let _ := ESt s
+  refine bijective_ext_mkQ_of_layers (L := WindowCoef Q Λc ν₀ L') (FSt s)
+    (fun m => headFiltStendhal_antitone (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s (Nat.le_succ m))
+    (Multiset.card (stendhalWeight 2 ν₀) + 1)
+    (headFiltStendhal_last (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s) n ?_
+  intro m hm hm'
+  let _ := HLSt s m
+  let e := (headLayerStendhalEquiv (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m).toModuleIso
+  let A := ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')
+  have transfer (d : ℕ) (h : Subsingleton (Ext A (ModuleCat.of Tc (HL s m)) d)) :
+      Subsingleton (Ext A (ModuleCat.of Tc ((FSt s m).map (FSt s (m + 1)).mkQ)) d) := by
+    let eExt : Ext A (ModuleCat.of Tc ((FSt s m).map (FSt s (m + 1)).mkQ)) d ≃
+        Ext A (ModuleCat.of Tc (HL s m)) d :=
+      Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso ((extFunctorObj A d).map e.hom))
+    exact eExt.subsingleton_congr.mpr h
+  exact ⟨transfer n (hlay m hm hm').1, transfer (n + 1) (hlay m hm hm').2⟩
 
 end Categorification.Stendhal.CupCap

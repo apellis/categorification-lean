@@ -390,19 +390,6 @@ theorem windowCommonCornerEquiv_intertwine (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
         ⟨WL (e w') cN (WL g cN (WL (e w) cN x)), LinearMap.mem_range_self _ _⟩).2
       (LinearMap.mem_range_self _ _)
 
-/-- The window commutes with the red-ordered window idempotent on the layers. -/
-theorem windowLayerAct_redOrdered_comm (g : Rw) (c : ℕ)
-    (y : SubLayer (cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
-        (midPos j s + cN) c)
-      (cutMackeyFiltLower Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp (midPos j s + cN) c)) :
-    WL (redOrderedKLR k Q Λc ν₀) c (WL g c y) = WL g c (WL (redOrderedKLR k Q Λc ν₀) c y) := by
-  induction y using Submodule.Quotient.induction_on with
-  | H v =>
-  refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
-  exact congrArg (fun F => F (v : PlusStandard Q Λ Λc j hj θ ν₀ γ X hQ))
-    (windowEndAt_comm X hQ s g)
-
-
 /-- The window preserves the corner of the red-ordered window idempotent. -/
 theorem windowLayerAct_mem_range_redOrdered (g : Rw)
     (x : LinearMap.range (WL (redOrderedKLR k Q Λc ν₀) cN)) :

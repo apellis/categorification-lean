@@ -52,8 +52,9 @@ private theorem blockTrace_mul_rightEmbed (x : Tp) (d : B) :
     τ (x * rightEmbed d) = τ x * d := by
   rw [blockTensorSwap_apply, blockTrace_mul_blockTensorR, tensorComm_tensorComm]
 
-private def dualWindowGen (c : FrontGen 0 ν ν₀) : Tp :=
-  (dualElt Q Λ Λc ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ c).1
+private def dualWindowGen (c : FrontGen 0 ν ν₀) : Tp := by
+  classical
+  exact (dualElt Q Λ Λc ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ c).1
 
 private def dualWindowCoord (c : FrontGen 0 ν ν₀) : Tp →ₗ[k] B :=
   LinearMap.comp τ (LinearMap.mulRight k (frontRightGen Q Λ Λc ρ₃ c).1)
@@ -111,7 +112,8 @@ theorem isRightOrthogonal_inducedFrontCorner (V : Type u) [AddCommGroup V] [Modu
       (BalancedTensor k Tp B (CornerLeftIdeal (k := k) (A := Tp) (D := B) rightEmbed) V) := by
   classical
   let _ : Fintype (FrontGen 0 ν ν₀) := Fintype.ofFinite _
-  exact isRightOrthogonal_inducedCorner (ι := rightEmbed) (δ := leftEmbed) τ
+  exact isRightOrthogonal_inducedCorner (k := k) (A := Tp) (D := B)
+    (ι := rightEmbed) (δ := leftEmbed) (V := V) (J := FrontGen 0 ν ν₀) τ
     (blockTrace_mul_rightEmbed hQ hρ₁ hρ₂ hρ₃)
     (blockTrace_blockTensor_mul hQ hρ₁ hρ₂ hρ₃)
     (dualWindowGen hQ hρ₁ hρ₂ hρ₃) (dualWindowCoord hQ hρ₁ hρ₂ hρ₃)

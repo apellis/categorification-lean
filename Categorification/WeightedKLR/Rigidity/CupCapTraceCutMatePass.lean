@@ -121,7 +121,6 @@ theorem kPsiLift_suffix_firstRed (s : Seq (stendhalWeight ℓ (θ + γ))) (ρ : 
       mkp (botp ((∏ a, Ring.inverse (cupScalar Q ν₀ (i a))) •
         (E s * ψw (List.map (· + windowWidth) ρ) * (ψw (List.range' (p + windowWidth) d) * ψw (blockPassWord p d windowWidth))))) • U y v := by
   let u : KCutSrc j hj Q Λ Λc θ γ ν₀ Dc hQ L' := U y v
-  change _ = _ • u
   rw [kPsiLift_smul]
   change cutStandardLift Q (cutLabels j hj Λ) θ γ (kCapFamily Dc hQ hR hP hPL hκ)
     (isCutInputHom_kCapFamily Dc hQ hR hP hPL hκ)
@@ -130,8 +129,11 @@ theorem kPsiLift_suffix_firstRed (s : Seq (stendhalWeight ℓ (θ + γ))) (ρ : 
   let σ := ρ ++ List.range' p d
   let r : CapTilde k Q Λ Λc j hj (θ + γ) ν₀ Lc :=
     capElt 1 s (midCPos j s) (toCapCoef v) 1
+  let w : Rp := (∏ a, Ring.inverse (cupScalar Q ν₀ (i a))) •
+    (E s * ψw (List.map (· + windowWidth) ρ) *
+      (ψw (List.range' (p + windowWidth) d) * ψw (blockPassWord p d windowWidth)))
   change kCapLin Dc hQ hR hP hPL hκ y
-    (op (top (ψw σ)) • toRefl r) = _
+    (op (top (ψw σ)) • toRefl r) = mkp (botp w) • u
   refine (kCapLin_op_mk_smul Dc hQ hR hP hPL hκ y (ψw σ) r).trans ?_
   have hr : ofMidBimod Lc hL hR (midCapModelEquiv hP hPL hκ hR r) =
       Ind.tmul (midGen j hj Q Λ Λc (θ + γ) ν₀ (botp (E s))) (toCapCoef v) :=
@@ -183,6 +185,7 @@ local notation "PTE" X:max => plusTensorEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (
   (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) hQ X
 
 set_option maxHeartbeats 1600000 in
+omit [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L'] in
 /-- The component at a loading of the cap Hom adjunction evaluates an actual reflected
 cap generator there. In the induced quotient this generator is the image of the
 unit generator under the single-loading window idempotent. -/
@@ -281,7 +284,7 @@ theorem plusTensorEquiv_postMap_kappaRight_unit (g : G) (a : Tp) (y : Dc) (v : L
   let act := plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ a
   change (PTE X) (post (r (a • u))) = act _
   refine (congrArg (fun z => (PTE X) (post z)) (r.map_smul a u)).trans ?_
-  refine (congrArg (PTE X) (TensorMate.postMap_smul Spb g.toLin a (r u))).trans ?_
+  refine (congrArg (PTE X) (TensorMate.postMap_smul (Sp := Spb) g.toLin a (r u))).trans ?_
   refine (plusTensorEquiv_smul (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
     (θ := θ) (γ := γ) (ν₀ := ν₀) hQ X a (post (r u))).trans ?_
   refine congrArg act ?_
@@ -391,14 +394,18 @@ theorem mateTheta_leading_of_not_prefixInFirstBlock (t : DG.TensorProductOver Dc
   have h := subsingleton_range_cutWindowCorner (Q := Q) (Λ := Λ) (Λc := Λc)
     (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1
     (stendhalQ_symm Q (cutLabels j hj Λ) hQ) (fun _ ha _ hu => red_lt_of_lt_midPos s.2 hu ha)
-    s.2 hn 1
-  rw [cutWindowCorner_one] at h
+    s.2 hn (tensorOfKLR Q Λc ν₀ (redOrderedKLR k Q Λc ν₀))
+  have er := cutWindowRedOrderedRangeEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1
+  have hr := er.toEquiv.subsingleton_congr.mp h
   have e := cutWindowLayerCornerRangeEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
     (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1
-  have : Subsingleton A := e.toEquiv.subsingleton_congr.mp h
+  have : Subsingleton A := e.toEquiv.subsingleton_congr.mp hr
   have hz (x : A) : EndCornerPart.val x = 0 :=
     (congrArg EndCornerPart.val (Subsingleton.elim x 0)).trans EndCornerPart.val_zero
-  rw [hz (Πp (Θ t) s v), hz (Πc (Δ t) s v), smul_zero]
+  have hp := hz (Πp (Θ t) s v)
+  have hc := hz (Πc (Δ t) s v)
+  exact hp.trans (((congrArg (fun z => c • z) hc).trans (smul_zero c)).symm)
 
 end LeadingGenerators
 

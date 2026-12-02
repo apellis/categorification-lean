@@ -28,7 +28,7 @@ variable {I : Type} [DecidableEq I] {k : Type} [Field k] {ℓ : ℕ} (j : ℕ) (
   (Q : I → I → MvPolynomial (Fin 2) k) (Λ : Fin ℓ → I →₀ ℕ) (Λc : Fin 2 → I →₀ ℕ)
   (θ γ ν₀ : Multiset I) (hQ : KLRSymm Q)
   (L' : Type) [AddCommGroup L'] [Module k L']
-  [Module (TensorProductAlgebra k Q Λc ν₀) L'] [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L']
+  [Module (TensorProductAlgebra k Q Λc ν₀) L']
 
 set_option hygiene false in
 local notation "Tp" => TensorProductAlgebra k Q (plusLabels Λ Λc j hj) ((θ + γ) + ν₀)

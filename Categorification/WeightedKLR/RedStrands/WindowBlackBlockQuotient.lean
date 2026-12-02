@@ -21,6 +21,8 @@ namespace Categorification.Stendhal.CupCap
 
 open KLR KLRAlgebra
 
+attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
+
 variable {I : Type} [DecidableEq I] {k : Type} [CommRing k]
   (Q : I → I → MvPolynomial (Fin 2) k) (Λ : Fin 0 → I →₀ ℕ) (Λc : Fin 2 → I →₀ ℕ)
   (γ η : Multiset I)

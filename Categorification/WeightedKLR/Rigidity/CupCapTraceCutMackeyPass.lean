@@ -2,7 +2,7 @@
 Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Categorification.KLR.MackeyMap
+import Categorification.KLR.MackeyIndAssoc
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutBlockPass
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutShuffle
 
@@ -54,5 +54,25 @@ theorem ψw_blockPassWord_eq_quadPerm (h : ν'' + ν''' = ν + ν')
     (isReduced_canWord _ _) (hperm.trans (wordProd_canWord _ _).symm)
   rw [hperm]
   exact (quadPerm_spec h q).1.1
+
+/-- The image under `Ξ` of a pure representative is the class of the rectangular
+passage between its top and bottom algebra factors. This is the layer formula for
+the window comparison in Webster v3, Lemma 7.19, trace half. -/
+theorem indMackeyLeftMap_tmul_blockPass (h : ν'' + ν''' = ν + ν')
+    (N : Type*) [AddCommGroup N] [Module k N] [Module (TensorKLR Q ν'' ν''') N]
+    [IsScalarTower k (TensorKLR Q ν'' ν''') N] (q : MackeyQuad ν ν' ν'' ν''')
+    {c : ℕ} (hc : q.β.card = c) (t : MackeyTop Q q) (b : MackeyBot Q q) (x : N) :
+    let r := concat Q ν ν' t * ψw (blockPassWord q.α.card q.γ.card q.β.card) * botConcat Q h b
+    let hr : r ∈ mackeyBimodFilt Q h c := by
+      simpa only [r, ψw_blockPassWord_eq_quadPerm h q] using
+        concat_mul_ψD_mul_mem (Q := Q) h q hc t b
+    indMackeyLeftMap h N q hc (BalancedTensor.tmul t (BalancedTensor.tmul b x)) =
+      indSubquotBil h N c (subquotOf h r hr) x := by
+  intro r hr
+  rw [indMackeyLeftMap_tmul, mackeyMap_tmul]
+  apply congrArg (fun z => indSubquotBil h N c z x)
+  apply subquotOf_congr
+  dsimp only [r]
+  rw [ψw_blockPassWord_eq_quadPerm h q]
 
 end Categorification.KLR.KLRAlgebra

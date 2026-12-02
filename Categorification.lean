@@ -2052,6 +2052,7 @@ import Categorification.KLR.CyclotomicGradedInduction
 import Categorification.WeightedKLR.RedStrands.Projectives
 import Categorification.WeightedKLR.RedStrands.SingleRed
 import Categorification.WeightedKLR.RedStrands.CyclotomicProjection
+import Categorification.WeightedKLR.Rigidity.LabelTwoWrapIdempotent
 import Categorification.KLR.CyclotomicGradedCharacter
 import Categorification.KLR.CyclotomicFlip
 import Categorification.KLR.CyclotomicRestrictionProjective

@@ -261,4 +261,43 @@ theorem injective_of_mono_derivedTensorHomology
 
 end BalancedHomologyMap
 
+section TensorHomology
+
+universe w u
+
+variable {A B M N P : Type u} [Ring A] [Ring B] [DG.HasDerivedCategory.{w, u} A]
+  [DG.HasDerivedCategory.{w, u} B]
+  [AddCommGroup M] [Module A M] [Module Bᵐᵒᵖ M] [SMulCommClass A Bᵐᵒᵖ M]
+  [AddCommGroup N] [Module B N] [AddCommGroup P] [Module B P]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- If the derived tensor of a module map is injective in degree zero, then so is every additive
+map of ordinary tensor products with the pure-tensor formula of the module map. -/
+theorem injective_of_mono_derivedTensorHomologyQ
+    (f : DGModuleCat.of B (InDegreeZero N) ⟶ DGModuleCat.of B (InDegreeZero P))
+    (τ : TensorProductOver B (InDegreeZero M) (InDegreeZero N) →+
+      TensorProductOver B (InDegreeZero M) (InDegreeZero P))
+    (hτ : ∀ (m : InDegreeZero M) (n : InDegreeZero N),
+      τ (TensorProductOver.tmul B m n) = TensorProductOver.tmul B m (f n))
+    (hmono : Mono ((DG.DerivedCategory.homologyFunctor ℤ 0).map
+      ((derivedTensor A B M).map (Q.map f)))) :
+    Function.Injective τ := by
+  let H := DG.DerivedCategory.homologyFunctor (A := A) ℤ 0
+  let eX := derivedTensorHomologyIsoOrdinary (A := A) (B := B) (M := M) N
+  let eY := derivedTensorHomologyIsoOrdinary (A := A) (B := B) (M := M) P
+  have hsq : H.map ((derivedTensor A B M).map (Q.map f)) ≫ eY.hom = eX.hom ≫ H.map
+      (Q.map ((DGModuleCat.tensorFunctor A (InDegreeZero M)).map f)) :=
+    derivedTensorHomologyIsoOrdinary_naturality f
+  have h₁ : Mono (eX.hom ≫ H.map
+      (Q.map ((DGModuleCat.tensorFunctor A (InDegreeZero M)).map f))) := by
+    rw [← hsq]
+    infer_instance
+  have hm : Mono (H.map (Q.map ((DGModuleCat.tensorFunctor A (InDegreeZero M)).map f))) := by
+    have h' := mono_comp (inv eX.hom) (eX.hom ≫ H.map
+      (Q.map ((DGModuleCat.tensorFunctor A (InDegreeZero M)).map f)))
+    rwa [IsIso.inv_hom_id_assoc] at h'
+  exact injective_of_mono_tensorHomologyQ (A := A) (B := B) (M := M) (N := N) (P := P) f τ hτ hm
+
+end TensorHomology
+
 end Categorification

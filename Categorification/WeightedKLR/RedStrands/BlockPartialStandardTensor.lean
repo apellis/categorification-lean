@@ -6,6 +6,7 @@ import Categorification.WeightedKLR.RedStrands.BlockKernelDerivedOrdinary
 import Categorification.WeightedKLR.RedStrands.AdjacentBlockSlide
 import Categorification.WeightedKLR.RedStrands.BraidedStandardDerived
 import DG.Module.TensorProductOverExact
+import Categorification.Algebra.DerivedTensorLayerFiltration
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -231,13 +232,8 @@ local notation "CutQuot" => BraidCutQuotient Q Λ t a b κ
 local notation "RT" X:max => TensorProductOver Uᵐᵒᵖ Rev X
 
 private def returnTensorMap {X Y : Type*} [AddCommGroup X] [Module Uᵐᵒᵖ X]
-    [AddCommGroup Y] [Module Uᵐᵒᵖ Y] (g : X →ₗ[Uᵐᵒᵖ] Y) : RT X →ₗ[Tᵐᵒᵖ] RT Y where
-  __ := TensorProductOver.map LinearMap.id g
-  map_smul' c x := by
-    have h : (TensorProductOver.map LinearMap.id g).comp (DistribSMul.toAddMonoidHom (RT X) c) =
-        (DistribSMul.toAddMonoidHom (RT Y) c).comp (TensorProductOver.map LinearMap.id g) :=
-      TensorProductOver.addHom_ext fun _ _ => rfl
-    exact DFunLike.congr_fun h x
+    [AddCommGroup Y] [Module Uᵐᵒᵖ Y] (g : X →ₗ[Uᵐᵒᵖ] Y) : RT X →ₗ[Tᵐᵒᵖ] RT Y :=
+  ordinaryTensorMap g
 
 /-- Apply the ordinary return braid to the retained-boundary quotient of the first
 braid column. Webster v3, §7.3, proof of Lemma 7.19, trace half, double-braid presentation. -/
@@ -268,6 +264,30 @@ theorem returnBraidCutMk_exact :
     Function.Exact (returnBraidCutHigherMap Q Λ t a b κ) (returnBraidCutMk Q Λ t a b κ) :=
   TensorProductOver.exact_map_id_of_surjective (M := Rev) (Upper).subtype
     (braidCutMk Q Λ t a b κ) (LinearMap.exact_subtype_mkQ Upper) (braidCutMk_surjective Q Λ t a b κ)
+
+universe w
+
+/-- If the return braid has no `Tor₁` on the retained-boundary quotient or on the
+higher-cut layers, the kernel of the actual return-braid quotient map is filtered by the
+ordinary return braids of those layers. This is the image kernel in the trace half of
+Webster v3, Lemma 7.19. -/
+theorem returnBraidCutMk_ker_hasFiltration
+    [HasDerivedCategory.{w} Uᵐᵒᵖ] [HasDerivedCategory.{w} Tᵐᵒᵖ]
+    {ι : Type*} {L : ι → ModuleCat Uᵐᵒᵖ} {n : List ι}
+    (h : ModuleFiltration.HasFiltration L n (ModuleCat.of Uᵐᵒᵖ (↥Upper)))
+    (hL : ∀ c ∈ n, CategoryTheory.Limits.IsZero ((DerivedCategory.homologyFunctor ℤ (-1)).obj
+      ((derivedTensor Tᵐᵒᵖ Uᵐᵒᵖ Rev).obj (DerivedCategory.Q.obj
+        ((degreeZeroModuleFunctor Uᵐᵒᵖ).obj (L c))))))
+    (hQuot : CategoryTheory.Limits.IsZero ((DerivedCategory.homologyFunctor ℤ (-1)).obj
+      ((derivedTensor Tᵐᵒᵖ Uᵐᵒᵖ Rev).obj (DerivedCategory.Q.obj
+        ((degreeZeroModuleFunctor Uᵐᵒᵖ).obj (ModuleCat.of Uᵐᵒᵖ CutQuot)))))) :
+    ModuleFiltration.HasFiltration (fun c => ModuleCat.of Tᵐᵒᵖ (RT (L c))) n
+      (ModuleCat.of Tᵐᵒᵖ (LinearMap.ker (returnBraidCutMk Q Λ t a b κ))) :=
+  h.ordinaryTensorKer (A := Tᵐᵒᵖ) (M := Rev)
+    (Y := ModuleCat.of Uᵐᵒᵖ Column) (Z := ModuleCat.of Uᵐᵒᵖ CutQuot)
+    (Upper).subtype (braidCutMk Q Λ t a b κ)
+    Subtype.val_injective (LinearMap.exact_subtype_mkQ Upper)
+    (braidCutMk_surjective Q Λ t a b κ) hL hQuot
 
 end ReturnBraid
 

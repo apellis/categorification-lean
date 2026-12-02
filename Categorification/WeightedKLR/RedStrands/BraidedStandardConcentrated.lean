@@ -29,6 +29,8 @@ layers has Tor concentrated in degree `0` (`isZero_derivedTensorHomology_loading
   when the single-braid column and bimodule have standard filtrations.
 * `braidCutUpper_hasRetainedRootFiltration`: the higher-cut submodule inherits the
   strictly higher tail of a column filtration separated by retained roots.
+* `returnBraidCutMk_ker_hasStandardFiltration`: its return-braid image inherits the
+  tensor filtration when `Tor₁` of the retained-boundary quotient vanishes.
 * `isZero_derivedTensorHomology_braidingBimodule`: the `Tor` part of step `p_{n+1}`.
 -/
 
@@ -83,6 +85,40 @@ theorem exists_redPerm_of_redWord {s : Seq μ} (hs : redWord s = κ) :
   · rw [Seq.redPerm_redPerm, mul_inv_cancel, Seq.redPerm_one]
 
 include hρ hQ in
+/-- A positive braid with the standardly filtered reflected coefficient of Lemma 6.12
+has no higher Tor on an individual loading standard. -/
+theorem isZero_braidingFunctor_homology_loadingStandard
+    [HasDerivedCategory.{w, 0} (C κ)] [HasDerivedCategory.{w, 0} ℤ]
+    [HasDerivedCategory.{w, 0} (C κ)ᵐᵒᵖ] {κ' : List (Fin ℓ)}
+    [HasDerivedCategory.{w, 0} (C κ')ᵐᵒᵖ]
+    (D : ModuleFiltration.OrderedStandardCovers
+      (fun s : {s : Seq μ // IsRedOrdered s} => ModuleCat.of (TensorProductAlgebra k Q (Λ ∘ σ) ν)
+        (leftStandard Q (Λ ∘ σ) s.1 s.2))
+      (fun s => seqIdem Q (Λ ∘ σ) s.1 s.2) (fun s t => StendhalLT s.1 t.1))
+    {m : List {s : Seq μ // redWord s = κ ∧ ¬ IsViolated s}}
+    (hf : HasFiltration
+      (fun s => ModuleCat.of (C κ)ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) s.val κ)) m
+      (ModuleCat.of (C κ)ᵐᵒᵖ (B κ' κ)))
+    {s : Seq μ} (hs : redWord s = κ) (n : ℤ) (hn : n ≠ 0) :
+    IsZero ((homologyFunctor (A := (C κ')ᵐᵒᵖ) ℤ n).obj
+      ((braidingFunctor.{w} k Q Λ ν κ κ').obj
+        (DG.DerivedCategory.Q.obj ((degreeZeroModuleFunctor (C κ)ᵐᵒᵖ).obj
+          (ModuleCat.of (C κ)ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) s κ)))))) := by
+  let φ := cornerFlipEquiv (Q := Q) (Λ := Λ) ν κ
+  let X := ModuleCat.of (C κ)ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) s κ)
+  have hX : HasFiltration (fun _ : Unit => X) [()] X :=
+    HasFiltration.single (LinearEquiv.refl _ _)
+  refine isZero_derivedTensorHomology_of_ringEquiv φ (OpBimodule (C κ) (B κ κ')) X n ?_
+  refine isZero_derivedTensorHomology_of_filtrations
+    (hf.of_equiv (braidingCoefficientFlipEquiv κ κ').symm)
+    (hX.restrictScalars φ.symm.toRingHom) n fun c _ _ _ => ?_
+  obtain ⟨t₀, ht₀, htc⟩ := exists_redPerm_of_redWord σ c.2.1
+  obtain ⟨s₀, hs₀, hss⟩ := exists_redPerm_of_redWord σ hs
+  have hh := isZero_derivedTensorHomology_loadingStandard hρ hQ σ D hs₀ ht₀ n hn
+  rw [htc, hss] at hh
+  exact hh
+
+include hρ hQ in
 /-- **Braiding standardly filtered modules** (Webster, arXiv:1309.3796v2, proof of Lemma 6.11,
 step `f_n → s_n`): if `B(κ', κ)` has a filtration by the right standards of the corner at
 `κ = σ ∘ (1, …, ℓ)`, then `- ⊗ᴸ B(κ, κ')` sends every module with a filtration by these
@@ -107,16 +143,11 @@ theorem isZero_braidingFunctor_homology_of_standardFiltration
     IsZero ((homologyFunctor (A := (C κ')ᵐᵒᵖ) ℤ n).obj
       ((braidingFunctor.{w} k Q Λ ν κ κ').obj
         (DG.DerivedCategory.Q.obj ((degreeZeroModuleFunctor (C κ)ᵐᵒᵖ).obj X)))) := by
-  let φ := cornerFlipEquiv (Q := Q) (Λ := Λ) ν κ
-  refine isZero_derivedTensorHomology_of_ringEquiv φ (OpBimodule (C κ) (B κ κ')) X n ?_
-  refine isZero_derivedTensorHomology_of_filtrations
-    (hf.of_equiv (braidingCoefficientFlipEquiv κ κ').symm)
-    (hX.restrictScalars φ.symm.toRingHom) n fun c _ d _ => ?_
-  obtain ⟨t, ht, htc⟩ := exists_redPerm_of_redWord σ c.2.1
-  obtain ⟨s, hs, hsd⟩ := exists_redPerm_of_redWord σ d.2.1
-  have := isZero_derivedTensorHomology_loadingStandard hρ hQ σ D hs ht n hn
-  rw [htc, hsd] at this
-  exact this
+  let : (braidingFunctor.{w} k Q Λ ν κ κ').Additive := by
+    unfold braidingFunctor derivedRightTensor
+    infer_instance
+  exact hX.isZero_derivedHomology (braidingFunctor.{w} k Q Λ ν κ κ') n fun d _ =>
+    isZero_braidingFunctor_homology_loadingStandard hρ hQ σ D hf d.2.1 n hn
 
 include hρ hQ in
 /-- Webster v3, §7.3, proof of Lemma 7.19, trace half. Two positive braids through the
@@ -187,6 +218,37 @@ theorem braidCutUpper_hasRetainedRootFiltration (t : Seq μ) (a b : Fin ℓ)
       simpa only [hcount] using hc₀u₀ r i
     exact hm _ hcm (hgt.trans_le (adjacentBlockRoot_mono (hu.trans hκ) (hc.trans hκ) htgt))
   exact violLoadingIdem_smul_violLoadingStandard_eq_zero_of_not_le hρ hQ σ hc₀ hu₀ hle x
+
+include hρ hQ in
+/-- The positive return braid preserves the upper standard layers in the image kernel of
+Webster v3, Lemma 7.19. Vanishing on the retained-boundary quotient is the extra input
+for the inclusion of the tensor of the higher-cut submodule. -/
+theorem returnBraidCutMk_ker_hasStandardFiltration
+    [HasDerivedCategory.{w, 0} (C κ)] [HasDerivedCategory.{w, 0} ℤ]
+    [HasDerivedCategory.{w, 0} (C κ)ᵐᵒᵖ]
+    {t : Seq μ} [HasDerivedCategory.{w, 0} (C (redWord t))ᵐᵒᵖ] (a b : Fin ℓ)
+    (D : ModuleFiltration.OrderedStandardCovers
+      (fun s : {s : Seq μ // IsRedOrdered s} => ModuleCat.of (TensorProductAlgebra k Q (Λ ∘ σ) ν)
+        (leftStandard Q (Λ ∘ σ) s.1 s.2))
+      (fun s => seqIdem Q (Λ ∘ σ) s.1 s.2) (fun s t => StendhalLT s.1 t.1))
+    {m : List {s : Seq μ // redWord s = κ ∧ ¬ IsViolated s}}
+    (hf : HasFiltration
+      (fun s => ModuleCat.of (C κ)ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) s.val κ)) m
+      (ModuleCat.of (C κ)ᵐᵒᵖ (B (redWord t) κ)))
+    {n : List {s : Seq μ // redWord s = κ}}
+    (h : HasFiltration
+      (fun s => ModuleCat.of (C κ)ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) s.val κ)) n
+      (ModuleCat.of (C κ)ᵐᵒᵖ (braidCutUpper Q Λ t a b κ)))
+    (hQuot : IsZero ((homologyFunctor ℤ (-1)).obj ((braidingFunctor.{w} k Q Λ ν κ (redWord t)).obj
+      (DG.DerivedCategory.Q.obj ((degreeZeroModuleFunctor (C κ)ᵐᵒᵖ).obj
+        (ModuleCat.of (C κ)ᵐᵒᵖ (BraidCutQuotient Q Λ t a b κ))))))) :
+    HasFiltration (fun s => ModuleCat.of (C (redWord t))ᵐᵒᵖ
+      (TensorProductOver (C κ)ᵐᵒᵖ (OpBimodule (C κ) (B κ (redWord t)))
+        (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) s.val κ))) n
+      (ModuleCat.of (C (redWord t))ᵐᵒᵖ (LinearMap.ker (returnBraidCutMk Q Λ t a b κ))) :=
+  returnBraidCutMk_ker_hasFiltration Q Λ t a b κ h
+    (fun s _ => isZero_braidingFunctor_homology_loadingStandard hρ hQ σ D hf s.2 (-1) (by decide))
+    hQuot
 
 include hρ hQ in
 /-- **Composites of braid bimodules have no higher `Tor`** (Webster, arXiv:1309.3796v2, proof of

@@ -84,6 +84,7 @@ import Categorification.Algebra.DerivedTensorRingEquiv
 import Categorification.Algebra.DerivedTensorTwist
 import Categorification.Algebra.FittingSummand
 import Categorification.Algebra.DerivedTensorFiltration
+import Categorification.Algebra.DerivedTensorLayerFiltration
 import Categorification.Algebra.DerivedHomologyShift
 import Categorification.Algebra.DerivedTensorOrdinaryLinear
 import Categorification.Algebra.DerivedTensorIdempotentCut

@@ -17510,6 +17510,22 @@ end NonVacuityVacuumDimBlock
 
 noncomputable section
 
+namespace NonVacuity.WebsterFundamentalBlock
+
+open Stendhal Stendhal.FundamentalCorner
+open scoped IsSimpleOrder
+
+local notation "T" => TensorProductAlgebra ℚ Q wt ({()} : Multiset Unit)
+
+/-- The middle head is a nonzero finite-length module in the block of Proposition 8.3. -/
+example : HasProjectiveDimensionLE (ModuleCat.of Tᵐᵒᵖ (rIdeal middleIdem ⧸ middleCutTrace)) 2 := by
+  have : IsSimpleModule Tᵐᵒᵖ (rIdeal middleIdem ⧸ middleCutTrace) :=
+    (middleCutTrace_eq_iff_simpleQuotient _).mp rfl
+  exact hasProjectiveDimensionLE_two_of_finiteLength _
+    (isFiniteLength_iff_isNoetherian_isArtinian.mpr ⟨inferInstance, inferInstance⟩)
+
+end NonVacuity.WebsterFundamentalBlock
+
 namespace NonVacuity.WebsterTensorProductCategorificationSl2
 
 open Categorification Categorification.Stendhal Categorification.TensorProductCategorification

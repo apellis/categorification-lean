@@ -1617,6 +1617,14 @@ minuscule tangles (Prop 8.3); the unknot for `sl₂` (Prop 8.4); independence of
 projection (Thm 8.6, Lemma 8.7); ribbon elements (Prop 8.8); minuscule duality
 (Thm 8.11). All open.
 
+For the finite homological dimension step of Proposition 8.3, every finite-length
+right module in the one-black block for two fundamental type A₁ labels over `ℚ`
+has projective dimension at most two
+(`Stendhal.FundamentalCorner.hasProjectiveDimensionLE_two_of_finiteLength`).
+For arbitrary minuscule labels the one-factor weight category equivalences, the
+highest weight argument and preservation of bounded complexes by the tangle
+functors remain to be proved.
+
 ### Phase G (optional): §9 comparisons and their inputs
 
 Optional item (maintainer, 2026-11-27): skipped for now, to be taken up only on request. It

@@ -82,21 +82,19 @@ instance violAuxiliaryGradedAlgebra : GradedAlgebra (violAuxiliaryGrade (ν := �
 
 end QuotientGrading
 
-section FigureFive
+section EdgeInversions
 
-variable {I : Type} {k : Type*} [DecidableEq I] [CommRing k]
-  {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin 2 → I →₀ ℕ} {ν : Multiset I}
+variable {I : Type} {ℓ : ℕ} {ν : Multiset I}
 
-local notation "μ" => stendhalWeight 2 ν
-local notation "m" => Multiset.card (stendhalWeight 2 ν)
-local notation "π" => ofKLR k Q Λ ν
-local notation "q" => violMk k Q Λ ν
+local notation "m" => Multiset.card (stendhalWeight ℓ ν)
 
-omit [DecidableEq I] in
-/-- The inversions of the Figure 5 permutation are the pairs formed by the leftmost strand
-with each other strand. -/
-theorem EdgeBraid.invSet_eq_erase {h0 : 0 < m} {r : Fin 2} {g : Perm (Fin m)}
-    {s t : Seq μ} (hb : EdgeBraid h0 r g s t) (ht : t.lbl ⟨0, h0⟩ = .inr r) :
+/-- Moving the leftmost red strand across the entire loading inverts its pairs with
+all other strands. This is the permutation in Figure 5 and, with three red strands,
+in the comparison diagram of Webster, arXiv:1309.3796v3, Lemma 8.7. -/
+theorem EdgeBraid.invSet_eq_erase
+    {h0 : 0 < m} {r : Fin ℓ} {g : Perm (Fin m)}
+    {s t : Seq (stendhalWeight ℓ ν)} (hb : EdgeBraid h0 r g s t)
+    (ht : t.lbl ⟨0, h0⟩ = .inr r) :
     invSet m g = (Finset.univ.erase ⟨0, h0⟩).map
       ⟨fun b => (⟨0, h0⟩, b), fun _ _ h => congrArg Prod.snd h⟩ := by
   let z : Fin m := ⟨0, h0⟩
@@ -130,6 +128,18 @@ theorem EdgeBraid.invSet_eq_erase {h0 : 0 < m} {r : Fin 2} {g : Perm (Fin m)}
     change 0 < (b : ℕ) ∧ (g b : ℕ) < m - 1
     have := b.isLt
     omega
+
+end EdgeInversions
+
+section FigureFive
+
+variable {I : Type} {k : Type*} [DecidableEq I] [CommRing k]
+  {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin 2 → I →₀ ℕ} {ν : Multiset I}
+
+local notation "μ" => stendhalWeight 2 ν
+local notation "m" => Multiset.card (stendhalWeight 2 ν)
+local notation "π" => ofKLR k Q Λ ν
+local notation "q" => violMk k Q Λ ν
 
 omit [DecidableEq I] in
 /-- The auxiliary degree of the Figure 5 diagram, for any grading datum in which the crossing

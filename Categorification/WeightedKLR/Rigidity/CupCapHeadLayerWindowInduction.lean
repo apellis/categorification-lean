@@ -218,7 +218,8 @@ theorem subsingleton_ext_windowInd (hγ : γ ≠ 0)
   let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
   let L := ModuleCat.of A (WindowCoef Q Λp (γ + η) L')
   let V := ModuleCat.of B N
-  let C := ModuleCat.of A (WindowCornerInduced Q Λ Λc γ η N)
+  let C := ModuleCat.of A
+    (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N)
   let δ : B →ₙ+* A := NonUnitalRingHomClass.toNonUnitalRingHom (blockTensorSwap Q Λ Λc γ η)
   have hWord (m : ℕ) (w : Equiv.Perm (Fin m)) :
       IsReduced m (canWord m w) ∧ wordProd m (canWord m w) = w :=

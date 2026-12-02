@@ -131,7 +131,8 @@ abbrev windowIndModule : Module A (J N) :=
 /-- Right orthogonality of induction from the Stendhal factors passes to the descended
 induction from the KLR factors. -/
 theorem isRightOrthogonal_windowInd_of_corner {L : Type} [AddCommGroup L] [Module A L]
-    (hcorner : IsRightOrthogonal A L (WindowCornerInduced Q Λ Λc γ η N)) :
+    (hcorner : IsRightOrthogonal A L
+      (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N)) :
     let _ := windowIndModule N hN hQ
     IsRightOrthogonal A L (J N) := by
   let π : D →ₐ[k] B := windowFactorQuot Q Λ Λc γ η
@@ -166,7 +167,8 @@ supported on the cap loadings, by the trace pairing on the two window corners. -
 theorem isRightOrthogonal_windowCornerCap (hγ : γ ≠ 0)
     (hL' : ∀ (w : Seq (stendhalWeight 2 (γ + η))) (v : L'), ¬ IsCapGood (γ + η) w →
       TensorProductAlgebra.mk Q Λp (γ + η) (cupMap k Q Λp (γ + η) (e w)) • v = 0) :
-    IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L') (WindowCornerInduced Q Λ Λc γ η N) := by
+    IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L')
+      (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N) := by
   classical
   let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
   exact isRightOrthogonal_inducedEndCorner (Q := Q) (Λ := Λ) (Λc := Λc)

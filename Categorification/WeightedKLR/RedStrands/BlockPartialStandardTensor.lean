@@ -38,6 +38,7 @@ noncomputable section
 namespace Categorification.Stendhal.BraidedStendhalAlgebra
 
 open CategoryTheory KLR MulOpposite DG DG.DegreeZero CornerEndomorphism
+open scoped DG.DegreeZero
 
 attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
 attribute [local instance 1200] Ring.toIntAlgebra
@@ -232,8 +233,13 @@ local notation "CutQuot" => BraidCutQuotient Q Λ t a b κ
 local notation "RT" X:max => TensorProductOver Uᵐᵒᵖ Rev X
 
 private def returnTensorMap {X Y : Type*} [AddCommGroup X] [Module Uᵐᵒᵖ X]
-    [AddCommGroup Y] [Module Uᵐᵒᵖ Y] (g : X →ₗ[Uᵐᵒᵖ] Y) : RT X →ₗ[Tᵐᵒᵖ] RT Y :=
-  ordinaryTensorMap g
+    [AddCommGroup Y] [Module Uᵐᵒᵖ Y] (g : X →ₗ[Uᵐᵒᵖ] Y) : RT X →ₗ[Tᵐᵒᵖ] RT Y where
+  __ := TensorProductOver.map LinearMap.id g
+  map_smul' c x := by
+    have h : (TensorProductOver.map LinearMap.id g).comp (DistribSMul.toAddMonoidHom (RT X) c) =
+        (DistribSMul.toAddMonoidHom (RT Y) c).comp (TensorProductOver.map LinearMap.id g) :=
+      TensorProductOver.addHom_ext fun _ _ => rfl
+    exact DFunLike.congr_fun h x
 
 /-- Apply the ordinary return braid to the retained-boundary quotient of the first
 braid column. Webster v3, §7.3, proof of Lemma 7.19, trace half, double-braid presentation. -/

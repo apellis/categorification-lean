@@ -26,8 +26,7 @@ open scoped TensorProduct
 attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
 
 variable {I : Type} [DecidableEq I] {k : Type}
-  {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin 0 → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ}
-  {γ η : Multiset I}
+  {Λ : Fin 0 → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ} {γ η : Multiset I}
 
 set_option hygiene false in
 local notation "S" => stendhalQ Q Λc
@@ -65,7 +64,8 @@ private theorem frontLoading_last_ne (hγ : γ ≠ 0) (w : Seq (stendhalWeight 2
 
 section Coefficients
 
-variable [Field k] {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λp (γ + η)) L']
+variable [Field k] {Q : I → I → MvPolynomial (Fin 2) k}
+  {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λp (γ + η)) L']
 
 /-- The right black-block corner kills coefficients supported at the cap loadings: its
 loadings end in black, while cap loadings end in `μ*`. -/
@@ -87,7 +87,7 @@ end Coefficients
 
 section Induction
 
-variable [CommRing k]
+variable [CommRing k] {Q : I → I → MvPolynomial (Fin 2) k}
 
 variable (Q Λ Λc γ η) in
 /-- Induction from the two Stendhal factors, with the black factor at the left of the window. -/
@@ -156,7 +156,8 @@ end Induction
 
 section CapOrthogonal
 
-variable [Field k] (N : Type) [AddCommGroup N] [Module k N] [Module B N]
+variable [Field k] {Q : I → I → MvPolynomial (Fin 2) k}
+  (N : Type) [AddCommGroup N] [Module k N] [Module B N]
   [IsScalarTower k B N] (hQ : KLRSymm Q)
   {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λp (γ + η)) L']
 

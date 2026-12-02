@@ -130,7 +130,7 @@ private theorem eq_zero_of_blockTrace_mul (z : Tp) (hz : z * rightEmbed 1 = z)
   rw [LinearMap.zero_apply, mul_zero, map_zero]
 
 private def frontCornerTraceDualBasis [DecidableEq (FrontGen 0 ν ν₀)] [Fintype (FrontGen 0 ν ν₀)] :
-    CornerTraceDualBasis rightEmbed leftEmbed (FrontGen 0 ν ν₀) where
+    CornerTraceDualBasis (k := k) (A := Tp) (D := B) rightEmbed leftEmbed (FrontGen 0 ν ν₀) where
   trace := τ
   right_linear x d := blockTrace_mul_rightEmbed (Λ := Λ) (Λc := Λc) hQ hρ₁ hρ₂ hρ₃ x d
   left_linear d x := blockTrace_blockTensor_mul (Λ := Λ) (Λc := Λc) hQ hρ₁ hρ₂ hρ₃ d x
@@ -154,7 +154,7 @@ theorem isRightOrthogonal_inducedFrontCorner {L : Type u} [AddCommGroup L] [Modu
     IsRightOrthogonal Tp L
       (BalancedTensor k Tp B (CornerLeftIdeal (k := k) (A := Tp) (D := B) rightEmbed) V) := by
   classical
-  letI : Fintype (FrontGen 0 ν ν₀) := Fintype.ofFinite _
+  let _ : Fintype (FrontGen 0 ν ν₀) := Fintype.ofFinite _
   exact CornerTraceDualBasis.isRightOrthogonal (V := V) (L := L)
     (frontCornerTraceDualBasis (Λ := Λ) (Λc := Λc) (ν := ν) (ν₀ := ν₀) hQ hρ₁ hρ₂ hρ₃) hL
 

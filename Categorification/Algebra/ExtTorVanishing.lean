@@ -55,7 +55,8 @@ private def complexDegreeZeroIso (X : ModuleCat.{0} R) :
 
 variable [DG.HasDerivedCategory.{0, 0} R] [DG.HasDerivedCategory.{0, 0} ℤ]
 
-private def derivedComparisonDegreeZeroIso
+/-- The DG comparison sends an ordinary module stalk to the ordinary derived stalk. -/
+def derivedComparisonDegreeZeroIso
     [_root_.HasDerivedCategory.{w} (ModuleCat.{0} R)] (X : ModuleCat.{0} R) :
     (derivedComparison R).obj (Q.obj ((degreeZeroModuleFunctor R).obj X)) ≅
       (_root_.DerivedCategory.singleFunctor (ModuleCat.{0} R) 0).obj X :=

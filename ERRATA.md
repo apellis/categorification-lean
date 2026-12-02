@@ -366,3 +366,25 @@ unshifted reading does not give `qtr_μ`), `Stendhal.CupCap.traceFunctional_coev
 **Roadmap.** Proposition 7.20, trace half, for `L_μ` without a finite resolution (`μ` not
 minuscule, e.g. `sl₂`, `μ = 2ϖ`, where `L_μ` has infinite projective dimension:
 `Stendhal.CupCap.not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two`): open.
+
+
+### 16. Proposition 8.4, the characteristic of the middle Tor calculation
+
+Locator: arXiv:1309.3796v3, §8.2, proof of Proposition 8.4, p. 85.
+
+**Printed.** After specialization along the quotient by `y₁ + y₂`, the middle complex
+has a two-dimensional group in degree zero and a one-dimensional group in each
+positive homological degree.
+
+**Correction.** The one-dimensional calculation requires characteristic different
+from two. In characteristic two the other differential, multiplication by
+`2ε` on `k[ε]/(ε²)`, also vanishes. Each middle Tor group is isomorphic to the
+dual-number module, of dimension two. The same distinction holds for the
+individual middle groups over the diagrammatic ambient algebra, by the two
+connecting isomorphisms and the higher-supported resolution.
+
+**Declarations.** `Categorification.Stendhal.LabelTwo.ambientMiddlePositiveHomology`
+and `Categorification.Stendhal.LabelTwo.actualAmbientMiddleSumHomology_of_two_eq_zero`.
+
+**Roadmap.** The comparison of the entire unknot with the exterior and middle
+terms, and the resulting signed series in characteristic two, remain open.

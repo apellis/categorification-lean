@@ -48,6 +48,58 @@ local notation "leftEmbed" => blockTensor Q Λ Λc ν ν₀
 local notation "rightEmbed" => blockTensorSwap Q Λ Λc ν ν₀
 local notation "τ" => blockTrace Q Λ Λc ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃
 
+private theorem blockTrace_mul_rightEmbed (x : Tp) (d : B) :
+    τ (x * rightEmbed d) = τ x * d := by
+  rw [blockTensorSwap_apply, blockTrace_mul_blockTensorR, tensorComm_tensorComm]
+
+private def dualWindowGen (c : FrontGen 0 ν ν₀) : Tp :=
+  (dualElt Q Λ Λc ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ c).1
+
+private def dualWindowCoord (c : FrontGen 0 ν ν₀) : Tp →ₗ[k] B :=
+  LinearMap.comp τ (LinearMap.mulRight k (frontRightGen Q Λ Λc ρ₃ c).1)
+
+include hQ hρ₁ hρ₂ hρ₃ in
+private theorem dualWindowCoord_mul (c : FrontGen 0 ν ν₀) (d : B) (y : Tp) :
+    dualWindowCoord hQ hρ₁ hρ₂ hρ₃ c (leftEmbed d * y) =
+      d * dualWindowCoord hQ hρ₁ hρ₂ hρ₃ c y := by
+  change τ ((leftEmbed d * y) * (frontRightGen Q Λ Λc ρ₃ c).1) =
+    d * τ (y * (frontRightGen Q Λ Λc ρ₃ c).1)
+  rw [mul_assoc, blockTrace_blockTensor_mul]
+
+include hQ hρ₁ hρ₂ hρ₃ in
+private theorem blockTensor_one_mul_eq_sum_dualWindow [Fintype (FrontGen 0 ν ν₀)]
+    (y : Tp) :
+    leftEmbed 1 * y = ∑ c, leftEmbed (dualWindowCoord hQ hρ₁ hρ₂ hρ₃ c y) *
+      dualWindowGen hQ hρ₁ hρ₂ hρ₃ c := by
+  classical
+  let yL := endProj Q Λ Λc ν ν₀ y
+  have hsum := congrArg Subtype.val (sum_smul_dualElt hQ hρ₁ hρ₂ hρ₃ yL)
+  rw [Submodule.coe_sum] at hsum
+  rw [show leftEmbed 1 * y = yL.1 by
+    rw [show yL.1 = (endProj Q Λ Λc ν ν₀ y).1 from rfl, endProj_apply, blockTensor_one]]
+  refine hsum.symm.trans (Finset.sum_congr rfl fun c _ => ?_)
+  rw [smul_endCorner_coe]
+  change leftEmbed (τ (yL.1 * (frontRightGen Q Λ Λc ρ₃ c).1)) * _ =
+    leftEmbed (τ (y * (frontRightGen Q Λ Λc ρ₃ c).1)) * _
+  rw [show yL.1 = (endProj Q Λ Λc ν ν₀ y).1 from rfl, endProj_apply, ← blockTensor_one,
+    mul_assoc, blockTrace_blockTensor_mul, one_mul]
+
+include hQ hρ₁ hρ₂ hρ₃ in
+private theorem exists_blockTrace_mul (G : Tp →ₗ[k] B)
+    (hG : ∀ d y, G (leftEmbed d * y) = d * G y) :
+    ∃ z : Tp, z * rightEmbed 1 = z ∧ ∀ y, τ (y * z) = G y := by
+  obtain ⟨z, ⟨hz, hzG⟩, -⟩ := existsUnique_mul_blockTrace_eq hQ hρ₁ hρ₂ hρ₃ G hG
+  exact ⟨z, by rwa [blockTensorSwap_one], hzG⟩
+
+include hQ hρ₁ hρ₂ hρ₃ in
+private theorem eq_zero_of_blockTrace_mul (z : Tp) (hz : z * rightEmbed 1 = z)
+    (hzero : ∀ y, τ (y * z) = 0) : z = 0 := by
+  have h := existsUnique_mul_blockTrace_eq hQ hρ₁ hρ₂ hρ₃ (0 : Tp →ₗ[k] B)
+    (fun d y => by rw [LinearMap.zero_apply, LinearMap.zero_apply, mul_zero])
+  rw [blockTensorSwap_one] at hz
+  refine h.unique ⟨hz, fun y => hzero y⟩ ⟨zero_mul _, fun y => ?_⟩
+  rw [LinearMap.zero_apply, mul_zero, map_zero]
+
 include ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ in
 /-- `A e_R ⊗_D V` is right orthogonal to `L` when `e_L` annihilates `L`. This is the
 opposite-corner application of the window trace in the proof of Webster, arXiv:1309.3796v3,
@@ -59,31 +111,11 @@ theorem isRightOrthogonal_inducedFrontCorner (V : Type u) [AddCommGroup V] [Modu
       (BalancedTensor k Tp B (CornerLeftIdeal (k := k) (A := Tp) (D := B) rightEmbed) V) := by
   classical
   let _ : Fintype (FrontGen 0 ν ν₀) := Fintype.ofFinite _
-  let γ (c : FrontGen 0 ν ν₀) : Tp := (dualElt Q Λ Λc ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ c).1
-  let κ (c : FrontGen 0 ν ν₀) : Tp →ₗ[k] B :=
-    τ.comp (LinearMap.mulRight k (frontRightGen Q Λ Λc ρ₃ c).1)
-  refine isRightOrthogonal_inducedCorner (ι := rightEmbed) (δ := leftEmbed) τ ?_
-    (blockTrace_blockTensor_mul hQ hρ₁ hρ₂ hρ₃) γ κ ?_ ?_ ?_ ?_ hL
-  · intro x d
-    rw [blockTensorSwap_apply, blockTrace_mul_blockTensorR, tensorComm_tensorComm]
-  · intro c d y
-    change τ ((leftEmbed d * y) * (frontRightGen Q Λ Λc ρ₃ c).1) =
-      d * τ (y * (frontRightGen Q Λ Λc ρ₃ c).1)
-    rw [mul_assoc, blockTrace_blockTensor_mul]
-  · intro y
-    have h := congrArg Subtype.val
-      (sum_smul_dualElt hQ hρ₁ hρ₂ hρ₃ (endProj Q Λ Λc ν ν₀ y))
-    simp only [Submodule.coe_sum, smul_endCorner_coe, endProj_apply, ← blockTensor_one,
-      mul_assoc, blockTrace_blockTensor_mul, one_mul] at h
-    exact h.symm
-  · intro G hG
-    obtain ⟨z, ⟨hz, hzG⟩, -⟩ := existsUnique_mul_blockTrace_eq hQ hρ₁ hρ₂ hρ₃ G hG
-    exact ⟨z, by rwa [blockTensorSwap_one], hzG⟩
-  · intro z hz hzero
-    have h := existsUnique_mul_blockTrace_eq hQ hρ₁ hρ₂ hρ₃ (0 : Tp →ₗ[k] B)
-      (fun d y => by rw [LinearMap.zero_apply, LinearMap.zero_apply, mul_zero])
-    rw [blockTensorSwap_one] at hz
-    refine h.unique ⟨hz, fun y => hzero y⟩ ⟨zero_mul _, fun y => ?_⟩
-    rw [LinearMap.zero_apply, mul_zero, map_zero]
+  exact isRightOrthogonal_inducedCorner (ι := rightEmbed) (δ := leftEmbed) τ
+    (blockTrace_mul_rightEmbed hQ hρ₁ hρ₂ hρ₃)
+    (blockTrace_blockTensor_mul hQ hρ₁ hρ₂ hρ₃)
+    (dualWindowGen hQ hρ₁ hρ₂ hρ₃) (dualWindowCoord hQ hρ₁ hρ₂ hρ₃)
+    (dualWindowCoord_mul hQ hρ₁ hρ₂ hρ₃) (blockTensor_one_mul_eq_sum_dualWindow hQ hρ₁ hρ₂ hρ₃)
+    (exists_blockTrace_mul hQ hρ₁ hρ₂ hρ₃) (eq_zero_of_blockTrace_mul hQ hρ₁ hρ₂ hρ₃) hL
 
 end Categorification.Stendhal.CupCap

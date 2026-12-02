@@ -128,30 +128,32 @@ abbrev windowIndModule : Module A (J N) :=
     (windowQuot_surjective Q Λ Λc γ η) (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1)
     N (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN)
 
+/-- Descended window induction is the module induced from the Stendhal corner, over the
+two-red Stendhal algebra. -/
+private def windowIndCornerEquiv :
+    letI := windowIndModule (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ
+    J N ≃ₗ[A] WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N :=
+  indQuotBaseChangeEquiv (I := I) (k := k) (ℓ := 2) (Q := Q) (Λ := Λc)
+    (ν := Multiset.map Sum.inl γ) (ν' := stendhalWeight 2 η) (η := γ + η)
+    (Ab := A) (Db := B) (φ := windowQuot Q Λ Λc γ η)
+    (π := windowFactorQuot Q Λ Λc γ η) (ιb := blockTensor Q Λ Λc γ η)
+    (windowWeight_eq γ η) (stendhalQ_symm (Q := Q) (Λ := Λc) hQ)
+    (mem_blackBlock_isLeft (γ := γ)) (windowQuot_surjective Q Λ Λc γ η)
+    (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1)
+    (windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η))
+    (windowRelabel_concat_stendhal (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η))
+    N hN (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN)
+
 /-- Right orthogonality of induction from the Stendhal factors passes to the descended
 induction from the KLR factors. -/
 theorem isRightOrthogonal_windowInd_of_corner {L : Type} [AddCommGroup L] [Module A L]
     (hcorner : IsRightOrthogonal A L
       (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N)) :
-    let _ := windowIndModule N hN hQ
+    letI := windowIndModule (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ
     IsRightOrthogonal A L (J N) := by
-  let π : D →ₐ[k] B := windowFactorQuot Q Λ Λc γ η
-  let ι : B →ₙₐ[k] A := blockTensor Q Λ Λc γ η
-  have hπ : Function.Surjective π :=
-    windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η)
-  have hcomp (d : D) : windowQuot Q Λ Λc γ η
-      (concatNonUnitalAlgHom S (Multiset.map Sum.inl γ) (stendhalWeight 2 η) d) = ι (π d) :=
-    windowRelabel_concat_stendhal (Λ := Λ) d
-  refine isRightOrthogonal_ind_of_baseChange (Q := Q) (Λ := Λc)
-    (ν := Multiset.map Sum.inl γ) (ν' := stendhalWeight 2 η) (Ab := A) (Db := B)
-    (φ := windowQuot Q Λ Λc γ η) (π := π) (ιb := ι)
-    (windowWeight_eq γ η) (stendhalQ_symm (Q := Q) (Λ := Λc) hQ)
-    mem_blackBlock_isLeft (windowQuot_surjective Q Λ Λc γ η)
-    (fun a => (windowQuot_eq_zero_iff Q Λ Λc γ η a).1) hπ hcomp N ?_
-    (windowFactor_e_smul N hN) (windowFactor_redDot_smul N hN) hcorner
-  intro d n
-  change windowFactorQuot Q Λ Λc γ η d • n = d • n
-  exact hN d n
+  letI := windowIndModule (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ
+  exact hcorner.of_linearEquiv
+    (windowIndCornerEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ).symm
 
 end Induction
 

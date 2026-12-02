@@ -42,10 +42,10 @@ variable {I : Type} [DecidableEq I] {k : Type u} [CommRing k]
 
 local notation "T" => StendhalAlgebra k Q Λ ν
 local notation "Tc" => StendhalAlgebra k Q Λc ν₀
-local notation "A" => StendhalAlgebra k Q (plusLabels Λ Λc 0 le_rfl) (ν + ν₀)
-local notation "D" => T ⊗[k] Tc
-local notation "ι" => blockTensor Q Λ Λc ν ν₀
-local notation "δ" => blockTensorSwap Q Λ Λc ν ν₀
+local notation "Tp" => StendhalAlgebra k Q (plusLabels Λ Λc 0 le_rfl) (ν + ν₀)
+local notation "B" => T ⊗[k] Tc
+local notation "leftEmbed" => blockTensor Q Λ Λc ν ν₀
+local notation "rightEmbed" => blockTensorSwap Q Λ Λc ν ν₀
 local notation "τ" => blockTrace Q Λ Λc ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃
 
 include ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ in
@@ -53,21 +53,21 @@ include ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ in
 opposite-corner application of the window trace in the proof of Webster, arXiv:1309.3796v3,
 §7.3, Lemma 7.19, trace half. -/
 theorem isRightOrthogonal_inducedFrontCorner (V : Type u) [AddCommGroup V] [Module k V]
-    [Module D V] [IsScalarTower k D V] {L : Type u} [AddCommGroup L] [Module A L]
-    (hL : ∀ l : L, ι 1 • l = 0) :
-    IsRightOrthogonal A L
-      (BalancedTensor k A D (CornerLeftIdeal (k := k) (A := A) (D := D) δ) V) := by
+    [Module B V] [IsScalarTower k B V] {L : Type u} [AddCommGroup L] [Module Tp L]
+    (hL : ∀ l : L, leftEmbed 1 • l = 0) :
+    IsRightOrthogonal Tp L
+      (BalancedTensor k Tp B (CornerLeftIdeal (k := k) (A := Tp) (D := B) rightEmbed) V) := by
   classical
   let _ : Fintype (FrontGen 0 ν ν₀) := Fintype.ofFinite _
-  let γ (c : FrontGen 0 ν ν₀) : A := (dualElt Q Λ Λc ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ c).1
-  let κ (c : FrontGen 0 ν ν₀) : A →ₗ[k] D :=
+  let γ (c : FrontGen 0 ν ν₀) : Tp := (dualElt Q Λ Λc ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ c).1
+  let κ (c : FrontGen 0 ν ν₀) : Tp →ₗ[k] B :=
     τ.comp (LinearMap.mulRight k (frontRightGen Q Λ Λc ρ₃ c).1)
-  refine isRightOrthogonal_inducedCorner (ι := δ) (δ := ι) τ ?_
+  refine isRightOrthogonal_inducedCorner (ι := rightEmbed) (δ := leftEmbed) τ ?_
     (blockTrace_blockTensor_mul hQ hρ₁ hρ₂ hρ₃) γ κ ?_ ?_ ?_ ?_ hL
   · intro x d
     rw [blockTensorSwap_apply, blockTrace_mul_blockTensorR, tensorComm_tensorComm]
   · intro c d y
-    change τ ((ι d * y) * (frontRightGen Q Λ Λc ρ₃ c).1) =
+    change τ ((leftEmbed d * y) * (frontRightGen Q Λ Λc ρ₃ c).1) =
       d * τ (y * (frontRightGen Q Λ Λc ρ₃ c).1)
     rw [mul_assoc, blockTrace_blockTensor_mul]
   · intro y
@@ -80,7 +80,7 @@ theorem isRightOrthogonal_inducedFrontCorner (V : Type u) [AddCommGroup V] [Modu
     obtain ⟨z, ⟨hz, hzG⟩, -⟩ := existsUnique_mul_blockTrace_eq hQ hρ₁ hρ₂ hρ₃ G hG
     exact ⟨z, by rwa [blockTensorSwap_one], hzG⟩
   · intro z hz hzero
-    have h := existsUnique_mul_blockTrace_eq hQ hρ₁ hρ₂ hρ₃ (0 : A →ₗ[k] D)
+    have h := existsUnique_mul_blockTrace_eq hQ hρ₁ hρ₂ hρ₃ (0 : Tp →ₗ[k] B)
       (fun d y => by rw [LinearMap.zero_apply, LinearMap.zero_apply, mul_zero])
     rw [blockTensorSwap_one] at hz
     refine h.unique ⟨hz, fun y => hzero y⟩ ⟨zero_mul _, fun y => ?_⟩

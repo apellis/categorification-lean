@@ -2812,6 +2812,7 @@ import Categorification.WeightedKLR.Rigidity.WeightModuleFiltration
 import Categorification.WeightedKLR.Rigidity.WeightModuleDerivedFiltration
 import Categorification.WeightedKLR.Rigidity.GradedMiddleScalarRepresentables
 import Categorification.WeightedKLR.Rigidity.FundamentalClockwiseClass
+import Categorification.WeightedKLR.Rigidity.RibbonComparisonSign
 import Categorification.WeightedKLR.Rigidity.SingleBlackExtremal
 import Categorification.WeightedKLR.Rigidity.ExtremalNorm
 import Categorification.WeightedKLR.Rigidity.ExtremalWeightRank

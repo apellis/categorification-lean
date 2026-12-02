@@ -184,7 +184,6 @@ set_option hygiene false in
 local notation "PTE" X:max => plusTensorEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (j := j)
   (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) hQ X
 
-set_option maxHeartbeats 1600000 in
 omit [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L'] in
 /-- The component at a loading of the cap Hom adjunction evaluates an actual reflected
 cap generator there. In the induced quotient this generator is the image of the
@@ -203,7 +202,6 @@ theorem capHomPlusPiEquiv_capGen (X : Type) [AddCommGroup X] [Module PF X]
     (θ := θ) (γ := γ) (ν₀ := ν₀) hQ X e (f r)).symm.trans <|
       congrArg (PTE X) ((f.map_smul e r).symm.trans (congrArg f h))
 
-set_option maxHeartbeats 1200000 in
 /-- Webster v3, §7.3, proof of Lemma 7.19, trace half. The Hom mate on a pure tensor
 with suffix diagram and coefficient map `g`, evaluated at a reflected cap generator.
 The right side is the explicit plus diagram transported by Eilenberg–Watts and
@@ -321,7 +319,6 @@ theorem cutResLoadingHomEquiv_tmul_unit (g : G) (a : TensorProductAlgebra k Q Λ
   exact congrArg (fun b : Rx => (a • kCutUnit j hj Q Λ θ γ Rx hQ b :
     KCutStd j hj Q Λ θ γ Rx hQ)) hy
 
-set_option maxHeartbeats 1000000 in
 /-- The leading quotient sends the Hom mate on a factored suffix to the class of
 the normalized plus diagram on the coefficient `g(y ⊠ v)`. In particular the window
 component is fixed before passage to the quotient. -/

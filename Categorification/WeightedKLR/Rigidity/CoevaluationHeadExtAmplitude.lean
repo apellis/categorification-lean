@@ -93,23 +93,33 @@ attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorificat
 local notation "d₂" => ([((), 2)] : List (Unit × ℕ))
 local notation "ν₂" => (expandDiv d₂ : Multiset Unit)
 local notation "Λ₂" => coevaluationLabels (fun _ => 2) sl2RootDatum 2 ν₂
-local notation "C₂" => CartanDatum.ofGraph (⊥ : SimpleGraph Unit)
+local notation "C₂" => (CartanDatum.ofGraph (⊥ : SimpleGraph Unit))
+
+variable {k : Type} [Field k] {Q : Unit → Unit → MvPolynomial (Fin 2) k}
+    (hP : IsRouquierQ C₂ Q)
+
+set_option hygiene false in
+local notation "T₂" => (TensorProductAlgebra k Q Λ₂ ν₂)ᵐᵒᵖ
+
+variable [Module.Finite k T₂]
+
+set_option hygiene false in
+local notation "𝒜₂" => oppositeGrade (tensorProductGrade
+  (stendhalGradingDatum Λ₂ hP.gradingDatum (fun i => (C₂).dot i i / 2) (dotDegree C₂ hP)) ν₂)
+
+set_option hygiene false in
+local notation "L₂" => coevaluationHeadGFin hP (fun _ => 2) sl2RootDatum 2 d₂
 
 /-- For `sl₂` and `μ = 2ϖ`, in every positive degree there is nonzero ordinary `Ext` from
 `L_μ` to a finite-dimensional graded module. This follows from the infinite projective
 dimension of Webster's label-two coevaluation head (arXiv:1309.3796v3, §8.2), using
 projective surjections of finite-dimensional graded modules. The algebra is finite over `k`
 by `tensorProductAlgebra_op_finite`. -/
-theorem exists_ext_coevaluationHead_sl₂_two_ne_zero {k : Type} [Field k]
-    {Q : Unit → Unit → MvPolynomial (Fin 2) k}
-    (hP : IsRouquierQ C₂ Q) [Module.Finite k (TensorProductAlgebra k Q Λ₂ ν₂)ᵐᵒᵖ]
-    (n : ℕ) :
-    let M := coevaluationHeadGFin hP (fun _ => 2) sl2RootDatum 2 d₂
-    ∃ N : GFin (oppositeGrade (tensorProductGrade
-      (stendhalGradingDatum Λ₂ hP.gradingDatum (fun i => C₂.dot i i / 2) (dotDegree C₂ hP)) ν₂)),
-      ∃ e : Ext (ModuleCat.of (TensorProductAlgebra k Q Λ₂ ν₂)ᵐᵒᵖ M.carrier)
-        (ModuleCat.of (TensorProductAlgebra k Q Λ₂ ν₂)ᵐᵒᵖ N.carrier) (n + 1), e ≠ 0 := by
-  dsimp only
-  exact GFin.exists_ext_ne_zero n _ (not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two hP (n + 1))
+theorem exists_ext_coevaluationHead_sl₂_two_ne_zero (n : ℕ) :
+    ∃ N : GFin 𝒜₂, ∃ e : Ext (ModuleCat.of T₂ (L₂).carrier)
+      (ModuleCat.of T₂ N.carrier) (n + 1), e ≠ 0 := by
+  have hM : ¬ HasProjectiveDimensionLT (ModuleCat.of T₂ (L₂).carrier) (n + 1) :=
+    not_hasProjectiveDimensionLT_coevaluationHead_sl₂_two hP (n + 1)
+  exact GFin.exists_ext_ne_zero (𝒜 := 𝒜₂) n L₂ hM
 
 end Categorification.Stendhal.CupCap

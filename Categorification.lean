@@ -1804,6 +1804,7 @@ import Categorification.WeightedKLR.Rigidity.SMoveTensorStandardTor
 import Categorification.WeightedKLR.Rigidity.SMoveTorAcyclicPi
 import Categorification.WeightedKLR.Rigidity.SMoveTorAssembly
 import Categorification.WeightedKLR.Rigidity.SMoveTorCoevaluation
+import Categorification.WeightedKLR.Rigidity.SMoveCoevaluationInsertion
 import Categorification.WeightedKLR.Rigidity.SMoveTorComputation
 import Categorification.WeightedKLR.Rigidity.SMoveTorDevissage
 import Categorification.WeightedKLR.Rigidity.SMoveTorOneDimensional

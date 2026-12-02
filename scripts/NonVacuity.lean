@@ -12768,6 +12768,8 @@ example := incomingLiftShortComplex_shortExact ℚ
 
 example := outgoingCokernelShortComplex_shortExact ℚ
 
+example := exteriorCoevaluationHead_coefficients ℚ
+
 local instance incomingCokernelDerivedCategory : HasDerivedCategory.{0,0}
     (TensorProductAlgebra ℚ (parameter ℚ) weights (({()} : Multiset Unit) + {()})) :=
   HasDerivedCategory.small _

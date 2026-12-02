@@ -1426,6 +1426,16 @@ proves simplicity
 (`Stendhal.labelTwoExteriorAugmentation_loading_project`,
 `Stendhal.labelTwoExteriorCokernel_span`,
 `Stendhal.labelTwoExteriorCokernel_simple`).
+Horizontal reflection of this cokernel is isomorphic, as an ungraded right
+module, to the coevaluation head of Lemma 7.3 for the divided word
+`[((), 2)]`. The exterior loading splits through the flipped divided-power
+idempotent, and the simple quotient of the wrapped projective has the cut
+trace as kernel
+(`Stendhal.LabelTwo.exteriorCoevaluationHead_iso_reflectedCokernel`).
+Under these identifications, the dotted left head in Proposition 7.13 is
+the exterior cokernel and its ordinary right dual is the right head.
+These comparisons forget the internal gradings
+(`Stendhal.LabelTwo.exteriorCoevaluationHead_coefficients`).
 The simple augmentation inherits the quotient grading from the exterior
 projective. It preserves degree under their common shift by `−1` and
 completes the exact sequence of graded diagrammatic terms

@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Categorification.WeightedKLR.RedStrands.BlockKernelDerivedOrdinary
 import Categorification.WeightedKLR.RedStrands.AdjacentBlockSlide
 import Categorification.WeightedKLR.RedStrands.BraidedStandardDerived
+import DG.Module.TensorProductOverExact
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -21,6 +22,10 @@ the diagrams through loadings of order `κ₀` with strictly higher retained roo
 The forward map multiplies. It is well defined because a diagram of the crossing bimodule
 factors through a higher loading of the top order exactly when it factors through one of the
 bottom order (`mem_blockUpperIdeal_iff`). The inverse inserts `e(t)` in the tensor.
+
+For the double-braid presentation in the trace half of Webster v3, Lemma 7.19, tensoring
+this first column quotient with the return braid gives a canonical surjection. Its kernel is
+the image of the tensor of the higher retained-boundary submodule (`returnBraidCutMk_exact`).
 -/
 
 noncomputable section
@@ -72,6 +77,55 @@ def braidCutMk : violCorner k Q Λ ν t κ →ₗ[Uᵐᵒᵖ] BraidCutQuotient Q
 
 theorem braidCutMk_surjective : Function.Surjective (braidCutMk Q Λ t a b κ) :=
   Submodule.mkQ_surjective _
+
+section ReturnBraid
+
+local notation "Rev" => OpBimodule U (braidingBimodule k Q Λ ν κ (redWord t))
+local notation "Column" => violCorner k Q Λ ν t κ
+local notation "Upper" => braidCutUpper Q Λ t a b κ
+local notation "CutQuot" => BraidCutQuotient Q Λ t a b κ
+local notation "RT" X:max => TensorProductOver Uᵐᵒᵖ Rev X
+
+private def returnTensorMap {X Y : Type*} [AddCommGroup X] [Module Uᵐᵒᵖ X]
+    [AddCommGroup Y] [Module Uᵐᵒᵖ Y] (g : X →ₗ[Uᵐᵒᵖ] Y) : RT X →ₗ[Tᵐᵒᵖ] RT Y where
+  __ := TensorProductOver.map LinearMap.id g
+  map_smul' c x := by
+    have h : (TensorProductOver.map LinearMap.id g).comp (DistribSMul.toAddMonoidHom (RT X) c) =
+        (DistribSMul.toAddMonoidHom (RT Y) c).comp (TensorProductOver.map LinearMap.id g) :=
+      TensorProductOver.addHom_ext fun _ _ => rfl
+    exact DFunLike.congr_fun h x
+
+/-- Apply the ordinary return braid to the retained-boundary quotient of the first
+braid column. Webster v3, §7.3, proof of Lemma 7.19, trace half, double-braid presentation. -/
+def returnBraidCutMk : RT Column →ₗ[Tᵐᵒᵖ] RT CutQuot :=
+  returnTensorMap Q Λ t κ (braidCutMk Q Λ t a b κ)
+
+/-- Apply the ordinary return braid to the inclusion of the higher retained-boundary
+diagrams of the first braid column. -/
+def returnBraidCutHigherMap : RT (↥Upper) →ₗ[Tᵐᵒᵖ] RT Column :=
+  returnTensorMap Q Λ t κ (Upper).subtype
+
+theorem returnBraidCutMk_surjective : Function.Surjective (returnBraidCutMk Q Λ t a b κ) := by
+  intro z
+  induction z using TensorProductOver.induction_on with
+  | zero => exact ⟨0, map_zero _⟩
+  | tmul p z =>
+    obtain ⟨x, rfl⟩ := braidCutMk_surjective Q Λ t a b κ z
+    exact ⟨TensorProductOver.tmul Uᵐᵒᵖ p x, rfl⟩
+  | add x y hx hy =>
+    obtain ⟨x', rfl⟩ := hx
+    obtain ⟨y', rfl⟩ := hy
+    exact ⟨x' + y', map_add _ _ _⟩
+
+/-- The kernel of the return-braid quotient is the image of the higher-cut tensor.
+This is the ordinary tensor sequence at the return crossing in the double-braid
+presentation of Webster v3, Lemma 7.19. -/
+theorem returnBraidCutMk_exact :
+    Function.Exact (returnBraidCutHigherMap Q Λ t a b κ) (returnBraidCutMk Q Λ t a b κ) :=
+  TensorProductOver.exact_map_id_of_surjective (M := Rev) (Upper).subtype
+    (braidCutMk Q Λ t a b κ) (LinearMap.exact_subtype_mkQ Upper) (braidCutMk_surjective Q Λ t a b κ)
+
+end ReturnBraid
 
 instance : AddCommGroup P := Submodule.addCommGroup P
 instance : Module Tᵐᵒᵖ P := Submodule.module P

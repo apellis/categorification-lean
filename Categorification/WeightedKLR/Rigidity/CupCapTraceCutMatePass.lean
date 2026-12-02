@@ -261,7 +261,7 @@ theorem plusTensorEquiv_postMap_kappaRight_unit (g : G) (a : Tp) (y : Dc) (v : L
   change ewEquiv F hF _ (DG.TensorProductOver.map LinearMap.id f.hom
     (kappaRight j hj Q Λ Λc θ γ ν₀ hQ L' (U y v))) = _
   rw [← ewEquiv_natural]
-  change (F.map f).hom (ewEquiv F hF _ ((ewEquiv F hF _).symm
+  change ((F).map f).hom (ewEquiv F hF _ ((ewEquiv F hF _).symm
     ((kappaSpEquivOf j hj Q Λ Λc θ γ ν₀ hQ L' _ (kbWrapEquiv j hj Q Λ Λc θ γ ν₀ L')).symm
       (U y v)))) = _
   rw [LinearEquiv.apply_symm_apply]

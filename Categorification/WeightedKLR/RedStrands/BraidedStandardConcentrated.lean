@@ -5,6 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Categorification.Algebra.DerivedTensorRingEquiv
 import Categorification.WeightedKLR.RedStrands.BraidedStandardDerived
 import Categorification.WeightedKLR.RedStrands.BraidedStandardTor
+import Categorification.WeightedKLR.RedStrands.BlockPartialStandardTensor
+import Categorification.WeightedKLR.RedStrands.StandardPartialKernel
 
 /-!
 # Braiding functors on standardly filtered modules
@@ -25,6 +27,8 @@ layers has Tor concentrated in degree `0` (`isZero_derivedTensorHomology_loading
 * `isZero_doubleBraidingFunctor_loadingProjective_homology`: the domain of the
   double-braid presentation in the trace half of Lemma 7.19 is concentrated in degree zero
   when the single-braid column and bimodule have standard filtrations.
+* `braidCutUpper_hasRetainedRootFiltration`: the higher-cut submodule inherits the
+  strictly higher tail of a column filtration separated by retained roots.
 * `isZero_derivedTensorHomology_braidingBimodule`: the `Tor` part of step `p_{n+1}`.
 -/
 
@@ -145,6 +149,44 @@ theorem isZero_doubleBraidingFunctor_loadingProjective_homology
   let e := braidingFunctorObjLoadingProjectiveIso (k := k) (Q := Q) (Λ := Λ) (κ := κ) hs
   have hz := isZero_braidingFunctor_homology_of_standardFiltration hρ hQ σ D hf hX n hn
   exact hz.of_iso ((homologyFunctor (A := (C (List.finRange ℓ))ᵐᵒᵖ) ℤ n).mapIso (F.mapIso e))
+
+include hρ hQ in
+/-- Webster v3, Lemma 7.19, trace half, using the retained-root order of Lemma 6.9.
+If the labels of a loading-standard filtration of the first braid column are separated at
+the retained root of `t`, the higher-cut submodule inherits the strictly higher tail.
+The route input is the existence of a column filtration with this ordering of its labels. -/
+theorem braidCutUpper_hasRetainedRootFiltration (t : Seq μ) (a b : Fin ℓ)
+    {left right : List (Fin ℓ)} (hκ : κ = left ++ a :: b :: right)
+    {m n : List {u : Seq μ // redWord u = κ}}
+    (h : HasFiltration
+      (fun u => ModuleCat.of (C κ)ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) u.1 κ))
+      (m ++ n) (ModuleCat.of (C κ)ᵐᵒᵖ (violCorner k Q Λ ν t κ)))
+    (hm : ∀ u ∈ m, ¬ adjacentBlockRoot a b t < adjacentBlockRoot a b u.1)
+    (hn : ∀ u ∈ n, adjacentBlockRoot a b t < adjacentBlockRoot a b u.1) :
+    HasFiltration
+      (fun u => ModuleCat.of (C κ)ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) u.1 κ)) n
+      (ModuleCat.of (C κ)ᵐᵒᵖ (braidCutUpper Q Λ t a b κ)) := by
+  refine braidCutUpper_hasStandardFiltration Q Λ t a b κ h ?_ hn
+  rintro ⟨c, hc⟩ hcm _ ⟨u, hu, hgt, rfl⟩ x
+  obtain ⟨c₀, hc₀, ec⟩ := exists_redPerm_of_redWord σ hc
+  obtain ⟨u₀, hu₀, eu⟩ := exists_redPerm_of_redWord σ hu
+  subst c
+  subst u
+  have hcount (s : Seq μ) (r : Fin ℓ) (i : I) :
+      blackCount (Seq.redPerm σ s) (σ r) i = blackCount s r i := by
+    have hl (d : Fin (Multiset.card μ)) : (Seq.redPerm σ s).lbl d = .inl i ↔ s.lbl d = .inl i := by
+      cases hd : s.lbl d <;> simp [hd]
+    have hr (d : Fin (Multiset.card μ)) : (Seq.redPerm σ s).lbl d = .inr (σ r) ↔ s.lbl d = .inr r := by
+      cases hd : s.lbl d <;> simp [hd, σ.injective.eq_iff]
+    simp only [blackCount, hl, hr]
+  have hle : ¬ StendhalLE u₀ c₀ := by
+    intro hc₀u₀
+    have htgt : StendhalLE (Seq.redPerm σ u₀) (Seq.redPerm σ c₀) := by
+      intro r i
+      obtain ⟨r, rfl⟩ := σ.surjective r
+      simpa only [hcount] using hc₀u₀ r i
+    exact hm _ hcm (hgt.trans_le (adjacentBlockRoot_mono (hu.trans hκ) (hc.trans hκ) htgt))
+  exact violLoadingIdem_smul_violLoadingStandard_eq_zero_of_not_le hρ hQ σ hc₀ hu₀ hle x
 
 include hρ hQ in
 /-- **Composites of braid bimodules have no higher `Tor`** (Webster, arXiv:1309.3796v2, proof of

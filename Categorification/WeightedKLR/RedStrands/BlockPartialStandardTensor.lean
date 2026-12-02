@@ -23,6 +23,10 @@ The forward map multiplies. It is well defined because a diagram of the crossing
 factors through a higher loading of the top order exactly when it factors through one of the
 bottom order (`mem_blockUpperIdeal_iff`). The inverse inserts `e(t)` in the tensor.
 
+The higher-cut submodule is the idempotent trace on the first braid column. A column
+filtration with an annihilated prefix and a generated tail gives a filtration of this
+submodule (`braidCutUpper_hasFiltration`).
+
 For the double-braid presentation in the trace half of Webster v3, Lemma 7.19, tensoring
 this first column quotient with the return braid gives a canonical surjection. Its kernel is
 the image of the tensor of the higher retained-boundary submodule (`returnBraidCutMk_exact`).
@@ -61,6 +65,146 @@ def braidCutUpper : Submodule Uᵐᵒᵖ (violCorner k Q Λ ν t κ) where
   smul_mem' u y hy := by
     change y.1 * u.unop.1 ∈ J κ
     exact TwoSidedIdeal.mul_mem_right _ _ _ hy
+
+section HigherCutTrace
+
+local notation "Column" => violCorner k Q Λ ν t κ
+local notation:max "load" u:arg => mk (ofKLR k Q Λ ν (KLRAlgebra.e u))
+
+/-- The target-order idempotents at strictly higher retained roots of the first braid column. -/
+def braidCutHigherIdempotents : Set Uᵐᵒᵖ :=
+  {e | ∃ (u : Seq (stendhalWeight ℓ ν)) (hu : redWord u = κ),
+    adjacentBlockRoot a b t < adjacentBlockRoot a b u ∧
+      e = op (orderedLoadingIdemAt Q Λ κ u hu)}
+
+private theorem braidCutHigherIdempotent (e : Uᵐᵒᵖ)
+    (he : e ∈ braidCutHigherIdempotents Q Λ t a b κ) : IsIdempotentElem e := by
+  obtain ⟨u, hu, _, rfl⟩ := he
+  change op (orderedLoadingIdemAt Q Λ κ u hu * orderedLoadingIdemAt Q Λ κ u hu) =
+    op (orderedLoadingIdemAt Q Λ κ u hu)
+  congr 1
+  apply Subtype.ext
+  change load u * load u = load u
+  rw [← map_mul, ← map_mul, KLRAlgebra.e_mul_self]
+
+/-- Webster v3, proof of Lemma 7.19, trace half, using the retained-order ideal of
+Lemma 6.9. The higher cut of a braid column is the trace of the higher target-order
+loading idempotents on the column. -/
+theorem braidCutUpper_eq_idempotentTrace :
+    braidCutUpper Q Λ t a b κ = ModuleFiltration.idempotentTrace
+      (braidCutHigherIdempotents Q Λ t a b κ) (ModuleCat.of Uᵐᵒᵖ Column) := by
+  let G := ModuleFiltration.idempotentTrace
+    (braidCutHigherIdempotents Q Λ t a b κ) (ModuleCat.of Uᵐᵒᵖ Column)
+  change braidCutUpper Q Λ t a b κ = G
+  have hleft : pt * pt = pt := by rw [← map_mul, ← map_mul, KLRAlgebra.e_mul_self]
+  have hright : E κ * E κ = E κ := (isIdempotentElem_violMk_redProj k Q Λ ν κ).eq
+  let cut : V →+ Column :=
+    { toFun := fun z => ⟨pt * z * E κ, mem_violCorner_iff.2 ⟨by
+        rw [← mul_assoc, ← mul_assoc, hleft], by rw [mul_assoc, hright]⟩⟩
+      map_zero' := Subtype.ext (show pt * 0 * E κ = 0 by rw [mul_zero, zero_mul])
+      map_add' := fun x y => Subtype.ext
+        (show pt * (x + y) * E κ = pt * x * E κ + pt * y * E κ by rw [mul_add, add_mul]) }
+  apply le_antisymm
+  · intro x hx
+    change x.1 ∈ J κ at hx
+    have step (v : V) (hv : v ∈ J κ) : ∀ z w, cut (z * v * w) ∈ G := by
+      induction hv using TwoSidedIdeal.span_induction with
+      | mem v hv =>
+        obtain ⟨u, hu, hgt, rfl⟩ := hv
+        intro z w
+        let d : U := ⟨E κ * w * E κ, w, rfl⟩
+        let e : Uᵐᵒᵖ := op (orderedLoadingIdemAt Q Λ κ u hu)
+        have hel : E κ * load u = load u := by
+          rw [← map_mul, redProj_mul_e, ite_eq_left hu]
+        have her : load u * E κ = load u := by
+          rw [← map_mul, e_mul_redProj, ite_eq_left hu]
+        have he : e ∈ braidCutHigherIdempotents Q Λ t a b κ := ⟨u, hu, hgt, rfl⟩
+        have hcut : cut (z * load u * w) = op d • (e • cut z) := by
+          apply Subtype.ext
+          change pt * (z * load u * w) * E κ = (pt * z * E κ * load u) * (E κ * w * E κ)
+          calc
+            _ = ((pt * z) * load u) * (w * E κ) := by simp only [mul_assoc]
+            _ = (((pt * z) * (E κ * load u)) * E κ) * (w * E κ) := by
+              rw [hel, mul_assoc (pt * z) (load u) (E κ), her]
+            _ = _ := by simp only [mul_assoc]
+        rw [hcut]
+        exact G.smul_mem _ (Submodule.subset_span ⟨e, he, cut z, rfl⟩)
+      | zero => intro z w; simpa only [mul_zero, zero_mul, map_zero] using G.zero_mem
+      | add x y _ _ hx hy =>
+        intro z w
+        rw [mul_add, add_mul, map_add]
+        exact G.add_mem (hx z w) (hy z w)
+      | neg x _ hx =>
+        intro z w
+        rw [mul_neg, neg_mul, map_neg]
+        exact G.neg_mem (hx z w)
+      | left_absorb z x _ hx =>
+        intro u w
+        simpa only [mul_assoc] using hx (u * z) w
+      | right_absorb z x _ hx =>
+        intro u w
+        simpa only [mul_assoc] using hx u (z * w)
+    have hcut : cut x.1 = x := Subtype.ext (by
+      change pt * x.1 * E κ = x.1
+      rw [(mem_violCorner_iff.1 x.2).1, (mem_violCorner_iff.1 x.2).2])
+    have hh : cut x.1 ∈ G := by simpa only [one_mul, mul_one] using step x.1 hx 1 1
+    exact hcut ▸ hh
+  · apply Submodule.span_le.2
+    rintro _ ⟨_, ⟨u, hu, hgt, rfl⟩, x, rfl⟩
+    change x.1 * load u ∈ J κ
+    exact (J κ).mul_mem_left _ _ (TwoSidedIdeal.subset_span ⟨u, hu, hgt, rfl⟩)
+
+/-- The higher-cut submodule inherits the tail of a braid-column filtration when
+the selected idempotents kill the prefix and generate every tail layer. The separation
+of the column filtration is the route input for the trace half of Webster v3, Lemma 7.19. -/
+theorem braidCutUpper_hasFiltration {ι : Type*} {L : ι → ModuleCat Uᵐᵒᵖ} {m n : List ι}
+    (h : ModuleFiltration.HasFiltration L (m ++ n) (ModuleCat.of Uᵐᵒᵖ Column))
+    (hkill : ∀ c ∈ m, ∀ e ∈ braidCutHigherIdempotents Q Λ t a b κ, ∀ x : L c, e • x = 0)
+    (hgen : ∀ c ∈ n, ModuleFiltration.idempotentTrace (braidCutHigherIdempotents Q Λ t a b κ) (L c) = ⊤) :
+    ModuleFiltration.HasFiltration L n (ModuleCat.of Uᵐᵒᵖ (braidCutUpper Q Λ t a b κ)) := by
+  have htrace := h.idempotentTrace (braidCutHigherIdempotents Q Λ t a b κ)
+    (braidCutHigherIdempotent Q Λ t a b κ) hkill hgen
+  exact htrace.of_equiv (LinearEquiv.ofEq _ _ (braidCutUpper_eq_idempotentTrace Q Λ t a b κ).symm)
+
+private theorem braidCutHigherStandard_trace_eq_top {u : Seq (stendhalWeight ℓ ν)}
+    (hu : redWord u = κ) (hgt : adjacentBlockRoot a b t < adjacentBlockRoot a b u) :
+    ModuleFiltration.idempotentTrace (braidCutHigherIdempotents Q Λ t a b κ)
+      (ModuleCat.of Uᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) u κ)) = ⊤ := by
+  let e := orderedLoadingIdemAt Q Λ κ u hu
+  let f := (violStandardUpper (k := k) (Q := Q) (Λ := Λ) u κ).mkQ
+  have hleft : load u * load u = load u := by rw [← map_mul, ← map_mul, KLRAlgebra.e_mul_self]
+  have hright : load u * E κ = load u := by rw [← map_mul, e_mul_redProj, ite_eq_left hu]
+  let g : violCorner k Q Λ ν u κ := ⟨load u, mem_violCorner_iff.2 ⟨hleft, hright⟩⟩
+  have hfix : op e • g = g := Subtype.ext hleft
+  refine top_unique fun z _ => ?_
+  obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective (violStandardUpper (k := k) (Q := Q) (Λ := Λ) u κ) z
+  have hx := mem_violCorner_iff.1 x.2
+  let d : U := ⟨x.1, (Subsemigroup.mem_corner_iff (isIdempotentElem_violMk_redProj k Q Λ ν κ)).2
+    ⟨by rw [← hx.1, ← mul_assoc, ← map_mul, redProj_mul_e, ite_eq_left hu], hx.2⟩⟩
+  have hd : op d • g = x := Subtype.ext hx.1
+  have hf : f x = op d • f g := (congrArg f hd.symm).trans (f.map_smul _ _)
+  have he : op e ∈ braidCutHigherIdempotents Q Λ t a b κ := ⟨u, hu, hgt, rfl⟩
+  have hg : f g = op e • f g := (congrArg f hfix.symm).trans (f.map_smul _ _)
+  exact hf.symm ▸ Submodule.smul_mem _ (op d) (Submodule.subset_span ⟨op e, he, f g, hg⟩)
+
+/-- In a column filtration by loading standards, a tail labelled by strictly higher retained
+roots is generated by the selected idempotents. The remaining route input is that those
+idempotents annihilate the preceding layers. -/
+theorem braidCutUpper_hasStandardFiltration
+    {m n : List {u : Seq (stendhalWeight ℓ ν) // redWord u = κ}}
+    (h : ModuleFiltration.HasFiltration
+      (fun u => ModuleCat.of Uᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) u.1 κ))
+      (m ++ n) (ModuleCat.of Uᵐᵒᵖ Column))
+    (hkill : ∀ u ∈ m, ∀ e ∈ braidCutHigherIdempotents Q Λ t a b κ,
+      ∀ x : ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) u.1 κ, e • x = 0)
+    (hgt : ∀ u ∈ n, adjacentBlockRoot a b t < adjacentBlockRoot a b u.1) :
+    ModuleFiltration.HasFiltration
+      (fun u => ModuleCat.of Uᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) u.1 κ))
+      n (ModuleCat.of Uᵐᵒᵖ (braidCutUpper Q Λ t a b κ)) :=
+  braidCutUpper_hasFiltration Q Λ t a b κ h hkill
+    (fun u hu => braidCutHigherStandard_trace_eq_top Q Λ t a b κ u.2 (hgt u hu))
+
+end HigherCutTrace
 
 /-- The cut `e(t) V e_κ` modulo the diagrams through higher loadings of order `κ`. -/
 def BraidCutQuotient : Type _ := violCorner k Q Λ ν t κ ⧸ braidCutUpper Q Λ t a b κ

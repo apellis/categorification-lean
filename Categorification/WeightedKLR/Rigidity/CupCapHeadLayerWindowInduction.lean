@@ -169,6 +169,54 @@ end Induction
 
 section CapOrthogonal
 
+open CategoryTheory CategoryTheory.Abelian
+
+private theorem subsingleton_ext_of_iso_target {R : Type} [Ring R] {L X Y : ModuleCat R}
+    (e : X ≅ Y) (n : ℕ) (h : Subsingleton (Ext L Y n)) : Subsingleton (Ext L X n) :=
+  @Function.Injective.subsingleton _ _ _ (AddCommGrpCat.injective_of_mono
+    ((extFunctorObj L n).mapIso e).hom) h
+
+section CornerExt
+
+variable [Field k] {Q : I → I → MvPolynomial (Fin 2) k}
+
+variable (Q Λ Λc γ η) in
+private def windowOppositeCorner : B →ₙ+* A :=
+  NonUnitalRingHomClass.toNonUnitalRingHom (blockTensorSwap Q Λ Λc γ η)
+
+private theorem canWord_spec (m : ℕ) (w : Equiv.Perm (Fin m)) :
+    IsReduced m (canWord m w) ∧ wordProd m (canWord m w) = w :=
+  ⟨isReduced_canWord m w, wordProd_canWord m w⟩
+
+variable [frontDec : DecidableEq (FrontGen 0 γ η)] (hQ : KLRSymm Q)
+
+private def windowFrontCoord : FrontGen 0 γ η → A →+ B :=
+  fun i => (flipFrontCoord Q Λ Λc (canWord _) hQ (canWord_spec _) (canWord_spec _)
+    (canWord_spec _) i).toAddMonoidHom
+
+private theorem windowFrontCoord_mul (i : FrontGen 0 γ η) (b : B) (y : A) :
+    windowFrontCoord (Λ := Λ) (Λc := Λc) hQ i (windowOppositeCorner Q Λ Λc γ η b * y) =
+      b * windowFrontCoord (Λ := Λ) (Λc := Λc) hQ i y :=
+  flipFrontCoord_blockTensorSwap_mul hQ (canWord_spec _) (canWord_spec _) (canWord_spec _) i b y
+
+variable [frontFintype : Fintype (FrontGen 0 γ η)]
+
+private theorem windowFrontCoord_sum (y : A) :
+    windowOppositeCorner Q Λ Λc γ η 1 * y = ∑ i : FrontGen 0 γ η,
+      windowOppositeCorner Q Λ Λc γ η (windowFrontCoord hQ i y) *
+        genEltF Q Λ Λc (canWord _) i :=
+  blockTensorSwap_one_mul_eq_sum hQ (canWord_spec _) (canWord_spec _) (canWord_spec _) y
+
+include hQ frontDec frontFintype in
+private theorem subsingleton_ext_windowCoind (L : ModuleCat A) (V : ModuleCat B)
+    (hL : ∀ x : L, windowOppositeCorner Q Λ Λc γ η 1 • x = 0) (n : ℕ) :
+    Subsingleton (Ext L ((CornerCoindAlong.functor (windowOppositeCorner Q Λ Λc γ η)).obj V) n) :=
+  CornerCoindAlong.subsingleton_ext (windowOppositeCorner Q Λ Λc γ η)
+    (genEltF Q Λ Λc (canWord _)) (windowFrontCoord hQ) (windowFrontCoord_mul hQ)
+    (windowFrontCoord_sum hQ) L V hL n
+
+end CornerExt
+
 variable [Field k] {Q : I → I → MvPolynomial (Fin 2) k}
   (N : Type) [AddCommGroup N] [Module k N] [Module B N]
   [IsScalarTower k B N] (hQ : KLRSymm Q)
@@ -191,6 +239,31 @@ theorem isRightOrthogonal_windowCornerCap (hγ : γ ≠ 0)
     (fun w => ⟨isReduced_canWord _ w, wordProd_canWord _ w⟩) N
     (blockTensorR_one_smul_windowCoef hγ hL')
 
+private def windowCornerCoindIso :
+    ModuleCat.of A (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N) ≅
+      (CornerCoindAlong.functor (windowOppositeCorner Q Λ Λc γ η)).obj (ModuleCat.of B N) := by
+  classical
+  let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
+  exact (inducedEndCornerEquiv Q Λ Λc (canWord _) (canWord _) hQ
+    (canWord_spec _) (canWord_spec _) (canWord_spec _) N).toModuleIso
+
+include hQ in
+private theorem subsingleton_ext_windowCornerCap (hγ : γ ≠ 0)
+    (hL' : ∀ (w : Seq (stendhalWeight 2 (γ + η))) (v : L'), ¬ IsCapGood (γ + η) w →
+      TensorProductAlgebra.mk Q Λp (γ + η) (cupMap k Q Λp (γ + η) (e w)) • v = 0)
+    (n : ℕ) :
+    Subsingleton (Ext (ModuleCat.of A (WindowCoef Q Λp (γ + η) L')) (ModuleCat.of A
+      (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N)) n) := by
+  classical
+  let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
+  let L := ModuleCat.of A (WindowCoef Q Λp (γ + η) L')
+  have hL (x : L) : windowOppositeCorner Q Λ Λc γ η 1 • x = 0 := by
+    change blockTensorSwap Q Λ Λc γ η 1 • x = 0
+    rw [blockTensorSwap_one]
+    exact blockTensorR_one_smul_windowCoef hγ hL' x
+  exact subsingleton_ext_of_iso_target (windowCornerCoindIso N hQ) n
+    (subsingleton_ext_windowCoind hQ L (ModuleCat.of B N) hL n)
+
 variable [Module D N] [IsScalarTower k D N]
   (hN : ∀ (d : D) (n : N), windowFactorQuot Q Λ Λc γ η d • n = d • n)
 
@@ -203,7 +276,13 @@ theorem isRightOrthogonal_windowInd (hγ : γ ≠ 0)
     IsRightOrthogonal A (WindowCoef Q Λp (γ + η) L') (J N) :=
   isRightOrthogonal_windowInd_of_corner N hN hQ (isRightOrthogonal_windowCornerCap N hQ hγ hL')
 
-open CategoryTheory CategoryTheory.Abelian in
+private def windowIndCornerIso :
+    let _ := windowIndModule N hN hQ
+    ModuleCat.of A (J N) ≅
+      ModuleCat.of A (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N) := by
+  let _ := windowIndModule N hN hQ
+  exact (windowIndCornerEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ).toModuleIso
+
 /-- All Ext groups from the cap coefficients to an induced window term with a nonempty left
 black block vanish over the Stendhal quotient. This is the window calculation for the trace
 half of Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19. -/
@@ -213,39 +292,9 @@ theorem subsingleton_ext_windowInd (hγ : γ ≠ 0)
     (n : ℕ) :
     let _ := windowIndModule N hN hQ
     Subsingleton (Ext (ModuleCat.of A (WindowCoef Q Λp (γ + η) L')) (ModuleCat.of A (J N)) n) := by
-  classical
   let _ := windowIndModule N hN hQ
-  let _ : Fintype (FrontGen 0 γ η) := Fintype.ofFinite _
-  let L := ModuleCat.of A (WindowCoef Q Λp (γ + η) L')
-  let V := ModuleCat.of B N
-  let C := ModuleCat.of A
-    (WindowCornerInduced (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N)
-  let δ : B →ₙ+* A := NonUnitalRingHomClass.toNonUnitalRingHom (blockTensorSwap Q Λ Λc γ η)
-  have hWord (m : ℕ) (w : Equiv.Perm (Fin m)) :
-      IsReduced m (canWord m w) ∧ wordProd m (canWord m w) = w :=
-    ⟨isReduced_canWord m w, wordProd_canWord m w⟩
-  let coord : FrontGen 0 γ η → A →ₗ[k] B :=
-    flipFrontCoord Q Λ Λc (canWord _) hQ (hWord _) (hWord _) (hWord _)
-  let gen : FrontGen 0 γ η → A := genEltF Q Λ Λc (canWord _)
-  have hcoord (i : FrontGen 0 γ η) (b : B) (y : A) :
-      coord i (δ b * y) = b * coord i y :=
-    flipFrontCoord_blockTensorSwap_mul hQ (hWord _) (hWord _) (hWord _) i b y
-  have hsum (y : A) : δ 1 * y = ∑ i, δ (coord i y) * gen i :=
-    blockTensorSwap_one_mul_eq_sum hQ (hWord _) (hWord _) (hWord _) y
-  have hδ (x : L) : δ 1 • x = 0 := by
-    change blockTensorSwap Q Λ Λc γ η 1 • x = 0
-    rw [blockTensorSwap_one]
-    exact blockTensorR_one_smul_windowCoef hγ hL' x
-  have hExt : Subsingleton (Ext L ((CornerCoindAlong.functor δ).obj V) n) :=
-    CornerCoindAlong.subsingleton_ext δ gen (fun i => (coord i).toAddMonoidHom)
-      hcoord hsum L V hδ n
-  let traceIso : C ≅ (CornerCoindAlong.functor δ).obj V :=
-    (inducedEndCornerEquiv Q Λ Λc (canWord _) (canWord _) hQ
-      (hWord _) (hWord _) (hWord _) N).toModuleIso
-  let baseIso : ModuleCat.of A (J N) ≅ C :=
-    (windowIndCornerEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η) N hN hQ).toModuleIso
-  let e := (extFunctorObj L n).mapIso (baseIso ≪≫ traceIso)
-  exact @Function.Injective.subsingleton _ _ _ (AddCommGrpCat.injective_of_mono e.hom) hExt
+  exact subsingleton_ext_of_iso_target (windowIndCornerIso N hN hQ) n
+    (subsingleton_ext_windowCornerCap N hQ hγ hL' n)
 
 end CapOrthogonal
 

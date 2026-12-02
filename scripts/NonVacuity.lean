@@ -15397,6 +15397,13 @@ private abbrev Y := zeroGFin (tensorProductGrade
 example := middleDotGFin Λ C rouquierZero _ Λ₀ hΛ
   (coevaluationHeadGFin rouquierZero (fun _ => 2) datum 2 dw₀)
 
+/-- The completed vacuum trace applies to the head at `μ = 2ϖ`. -/
+example :=
+  let h := exists_upResolution_coevaluationHead_rankOne rouquierZero (fun _ => 2) datum 2 dw₀
+  homSeries_coevaluationHead_eq_quantumTrace rouquierZero (fun _ => 2) datum 2
+    dominantTwo regular P' weight dominant matchWeight [()] reduced longest regular wt₂ hwt₂
+    (wt₂ 0) hm₂ rfl hwt₁₂ (Classical.choice (Classical.choose_spec h))
+
 /-- The red labels `(ϖ)` of `λ`. -/
 private abbrev Λm : Fin (0 + (0 + 1)) → Unit →₀ ℕ := fun _ => Finsupp.single () 1
 

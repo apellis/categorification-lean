@@ -17619,6 +17619,13 @@ example := cutInputNestedLayerEquiv parameters labels strand strand
   (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
   rfl symmetric 0 0
 
+example := cutInputOrderedWindow_eq_zero_iff parameters labels strand strand
+  (cutFactorAlgebra parameters labels strand strand) ⟨cutBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
+  rfl rfl ⟨windowBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (windowBlocks.α + windowBlocks.β))))
+  shufOne symmetric
+
 end NonVacuity.WebsterMackeyWindowShuffle
 
 end

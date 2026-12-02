@@ -25,6 +25,28 @@ attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorificat
 
 universe u
 
+private structure CornerTraceDualBasis {k A D : Type u} [CommRing k] [Ring A] [Algebra k A]
+    [Ring D] [Algebra k D] (ι δ : D →ₙₐ[k] A) (J : Type) [Fintype J] where
+  trace : A →ₗ[k] D
+  right_linear (x : A) (d : D) : trace (x * ι d) = trace x * d
+  left_linear (d : D) (x : A) : trace (δ d * x) = d * trace x
+  gen : J → A
+  coord : J → A →ₗ[k] D
+  coord_left_linear (j : J) (d : D) (y : A) : coord j (δ d * y) = d * coord j y
+  reconstruct (y : A) : δ 1 * y = ∑ j, δ (coord j y) * gen j
+  represents (G : A →ₗ[k] D) (hG : ∀ d y, G (δ d * y) = d * G y) :
+    ∃ z : A, z * ι 1 = z ∧ ∀ y, trace (y * z) = G y
+  separates (z : A) (hz : z * ι 1 = z) (hzero : ∀ y, trace (y * z) = 0) : z = 0
+
+private theorem CornerTraceDualBasis.isRightOrthogonal {k A D : Type u} [CommRing k] [Ring A]
+    [Algebra k A] [Ring D] [Algebra k D] {ι δ : D →ₙₐ[k] A} {J : Type} [Fintype J]
+    (basis : CornerTraceDualBasis ι δ J) {V L : Type u} [AddCommGroup V] [Module k V]
+    [Module D V] [IsScalarTower k D V] [AddCommGroup L] [Module A L]
+    (hL : ∀ l : L, δ 1 • l = 0) :
+    IsRightOrthogonal A L (BalancedTensor k A D (CornerLeftIdeal ι) V) :=
+  isRightOrthogonal_inducedCorner basis.trace basis.right_linear basis.left_linear basis.gen
+    basis.coord basis.coord_left_linear basis.reconstruct basis.represents basis.separates hL
+
 variable {I : Type} [DecidableEq I] {k : Type u} [CommRing k]
   {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin 0 → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ}
   {ν ν₀ : Multiset I}
@@ -107,23 +129,21 @@ private theorem eq_zero_of_blockTrace_mul (z : Tp) (hz : z * rightEmbed 1 = z)
   refine h.unique ⟨hz, fun y => hzero y⟩ ⟨zero_mul _, fun y => ?_⟩
   rw [LinearMap.zero_apply, mul_zero, map_zero]
 
+private def frontCornerTraceDualBasis [DecidableEq (FrontGen 0 ν ν₀)] [Fintype (FrontGen 0 ν ν₀)] :
+    CornerTraceDualBasis rightEmbed leftEmbed (FrontGen 0 ν ν₀) where
+  trace := τ
+  right_linear x d := blockTrace_mul_rightEmbed (Λ := Λ) (Λc := Λc) hQ hρ₁ hρ₂ hρ₃ x d
+  left_linear d x := blockTrace_blockTensor_mul (Λ := Λ) (Λc := Λc) hQ hρ₁ hρ₂ hρ₃ d x
+  gen := dualWindowGen hQ hρ₁ hρ₂ hρ₃
+  coord := dualWindowCoord hQ hρ₁ hρ₂ hρ₃
+  coord_left_linear j d y := dualWindowCoord_mul hQ hρ₁ hρ₂ hρ₃ j d y
+  reconstruct y := blockTensor_one_mul_eq_sum_dualWindow hQ hρ₁ hρ₂ hρ₃ y
+  represents G hG := exists_blockTrace_mul hQ hρ₁ hρ₂ hρ₃ G hG
+  separates z hz hzero := eq_zero_of_blockTrace_mul hQ hρ₁ hρ₂ hρ₃ z hz hzero
+
 variable (V : Type u) [AddCommGroup V] [Module k V]
   [Module (StendhalAlgebra k Q Λ ν ⊗[k] StendhalAlgebra k Q Λc ν₀) V]
   [IsScalarTower k (StendhalAlgebra k Q Λ ν ⊗[k] StendhalAlgebra k Q Λc ν₀) V]
-
-private def inducedFrontCornerEquiv :
-    BalancedTensor k Tp B (CornerLeftIdeal (k := k) (A := Tp) (D := B) rightEmbed) V ≃ₗ[Tp]
-      CornerCoindAlong (leftEmbed 1) leftEmbed V := by
-  classical
-  let _ : Fintype (FrontGen 0 ν ν₀) := Fintype.ofFinite _
-  let comparison := inducedCornerEquiv (k := k) (A := Tp) (D := B)
-    (ι := rightEmbed) (δ := leftEmbed) (V := V) (J := FrontGen 0 ν ν₀) τ
-    (blockTrace_mul_rightEmbed hQ hρ₁ hρ₂ hρ₃)
-    (blockTrace_blockTensor_mul hQ hρ₁ hρ₂ hρ₃)
-    (dualWindowGen hQ hρ₁ hρ₂ hρ₃) (dualWindowCoord hQ hρ₁ hρ₂ hρ₃)
-    (dualWindowCoord_mul hQ hρ₁ hρ₂ hρ₃) (blockTensor_one_mul_eq_sum_dualWindow hQ hρ₁ hρ₂ hρ₃)
-    (exists_blockTrace_mul hQ hρ₁ hρ₂ hρ₃) (eq_zero_of_blockTrace_mul hQ hρ₁ hρ₂ hρ₃)
-  exact comparison
 
 include ρ₁ ρ₃ hQ hρ₁ hρ₂ hρ₃ in
 /-- `A e_R ⊗_D V` is right orthogonal to `L` when `e_L` annihilates `L`. This is the
@@ -133,11 +153,9 @@ theorem isRightOrthogonal_inducedFrontCorner {L : Type u} [AddCommGroup L] [Modu
     (hL : ∀ l : L, leftEmbed 1 • l = 0) :
     IsRightOrthogonal Tp L
       (BalancedTensor k Tp B (CornerLeftIdeal (k := k) (A := Tp) (D := B) rightEmbed) V) := by
-  have he : IsIdempotentElem (leftEmbed 1) := by rw [IsIdempotentElem, ← map_mul, mul_one]
-  have hl (d : B) : leftEmbed 1 * leftEmbed d = leftEmbed d := by rw [← map_mul, one_mul]
-  have hr (d : B) : leftEmbed d * leftEmbed 1 = leftEmbed d := by rw [← map_mul, mul_one]
-  have hc : IsRightOrthogonal Tp L (CornerCoindAlong (leftEmbed 1) leftEmbed V) :=
-    CornerCoindAlong.isRightOrthogonal (W := V) he hl hr hL
-  exact hc.of_linearEquiv (inducedFrontCornerEquiv hQ hρ₁ hρ₂ hρ₃ V).symm
+  classical
+  letI : Fintype (FrontGen 0 ν ν₀) := Fintype.ofFinite _
+  exact CornerTraceDualBasis.isRightOrthogonal (V := V) (L := L)
+    (frontCornerTraceDualBasis (Λ := Λ) (Λc := Λc) (ν := ν) (ν₀ := ν₀) hQ hρ₁ hρ₂ hρ₃) hL
 
 end Categorification.Stendhal.CupCap

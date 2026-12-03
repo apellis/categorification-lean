@@ -11,11 +11,11 @@ import Categorification.WeightedKLR.RedStrands.BraidedFactorizationCancel
 /-!
 # Right-pair relations through the Webster higher quotient
 
-Webster, arXiv:1309.3796v2, §6.1, Lemma 6.8 and the cut after (6.21).
-At the rightmost two-black exit, two reduced suffixes generate each column whose
-upper loading has a black before the right red. When the pair ends the upper red
-order and the two active blacks are the only black strands, this includes the
-generators of the higher and globally violated ideals.
+Webster, arXiv:1309.3796v3, §6.1, proof of Lemma 6.9 after (6.22).
+For a right run of black strands, the reduced suffixes that bring one black
+past the red generate the columns whose upper loading has a black before it.
+When the pair ends the upper red order and the two active blacks are the only
+black strands, this includes the generators of the higher and violated ideals.
 -/
 open scoped BigOperators
 
@@ -36,6 +36,66 @@ private theorem append_rightPairDescent {n r : ℕ} (hr : r+1<n) {w : Perm (Fin 
     rw [wordProd_append, hprod, wordProd_singleton, mul_assoc, sadj_mul_self, mul_one]
   exact ⟨⟨validWord_append.2 ⟨hu.1,by simp [ValidWord,hr]⟩,by
     rw [he,List.length_append,List.length_singleton,hu.2,hprod,length_mul_sadj_of_gt hr h]⟩,he⟩
+
+private theorem exists_rightRun_suffix_of_min {n p d : ℕ} (hd : p + (d + 1) < n)
+    (w : Perm (Fin n)) (h : ∀ j, (hj : j ≤ d) →
+      w ⟨p + (d + 1), hd⟩ < w ⟨p + j, by omega⟩) :
+    ∃ u : Perm (Fin n), IsReduced n (canWord n u ++ List.range' p (d + 1)) ∧
+      wordProd n (canWord n u ++ List.range' p (d + 1)) = w := by
+  induction d generalizing w with
+  | zero =>
+    have h₀ : w ⟨p + 1, hd⟩ < w ⟨p, by omega⟩ := by simpa only [Nat.add_zero] using h 0 le_rfl
+    exact ⟨w * sadj n p, by simpa only [Nat.zero_add, List.range'_one] using
+      append_rightPairDescent hd h₀ (isReduced_canWord _ _) (wordProd_canWord _ _)⟩
+  | succ d ih =>
+    let r := p + (d + 1)
+    let v := w * sadj n r
+    have hr : r + 1 < n := by dsimp [r]; omega
+    have hr' : p + (d + 1) < n := by omega
+    have hdesc : w ⟨r + 1, hr⟩ < w ⟨r, by omega⟩ := by
+      simpa only [r, Nat.add_assoc] using h (d + 1) le_rfl
+    have hv (j : ℕ) (hj : j ≤ d) :
+        v ⟨p + (d + 1), hr'⟩ < v ⟨p + j, by omega⟩ := by
+      change (w * sadj n r) ⟨r, hr'⟩ < (w * sadj n r) ⟨p + j, by omega⟩
+      rw [Perm.mul_apply, Perm.mul_apply, sadj_apply_left hr,
+        sadj_apply_of_ne (k := r) _ (by dsimp [r]; omega) (by dsimp [r]; omega)]
+      simpa only [r, Nat.add_assoc] using h j (by omega)
+    obtain ⟨u, hred, hprod⟩ := ih hr' v hv
+    refine ⟨u, ?_⟩
+    have hword : List.range' p (d + 1 + 1) = List.range' p (d + 1) ++ [r] := by
+      simp only [List.range'_concat, Nat.one_mul, r]
+    rw [hword, ← List.append_assoc]
+    exact append_rightPairDescent hr hdesc hred hprod
+
+/-- For the right exits used after (6.22) in Webster v3, §6.1, proof of Lemma 6.9,
+if a strand in the run after position `p` finishes to its left, take the first
+such strand. The consecutive crossings that bring it directly past position
+`p` form a reduced suffix of the permutation. -/
+theorem exists_rightRunWord_suffix {n p d : ℕ} (hd : p + d < n) (w : Perm (Fin n))
+    (h : ∃ j : Fin d, w ⟨p + (j.val + 1), by omega⟩ < w ⟨p, by omega⟩) :
+    ∃ (j : Fin d) (u : Perm (Fin n)), IsReduced n (canWord n u ++ List.range' p (j.val + 1)) ∧
+      wordProd n (canWord n u ++ List.range' p (j.val + 1)) = w := by
+  classical
+  let P := fun j : ℕ => ∃ hj : p + (j + 1) < n, w ⟨p + (j + 1), hj⟩ < w ⟨p, by omega⟩
+  obtain ⟨j, hj⟩ := h
+  have hjP : P j.val := ⟨by have := j.isLt; omega, hj⟩
+  have hex : ∃ j, P j := ⟨j.val, hjP⟩
+  let a := Nat.find hex
+  have had : a < d := (Nat.find_min' hex hjP).trans_lt j.isLt
+  obtain ⟨ha, hcross⟩ := Nat.find_spec hex
+  have hmin (b : ℕ) (hb : b ≤ a) :
+      w ⟨p + (a + 1), ha⟩ < w ⟨p + b, by omega⟩ := by
+    rcases Nat.eq_zero_or_pos b with rfl | hb₀
+    · exact hcross
+    have hprev : ¬ P (b - 1) := Nat.find_min hex (show b - 1 < a by omega)
+    have hbpos : p + ((b - 1) + 1) < n := by omega
+    have hle : w ⟨p, by omega⟩ ≤ w ⟨p + b, by omega⟩ := by
+      apply le_of_not_gt
+      intro hlt
+      exact hprev ⟨hbpos, by simpa only [Nat.sub_add_cancel hb₀] using hlt⟩
+    exact hcross.trans_le hle
+  obtain ⟨u, hred, hprod⟩ := exists_rightRun_suffix_of_min ha w hmin
+  exact ⟨⟨a, had⟩, u, hred, hprod⟩
 
 /-- If either of the next two strands moves left of the distinguished strand,
 the permutation admits one of the two right-pair words as a reduced suffix. -/
@@ -69,19 +129,15 @@ variable {I k : Type*} [DecidableEq I] [CommRing k]
 local notation "n" => Multiset.card ν
 local notation "A" => KLRAlgebra k Q ν
 
-/-- If every strand permutation from the bottom loading to the upper loading
-moves one of two distinguished strands left of their common predecessor, the
-two right-pair words generate the column. -/
-theorem exists_rightPairColumn_coefficients (hQ : KLRSymm Q) (s t : Seq ν) (p : ℕ)
-    (hp : p+2<n)
-    (h : ∀ w : Perm (Fin n), w • s=t →
-      w ⟨p+1,by omega⟩ < w ⟨p,by omega⟩ ∨ w ⟨p+2,hp⟩ < w ⟨p,by omega⟩)
-    (z : A) :
-    ∃ c : Bool → A, e t*z*e s=∑ i, c i*(ψw (rightPairWord p i)*e s) := by
+private theorem exists_column_coefficients_of_reduced_suffix {ι : Type*} [Fintype ι]
+    (hQ : KLRSymm Q) (s t : Seq ν) (words : ι → List ℕ)
+    (exits : ∀ w : Perm (Fin n), w • s = t →
+      ∃ (i : ι) (u : Perm (Fin n)), IsReduced n (canWord n u ++ words i) ∧
+        wordProd n (canWord n u ++ words i) = w)
+    (z : A) : ∃ c : ι → A, e t * z * e s = ∑ i, c i * (ψw (words i) * e s) := by
   classical
-  have exits (w : Perm (Fin n)) (hw : w • s=t) := exists_rightPairWord_suffix hp w (h w hw)
   let ρ (w : Perm (Fin n)) := if hw : w • s=t then
-    canWord n (exits w hw).choose_spec.choose ++ rightPairWord p (exits w hw).choose
+    canWord n (exits w hw).choose_spec.choose ++ words (exits w hw).choose
     else canWord n w
   have hρ : IsReducedChoice ρ := by
     intro w
@@ -123,6 +179,30 @@ theorem exists_rightPairColumn_coefficients (hQ : KLRSymm Q) (s t : Seq ν) (p :
       rw [← cut,← mul_assoc,e_mul_e,ite_eq_right (Ne.symm hw),zero_mul]
       simp only [zero_mul,Finset.sum_const_zero]
 
+/-- If every strand permutation from the bottom loading to the upper loading
+moves one of two distinguished strands left of their common predecessor, the
+two right-pair words generate the column. -/
+theorem exists_rightPairColumn_coefficients (hQ : KLRSymm Q) (s t : Seq ν) (p : ℕ)
+    (hp : p+2<n)
+    (h : ∀ w : Perm (Fin n), w • s=t →
+      w ⟨p+1,by omega⟩ < w ⟨p,by omega⟩ ∨ w ⟨p+2,hp⟩ < w ⟨p,by omega⟩)
+    (z : A) :
+    ∃ c : Bool → A, e t*z*e s=∑ i, c i*(ψw (rightPairWord p i)*e s) :=
+  exists_column_coefficients_of_reduced_suffix hQ s t (rightPairWord p)
+    (fun w hw => exists_rightPairWord_suffix hp w (h w hw)) z
+
+/-- In Webster v3, §6.1, proof of Lemma 6.9 after (6.22), the right-exit
+words span an affine column whenever each permutation between the loadings
+places one of the run's strands to the left of the distinguished strand. -/
+theorem exists_rightRunColumn_coefficients (hQ : KLRSymm Q) (s t : Seq ν) (p d : ℕ)
+    (hd : p + d < n)
+    (h : ∀ w : Perm (Fin n), w • s = t →
+      ∃ j : Fin d, w ⟨p + (j.val + 1), by omega⟩ < w ⟨p, by omega⟩)
+    (z : A) : ∃ c : Fin d → A, e t * z * e s =
+      ∑ j, c j * (ψw (List.range' p (j.val + 1)) * e s) :=
+  exists_column_coefficients_of_reduced_suffix hQ s t (fun j : Fin d => List.range' p (j.val + 1))
+    (fun w hw => exists_rightRunWord_suffix hd w (h w hw)) z
+
 end Categorification.KLR.KLRAlgebra
 
 
@@ -133,6 +213,35 @@ variable {I k : Type} [DecidableEq I] [CommRing k] {ℓ : ℕ} {ν : Multiset I}
   (Q : I → I → MvPolynomial (Fin 2) k) (Λ : Fin ℓ → I →₀ ℕ)
 local notation "μ" => stendhalWeight ℓ ν
 local notation "n" => Multiset.card μ
+
+/-- The right-exit words span the column at a cut with a black strand before
+the distinguished red when every bottom black strand lies in its right run.
+This gives the idempotent columns used in the injectivity step after (6.22)
+in Webster v3, §6.1, proof of Lemma 6.9. -/
+theorem exists_rightRunColumn_coefficients_of_black_before
+    {D : Type*} [Ring D] [Algebra k D]
+    (φ : KLRAlgebra k (stendhalQ Q Λ) μ →ₐ[k] D) (surj : Function.Surjective φ)
+    (hQ : KLRSymm Q) (s t : Seq μ) (p d : ℕ) (hd : p + d < n) (b : Fin ℓ)
+    (hb : s.lbl ⟨p, by omega⟩ = .inr b)
+    (blacks : ∀ j : Fin n, (s.lbl j).isLeft → ∃ a : Fin d, j = ⟨p + (a.val + 1), by omega⟩)
+    (before : ∃ l r, l < r ∧ (t.lbl l).isLeft ∧ t.lbl r = .inr b)
+    (z : D) : ∃ c : Fin d → D, φ (e t) * z * φ (e s) =
+      ∑ j, c j * φ (ψw (List.range' p (j.val + 1)) * e s) := by
+  obtain ⟨l, r, hlr, hl, hr⟩ := before
+  have fit (w : Perm (Fin n)) (hw : w • s = t) :
+      ∃ a : Fin d, w ⟨p + (a.val + 1), by omega⟩ < w ⟨p, by omega⟩ := by
+    have hbl : (s.lbl (w⁻¹ l)).isLeft := by rwa [← lbl_smul, hw]
+    obtain ⟨a, ha⟩ := blacks _ hbl
+    have cancelLeft (j : Fin n) : w⁻¹ (w j) = j := w.symm_apply_apply j
+    have cancelRight (j : Fin n) : w (w⁻¹ j) = j := w.apply_symm_apply j
+    have hred : t.lbl (w ⟨p, by omega⟩) = .inr b := by
+      rw [← hw, lbl_smul, cancelLeft]
+      exact hb
+    refine ⟨a, ?_⟩
+    rwa [← ha, cancelRight, lbl_inj_of_inr t b hred hr]
+  obtain ⟨y, rfl⟩ := surj z
+  obtain ⟨c, hc⟩ := exists_rightRunColumn_coefficients (stendhalQ_symm Q Λ hQ) s t p d hd fit y
+  exact ⟨fun i => φ (c i), by simpa only [map_mul, map_sum] using congrArg φ hc⟩
 
 /-- With two black strands immediately after the red, the right-pair words
 generate every column ending with a black before that red. -/
@@ -223,6 +332,48 @@ theorem exists_black_before_red_of_higherLastPairCut (v : Seq μ) (a b : Fin ℓ
       exact no ⟨l,q,(ht p r (by simp) hp').trans hpq,by simp [hl],hq⟩
     simp only [adjacentBlockRoot,ite_eq_right pair,hz,Nat.zero_le]
 
+private theorem exists_relation_lift_of_exit_columns
+    {D E ι : Type*} [Ring D] [Algebra k D] [Ring E] [Fintype ι]
+    (φ : KLRAlgebra k (stendhalQ Q Λ) μ →ₐ[k] D)
+    (π : D →+* E) (surjπ : Function.Surjective π)
+    (S : Set (Seq μ)) (ker : TwoSidedIdeal.ker π = TwoSidedIdeal.span
+      ((fun v => φ (e v)) '' S))
+    (s t : Seq μ) (words : ι → List ℕ)
+    (generation : ∀ v ∈ S, ∀ z : D, ∃ c : ι → D,
+      φ (e v) * z * φ (e s) = ∑ i, c i * φ (ψw (words i) * e s))
+    (x : ι → E) :
+    let u := fun i => wordProd n (words i) • s
+    let leg := fun i => φ (ψw (words i) * e s)
+    (∀ i, π (φ (e t)) * x i * π (φ (e (u i))) = x i) →
+    (∑ i, x i * π (leg i)) = 0 →
+    ∃ c : ι → D, (∀ i, φ (e t) * c i * φ (e (u i)) = c i) ∧
+      (∀ i, π (c i) = x i) ∧ (∑ i, c i * leg i) = 0 := by
+  intro u leg support hzero
+  let T := (fun v => φ (e v)) '' S
+  have idem (a : D) (ha : a ∈ T) : a*a=a := by
+    obtain ⟨v,_,rfl⟩ := ha
+    rw [← map_mul,e_mul_self]
+  have generate (a : D) (ha : a ∈ T) (z : D) : ∃ c : ι → D,
+      a*z*φ (e s)=∑ i, c i*leg i := by
+    obtain ⟨v,hv,rfl⟩ := ha
+    exact generation v hv z
+  have right (i : ι) : leg i*φ (e s)=leg i := by
+    simp only [leg,← map_mul,mul_assoc,e_mul_self]
+  obtain ⟨w,hw,he⟩ := exists_exitRelation_lift_of_idempotentSpan π surjπ T ker
+    (φ (e s)) leg idem generate right x hzero
+  have left (i : ι) : φ (e (u i))*leg i=leg i := by
+    simp only [u,leg,← map_mul]
+    rw [← mul_assoc,e_mul_ψw,inv_smul_smul,mul_assoc,e_mul_self]
+  refine ⟨fun i => φ (e t)*w i*φ (e (u i)), fun i => ?_, fun i => ?_, ?_⟩
+  · have idm (v : Seq μ) : φ (e v)*φ (e v)=φ (e v) := by rw [← map_mul,e_mul_self]
+    calc
+      _ = (φ (e t) * φ (e t)) * w i * (φ (e (u i)) * φ (e (u i))) := by
+        simp only [mul_assoc]
+      _ = _ := by rw [idm, idm]
+  · simpa only [map_mul,hw] using support i
+  · simp only [mul_assoc, left]
+    rw [← Finset.mul_sum,he,mul_zero]
+
 /-- A relation between the right-pair words lifts across a projection whose kernel
 is generated by cuts with a black before the distinguished red. Cutting each lifted
 coefficient to its prescribed corners preserves its projection and the relation. -/
@@ -242,33 +393,37 @@ theorem exists_rightPairRelation_lift_of_blackBeforeCuts
     (∀ i, π (φ (e t))*x i*π (φ (e (u i)))=x i) →
     (∑ i, x i*π (leg i))=0 →
     ∃ c : Bool → D, (∀ i, φ (e t)*c i*φ (e (u i))=c i) ∧
-      (∀ i, π (c i)=x i) ∧ (∑ i, c i*leg i)=0 := by
-  intro u leg support hzero
-  let T := (fun v => φ (e v)) '' S
-  have idem (a : D) (ha : a ∈ T) : a*a=a := by
-    obtain ⟨v,_,rfl⟩ := ha
-    rw [← map_mul,e_mul_self]
-  have generate (a : D) (ha : a ∈ T) (z : D) : ∃ c : Bool → D,
-      a*z*φ (e s)=∑ i, c i*leg i := by
-    obtain ⟨v,hv,rfl⟩ := ha
-    exact exists_rightPairColumn_coefficients_of_black_before Q Λ φ surj hQ s v p hp b hb
-      blacks (before v hv) z
-  have right (i : Bool) : leg i*φ (e s)=leg i := by
-    simp only [leg,← map_mul,mul_assoc,e_mul_self]
-  obtain ⟨w,hw,he⟩ := exists_exitRelation_lift_of_idempotentSpan π surjπ T ker
-    (φ (e s)) leg idem generate right x hzero
-  have left (i : Bool) : φ (e (u i))*leg i=leg i := by
-    simp only [u,leg,← map_mul]
-    rw [← mul_assoc,e_mul_ψw,inv_smul_smul,mul_assoc,e_mul_self]
-  refine ⟨fun i => φ (e t)*w i*φ (e (u i)), fun i => ?_, fun i => ?_, ?_⟩
-  · have idm (v : Seq μ) : φ (e v)*φ (e v)=φ (e v) := by rw [← map_mul,e_mul_self]
-    calc
-      _ = (φ (e t) * φ (e t)) * w i * (φ (e (u i)) * φ (e (u i))) := by
-        simp only [mul_assoc]
-      _ = _ := by rw [idm, idm]
-  · simpa only [map_mul,hw] using support i
-  · simp only [mul_assoc, left]
-    rw [← Finset.mul_sum,he,mul_zero]
+      (∀ i, π (c i)=x i) ∧ (∑ i, c i*leg i)=0 :=
+  exists_relation_lift_of_exit_columns Q Λ φ π surjπ S ker s t (rightPairWord p)
+    (fun v hv => exists_rightPairColumn_coefficients_of_black_before Q Λ φ surj hQ
+      s v p hp b hb blacks (before v hv)) x
+
+/-- A supported relation among the right-run exits lifts through an idempotent
+quotient when every generating cut has a black before the distinguished red
+and all bottom blacks lie in its right run. The lifts preserve each coefficient.
+This is the quotient step for the right-run relations in the proof after (6.22)
+of Webster v3, Lemma 6.9. -/
+theorem exists_rightRunRelation_lift_of_blackBeforeCuts
+    {D E : Type*} [Ring D] [Algebra k D] [Ring E]
+    (φ : KLRAlgebra k (stendhalQ Q Λ) μ →ₐ[k] D) (surj : Function.Surjective φ)
+    (π : D →+* E) (surjπ : Function.Surjective π)
+    (S : Set (Seq μ)) (ker : TwoSidedIdeal.ker π = TwoSidedIdeal.span
+      ((fun v => φ (e v)) '' S))
+    (hQ : KLRSymm Q) (s t : Seq μ) (p d : ℕ) (hd : p + d < n) (b : Fin ℓ)
+    (hb : s.lbl ⟨p, by omega⟩ = .inr b)
+    (blacks : ∀ j : Fin n, (s.lbl j).isLeft → ∃ a : Fin d, j = ⟨p + (a.val + 1), by omega⟩)
+    (before : ∀ v ∈ S, ∃ l r, l < r ∧ (v.lbl l).isLeft ∧ v.lbl r = .inr b)
+    (x : Fin d → E) :
+    let u := fun i : Fin d => wordProd n (List.range' p (i.val + 1)) • s
+    let leg := fun i : Fin d => φ (ψw (List.range' p (i.val + 1)) * e s)
+    (∀ i, π (φ (e t)) * x i * π (φ (e (u i))) = x i) →
+    (∑ i, x i * π (leg i)) = 0 →
+    ∃ c : Fin d → D, (∀ i, φ (e t) * c i * φ (e (u i)) = c i) ∧
+      (∀ i, π (c i) = x i) ∧ (∑ i, c i * leg i) = 0 :=
+  exists_relation_lift_of_exit_columns Q Λ φ π surjπ S ker s t
+    (fun i : Fin d => List.range' p (i.val + 1))
+    (fun v hv => exists_rightRunColumn_coefficients_of_black_before Q Λ φ surj hQ
+      s v p d hd b hb blacks (before v hv)) x
 
 /-- For a pair last in the upper red order, with both black strands next to its
 right red at the bottom, a supported relation lifts through both the higher

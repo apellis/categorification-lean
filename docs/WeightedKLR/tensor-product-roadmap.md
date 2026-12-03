@@ -58,7 +58,7 @@ conditions remain open.
   procedure selects a basis of projected diagrams with an affine span test
   (`CycKLR.exists_gradePBWBasis`, `exists_cornerGradePBWBasis`,
   `exists_homogeneousPBWBasis`).
-* The standard terms in Webster, arXiv:1309.3796v2, Proposition 4.16 give a
+* The standard terms in Webster, arXiv:1309.3796v3, Proposition 4.16 give a
   basis before imposing the violating ideal. `Stendhal.tensorProductAlgebra_finite` proves finiteness over the coefficient ring for every Rouquier parameter family. Their projections span the
   quotient, and over a field one can select a homogeneous basis from them.
   `Stendhal.coeff_gdim_tensorProductGrade` counts the selected terms.
@@ -91,7 +91,7 @@ conditions remain open.
 
 ## Tensor product categorification
 
-The target is Webster, arXiv:1309.3796v2, Theorem 4.38. For a family of
+The target is Webster, arXiv:1309.3796v3, Theorem 4.38. For a family of
 dominant weights the sum of the graded projective Grothendieck groups is
 identified with the tensor product of the integral highest-weight lattices.
 The canonical identification `FirstWeight.tensorModuleEquiv` sends the prescribed
@@ -108,8 +108,8 @@ projectives and preserves shifts, direct sums and graded Hom spaces
 | Source input | Formalization | Remaining identification |
 |---|---|---|
 | Proposition 3.21, one-factor highest-weight representation | For Rouquier parameters over a field, a finite simple-root index set and an X-regular root datum, `CycKLR.projectiveIntegralEquiv` identifies the total cyclotomic projective group with the integral highest-weight lattice. It sends each divided projective word to its divided lowering word on the highest vector and intertwines induction and normalized restriction with F and E. | The final-factor simple-top tests of this lattice enter the proof of the multi-factor identification. |
-| Theorem 4.20, single-red algebra | `SingleRed.cyclotomicEquiv` identifies the one-red block with the monomial cyclotomic algebra for every black multiset over a commutative ring. | `SingleRed.totalCyclotomicK0Equiv` identifies the graded projective groups and `cyclotomicK0Equiv_sequenceProj` identifies each word projective. `Stendhal.blackLower` independently defines right black-strand induction for arbitrary red families. `SingleRed.blackLower_totalCyclotomicK0Equiv` identifies it with the transported one-factor operator on every projective class. |
-| Proposition 4.18, adding the last red strand | `appendRedEquiv` identifies the shorter algebra with the terminal-red corner for the homogeneous parameters of §2.2. `appendRed_mem_grade` proves homogeneity. | `lastRedIndK0_sequenceProj` appends red on sequence projectives. `exists_lastRedIndK0_of_retract` gives the induced class of every graded retract of the terminal-red left ideal. |
+| Theorem 4.18 (v2: Theorem 4.20), single-red algebra | `SingleRed.cyclotomicEquiv` identifies the one-red block with the monomial cyclotomic algebra for every black multiset over a commutative ring. | `SingleRed.totalCyclotomicK0Equiv` identifies the graded projective groups and `cyclotomicK0Equiv_sequenceProj` identifies each word projective. `Stendhal.blackLower` independently defines right black-strand induction for arbitrary red families. `SingleRed.blackLower_totalCyclotomicK0Equiv` identifies it with the transported one-factor operator on every projective class. |
+| Proposition 4.19 (v2: Proposition 4.18), adding the last red strand | `appendRedEquiv` identifies the shorter algebra with the terminal-red corner for the homogeneous parameters of §2.2. `appendRed_mem_grade` proves homogeneity. | `lastRedIndK0_sequenceProj` appends red on sequence projectives. `exists_lastRedIndK0_of_retract` gives the induced class of every graded retract of the terminal-red left ideal. |
 | Lemmas 4.35 and 4.36, projective decompositions and pairing | `Stendhal.finrank_homGrade_sequenceProj` computes the dimension of the homogeneous Hom between undivided sequence projectives from the quotient basis. | The repaired pairing is proved on all virtual projectives, including divided powers. The three corrected isomorphisms hold for induction and restriction words on projectives. Identification with the double Stendhal boundary ideals of Definition 4.34 remains open. |
 | Lemma 4.37 and Theorem 4.38 | `Stendhal.tensorProductVacuumK0Equiv_regular` identifies the vacuum class for every red family. `Stendhal.emptyTensorK0Equiv` accounts for every weight of the empty family. | At one black strand, `FirstWeight.sequenceProjBasis` gives a basis indexed by black positions when every red multiplicity at that colour and all dot degrees are positive. For one factor `SingleBlack.oneBlackLatticeEquiv_regular` identifies the regular class with Fᵢ applied to the highest vector. `lastRed_boundary_mem_span` truncates a constant block after the last red via the boundary with one fewer black strand on its right. In the quotient by smaller suffixes, `sandwich_mem_range_suffixConcat` gives affine juxtaposition spanning and `lastRedLayerTensor_surjective` presents each fixed-weight layer corner as a quotient of the shorter tensor product algebra tensored with the final-weight cyclotomic algebra. `exists_lastRedLayerIdem_mul_boundary` covers every ordered loading and `lastRedLayerTensor_mem_grade` identifies the grading on the presentation. Over any field with Rouquier parameters, `lastRedLayerSourceIndecClassEquiv` indexes the source indecomposable classes by pairs of classes of its factors. `lastRedStandardHeadEquiv` indexes the shift classes of the whole block by the split and its two factor classes. Consequently `lastRedK0_rank_eq` identifies its Laurent rank with the sum over splits of the products of the factor ranks. `FirstWeight.exists_tensorWordEquiv` identifies the whole projective group with the integral tensor lattice and sends every divided word to its prescribed vector. The printed pairing clause fails on the first lowering of two fundamental factors. The repaired form gives the Euler pairing on the entire direct sum. |
 
@@ -134,9 +134,9 @@ indices and the one-factor counterexample.
 
 To identify these module isomorphisms with the decomposition of the
 signed boundary ideals, construct the double Stendhal algebra, identify
-its all-down corner with the existing algebra (Lemma 4.28), and prove
-that the corner idempotent gives the Morita equivalence (Theorem 4.29;
-v3 Theorem 4.30). At the standard Khovanov–Lauda black parameters over a
+its all-down corner with the existing algebra (Lemma 4.29; v2 Lemma 4.28), and prove
+that the corner idempotent gives the Morita equivalence (Theorem 4.30;
+v2 Theorem 4.29). At the standard Khovanov–Lauda black parameters over a
 field, the Morita equivalence is `clTensorProduct_moritaEquivalent`.
 The upward boundary operation must then agree with normalized restriction.
 The diagrammatic crossing, cup and cap maps in the proof of Lemma 4.35
@@ -179,12 +179,12 @@ corner. In the affine Stendhal algebra, `exists_redsFirst_compression`
 proves injectivity of the two shuffles that move reds to the left.
 `exists_redsFirst_tensor_ideal_element` detects every nonzero ideal after
 tensoring with a free coefficient algebra. The ambient signed comparison of
-Lemma 4.26 requires a further independence result. The revised proof uses
+v2 Lemma 4.26 (dropped in v3) requires a further independence result. The revised proof uses
 a tricolore basis. The proof about the size of the localized morphism spaces
 was corrected in the later account. [Webster v3, Lemma 4.29](https://arxiv.org/pdf/1309.3796v3#page=42)
 · [Webster, arXiv:1209.0051v5, p. 29](https://arxiv.org/pdf/1209.0051v5#page=29)
 
-The ordinary map of Lemma 4.28 is `DoubleDiagram.ordinaryToDownwardMatrix`.
+The ordinary map of Lemma 4.29 is `DoubleDiagram.ordinaryToDownwardMatrix`.
 It sends each idempotent, dot and crossing to its signed downward diagram and
 takes values in the same presentation as the all-down generation theorem.
 The physical red exponents are the coroot pairings. The current ordinary
@@ -435,7 +435,7 @@ constraint c d p = q, for downward bigon p and sideways bigon q. The printed
 pitchforks c = d = 2 of the disconnected example satisfy it for the dual
 downward bigon p = 1/2 of Cautis–Lauda, but not for p = 2 from (2.5e).
 [Cautis–Lauda, arXiv:1111.1431v3, p. 6](https://arxiv.org/pdf/1111.1431v3#page=6)
-· [Webster, arXiv:1309.3796v2, §2.2](https://arxiv.org/pdf/1309.3796v2#page=11)
+· [Webster, arXiv:1309.3796v3, §2.2](https://arxiv.org/pdf/1309.3796v3#page=11)
 
 **Lemma 4.37.** The integral generation statement holds for all red families
 and black weights over any field with Rouquier parameters.
@@ -633,10 +633,11 @@ scalars in (2.5) and the pitchforks (2.2a) are those of `Sc^θ` or of `Sc`
 (they agree at `t = 1`); if the latter, record an erratum with the corrected
 scalars `t^θ`.
 
-## The rest of arXiv:1309.3796v2
+## The rest of arXiv:1309.3796v3
 
-Plan for formalizing the paper in full. Numbers are those of v2, the target version; where v3
-numbers a statement differently, the v3 number is given as "v3: …". Numbers were checked against both versions. Status
+Plan for formalizing the paper in full. The target is v3; statement numbers below are those of v3.
+Where v2 numbers a statement differently, the v2 number is given as "v2: …"; the legacy hypothesis
+name `(6.8-inj)` keeps its v2 number. Numbers were checked against both versions. Status
 key: **done**, **partial**, **open**. The order below is the working order. §3 comes
 after §4 because the single-red case of the §4 constructions gives the §3 ones
 (Theorem 4.18, `T^λ ≅ R^λ` for one red strand).
@@ -646,12 +647,12 @@ after §4 because the single-red case of the §4 constructions gives the §3 one
 | Result | Content | Status |
 |---|---|---|
 | v3 Thm 4.28 (no numbered counterpart in v2) | `𝒰` acts on the double tensor product algebras `DT^λ` | done: strict pseudofunctor from the 1-cell dual of the KL 2-category to `Cat` (`blackActionPseudofunctor`), built from right whiskering (`violatingWhiskerRight`) and the functorial action of KL 2-morphisms (`blackMap_id`, `blackMap_comp`) |
-| Thm 4.29 (v3: Thm 4.30) | `T^λ` and `DT^λ` are Morita equivalent | done (#420) |
+| Thm 4.30 (v2: Thm 4.29) | `T^λ` and `DT^λ` are Morita equivalent | done (#420) |
 | Thm 4.31 | `𝒰` acts on `T^λ`-modules by `βᵤ = e₋ β′ᵤ e₋` | done at the standard KL black parameters over a field: the action of Thm 4.28 on the additive idempotent completions (`StrictPseudofunctor.completion`) for the presentation of Thm 4.30 (`clBlackAction`); its value at `λ - ν` is identified with the completion of the all-down boundaries, with endomorphism ring `T^λ_ν` (`clBlackAction_tensorProduct`). Graded modules and the formula `βᵤ = e₋ β′ᵤ e₋` on algebras are not separately stated |
 | Thm 4.25 | representation of the 2-category `𝒯`; red lines act by `I^λ` | done at the standard KL black parameters (`Stendhal.regionTensorPseudofunctor`; general parameters of Webster's form: roadmap item below): for the Khovanov–Lauda black parameters over a nontrivial commutative ring and the cyclotomic polynomials `X ^ ⟨α_i^∨, λ_r⟩` of dominant weights, the pseudofunctor out of the presented 2-category `𝒯` (`tensorTwoCatPresentation`) on the region categories (`regionFamily`), with red lines acting by pullback along the cyclotomic quotients. The relations are checked in the double model (`tensorTwoCatPseudofunctor`): red/up crossings natural for dots and crossings (`regionUpIsoDotNatural`, `regionUpIsoCrossNatural`, from (4.4d) on cyclotomic blocks), both down bigons (`regionDownBigon`), and the red strand between two downward strands of the same colour (`regionDownMidSame`, through the epimorphic quotient crossing). The presentation `downwardBlockPresentation` used for Lemma 4.29 also imposes KLR relations between two red strands; this representation is for `tensorTwoCatPresentation`, in which red strands do not cross. The action on `T^λ`-modules used in §5 is Thm 4.31, which does not depend on this |
-| Prop 4.18 (v3: Prop 4.19) | `T^{λ⁻} ≅ e_ℓ T^λ e_ℓ` | done (`appendRedEquiv`) |
+| Prop 4.19 (v2: Prop 4.18) | `T^{λ⁻} ≅ e_ℓ T^λ e_ℓ` | done (`appendRedEquiv`) |
 | Prop 4.21 | splitting a red strand, `T^{λ′} ≅ e_{λ′} T^λ e_{λ′}` | done (`SplitRed.splitRedEquiv`): with `λ'` splitting `λ_c = λ'_c + λ'_{c+1}`, `T^λ ≅ e T^{λ'} e` for `e` the sum of the idempotents of the loadings with red strands `c`, `c + 1` adjacent, for the crossing parameters of §2.2 (`IsRouquierQ`) |
-| Prop 4.32 | `IR^μ I^μ = id` and its commutation with `Eᵢ`, `Fᵢ` | done: `IR^μ Fᵢ I^μ ≅ Fᵢ` on bimodules (`lastRedBlackEquiv`); `IR^μ I^μ = id` is Prop 4.18 (`appendRedEquiv`); `IR^μ Eᵢ I^μ ≅ Eᵢ` over a field by reflection (`lastRedBlackMirrorEquiv`); both raise degrees by `degΨ(λ_ℓ, i)` (`lastRedBlackMap_mem_grade`, `lastRedBlackMirror_mem_grade`) |
+| Prop 4.32 | `IR^μ I^μ = id` and its commutation with `Eᵢ`, `Fᵢ` | done: `IR^μ Fᵢ I^μ ≅ Fᵢ` on bimodules (`lastRedBlackEquiv`); `IR^μ I^μ = id` is Prop 4.19 (`appendRedEquiv`); `IR^μ Eᵢ I^μ ≅ Eᵢ` over a field by reflection (`lastRedBlackMirrorEquiv`); both raise degrees by `degΨ(λ_ℓ, i)` (`lastRedBlackMap_mem_grade`, `lastRedBlackMirror_mem_grade`) |
 | Prop 4.33 | uniqueness of the sesquilinear forms | done (`TensorPairing.orderedForm_unique`, `orderedForm_nondegenerate`): a system of forms that is `τ`-Hermitian and isometric along `V_{λ₁} ⊗ ⋯ ⊗ V_{λₙ₋₁} ⊗ v_{λₙ}` is `orderedForm`, which is nondegenerate in both arguments. Webster's conditions do not fix the form on the empty tensor product; the theorem takes the scalar form `x̄ y` there as a normalization |
 | Prop 4.39 | `K₀(T̃^λ) ≅ U_q^{-,ℤ} ⊗ V^ℤ_λ` | done, with all four compatibilities (4.40): `exists_negIntegralTensorEquiv` gives a `q ↦ q⁻¹`-semilinear isomorphism from `⊕_β K₀(T̃^λ_β)` onto `U_q^{-,ℤ} ⊗ V^ℤ_λ` sending `[P̃_w]` to `p̃_w`, by Webster's route (the functors `𝔯_N`, `prependRedK0_bijective`; the maps `𝔮_N`, `negTensorMap_injective_below`; Theorem 4.38 for `(Nλ₁, λ)`), with the operators `F̃_i` corrected as in ERRATA entry 11. `negTensorLattice_eq_negIntegralTensor` identifies the span of the `p̃_w` with `U_q^{-,ℤ} ⊗ V^ℤ_λ`. Hypothesis from the printed proof: a dominant `λ₁` with `⟨α_i^∨, λ₁⟩ ≥ 1` for all `i`, which holds for Webster's weight lattice but not for every root datum (for example affine `sl₂` with `α₀^∨ + α₁^∨ = 0`). `tildeLower_tildeClass` shows that the induction functor `F̃_i` of `T̃^λ`-modules (`tildeLower`, along the right black strand map `appendBlackStendhal`) sends `[P̃_w]` to `[P̃_{w i}]`, and `exists_negIntegralTensorEquiv_lower` that the isomorphism intertwines it with `F̃_i`. `totalTildeRedInd_tildeClass` and `exists_negIntegralTensorEquiv_red` do the same for the red induction `Ĩ_λ` (along `appendRedStendhalValue`) and `u ⊗ w ↦ u ⊗ w ⊗ v_λ`. For the reflected functor `F̃_i^*` (along `prependBlackStendhal`, which adds the black strand on the left), `tildeLeftLower_tildeClass` gives `F̃_i^* [P̃_w] = [P̃_{i w}]` and `exists_negIntegralTensorEquiv_leftLower` the compatibility with `u ⊗ w ↦ u F_i ⊗ w`: in the left-action convention of ERRATA entry 11 Webster's `F_i · (u ⊗ w)` becomes right multiplication. For `Ĩ_λ^*` (along `prependRedStendhal`, which adds the red strand on the left), `totalTildeLeftRedInd_tildeClass` gives `Ĩ_{λ₀}^* [P̃_w] = [P̃_{λ₀ w}]` and `exists_negIntegralTensorEquiv_leftRed` the compatibility with `negTensorPrepend`, `u ⊗ w ↦ u_{(1)} ⊗ (u_{(2)} v_{λ₀} ⊗ w)`, where `U⁻` is identified with the Verma module `M(0)` and `u_{(1)} ⊗ u_{(2)} v_{λ₀}` is `Δ(u)` applied to `m₀ ⊗ v_{λ₀}` (`negCoprod`) |
 
@@ -714,7 +715,7 @@ all-down matrix ring (`RedStrands/BlackModuleSumDecomp.lean`): `Eᵢ Fᵢ M ≅ 
 `n = ⟨i, λ⟩ ≥ 0` and dually (`blackModuleEFEquiv`, `blackModuleFEEquiv`), for every right
 module `M`, from the module-functor descriptions `blackResIndModule`, `blackIndResModule` and
 the generic `MatEnd.resIndEquivIndResProd`; Thm 5.8's proof uses the injectivity of
-Prop 5.24 (v3: Prop 5.26) for `S(L) e_α ≅ L`.
+Prop 5.26 (v2: Prop 5.24) for `S(L) e_α ≅ L`.
 
 Route for Props 5.5, 5.7 and the stratification results (chosen 2026-11-20). Webster's printed
 proofs work over a field with finite-dimensional graded modules and count dimensions. The route
@@ -795,14 +796,14 @@ from which the full one is obtained by iterating):
   inverse `z ⊗ n ↦ z · (1 ⊗ n)`; the key identity is that the parabolic affine image of a
   concatenation equals `appendRed` after the factor isomorphism (`emptyF_eq_emptyG`).
 
-* Step in the proof of Prop 5.20, v3: Prop 5.21 (`RedStrands/TwoPieceStandardEquiv.lean`): for a red-ordered loading `t` of the
+* Step in the proof of Prop 5.21 (v2: Prop 5.20) (`RedStrands/TwoPieceStandardEquiv.lean`): for a red-ordered loading `t` of the
   first `ℓ` red strands and a black sequence `u`, the standardization of `S_t ⊠ R e(u)` is the
   standard module `S_{t λ_{ℓ+1} u}` of Def 5.1, `S(S_t ⊠ R e(u)) ≅ S_{tλu}` as `T^λ`-modules
   (`twoPieceStandardEquiv`, `twoPieceStandardEquiv_symm_unit`), for `KLRSymm Q`. The map out of
   the standardization is `parabolicDesc`; the inverse is the lift of the unit of `S_{tλu}`,
   using that loadings above `tλu` act by zero (`parabolicStandardAction_upper_eq_zero`).
 
-* Prop 5.20 (v3: Prop 5.21), filtration form (`RedStrands/ProjectiveStandardFiltration.lean`): every `T^λ e(s)`
+* Prop 5.21 (v2: Prop 5.20), filtration form (`RedStrands/ProjectiveStandardFiltration.lean`): every `T^λ e(s)`
   has a finite filtration by standard modules (`hasStandardFiltrations`), by induction on the
   number of red strands: loading decomposition `(s₀, λ_{ℓ+1}, w)`
   (`exists_blackWordLoading_appendRed`), the filtration of Prop 5.5's proof, exactness of `⊠`
@@ -811,20 +812,20 @@ from which the full one is obtained by iterating):
   filtration `P_{≥φ}/P_{>φ} ≅ S^{κφ}_{iφ}`; route hypothesis `AllFiniteDeltaInjective` for every
   sequence of highest weights (removal tracked with Prop 5.5).
 
-* Cor 5.21 (v3: Cor 5.22), condition on projectives (`RedStrands/StandardStratification.lean`): the kernel
+* Cor 5.22 (v2: Cor 5.21), condition on projectives (`RedStrands/StandardStratification.lean`): the kernel
   `U_s` of `T^λ e(s) → S_s` has a finite filtration by `S_t` with `t > s` in Webster's dominance
   order on black counts (`exists_hasFiltration_leftUpper`). It comes from the ordered form of the
-  filtration of Prop 5.20 (`RedStrands/ProjectiveStandardFiltrationOrder.lean`,
+  filtration of Prop 5.21 (`RedStrands/ProjectiveStandardFiltrationOrder.lean`,
   `hasOrderedStandardFiltrations`: top quotient `S_{s'}` with `s'` equivalent to `s`, other
   labels strictly above `s`). Difference from the printed statement: Webster states that `T^λ`
   is standardly stratified; the formal statement is the condition on projectives of that
-  definition. Same route hypothesis as Prop 5.20.
+  definition. Same route hypothesis as Prop 5.21.
 
-* Prop 5.20 and Cor 5.21 at the standard Khovanov–Lauda scalars
+* Prop 5.21 and Cor 5.22 at the standard Khovanov–Lauda scalars
   (`RedStrands/StandardStratificationStd.lean`): `AllFiniteDeltaInjective` is discharged by the
   dimension count (`allFiniteDeltaInjective_of_rouquier`), with no further hypothesis.
 
-* Prop 5.20, printed `Φ`-indexed form (v3: Prop 5.21; `RedStrands/PhiDiagrams.lean`,
+* Prop 5.21, printed `Φ`-indexed form (v2: Prop 5.20; `RedStrands/PhiDiagrams.lean`,
   `PhiStandardLayers.lean`, `LabelledStandardFiltration.lean`, `PhiLayerStd.lean`): for a
   red-ordered `s`, a choice `ρ` of reduced words and the block assignments `φ` of `s`
   (`PhiIndex s`), put `x_φ = ψ_{ρ φ} e(s)`, `P_{>φ} = Σ_{φ • s < φ' • s} T^λ x_{φ'}` and
@@ -837,7 +838,7 @@ from which the full one is obtained by iterating):
   (`Submodule.layerRank_eq_of_sum_eq`). Same route hypothesis as the filtration form; none
   at the standard scalars (`phiLayerEquiv_of_rouquier`).
 
-* Lemma 5.26 and Cor 5.22 (v3: Lemma 5.29, Cor 5.24; `RedStrands/StandardProjectiveDimension.lean`): projective dimension
+* Lemma 5.29 and Cor 5.24 (v2: Lemma 5.26, Cor 5.22; `RedStrands/StandardProjectiveDimension.lean`): projective dimension
   `< n` passes from the subquotients of a finite filtration to the module
   (`HasFiltration.hasProjectiveDimensionLT`), and every standard module has finite projective
   dimension (`exists_hasProjectiveDimensionLT_stdModule`; `_std` at the standard scalars, with
@@ -915,7 +916,7 @@ from the module-tower constructor `ModuleTower.weakSl2` and the class identity
   route hypothesis (at the standard Khovanov–Lauda parameters, `fiFiltration_finite_std`).
 
 Open: substituting `allFiniteDeltaInjective_of_rouquier` for the route hypothesis
-`AllFiniteDeltaInjective` in the downstream results at general `Q` (Props 5.20/5.21, Cor 5.22,
+`AllFiniteDeltaInjective` in the downstream results at general `Q` (Prop 5.21, Cor 5.22,
 Lemma 5.25, §6), the passage from finite-dimensional to arbitrary modules (removes
 `AllDeltaInjective` of `fiFiltration`; not needed for Webster's statement),
 and the results listed below (Prop 5.6 is done, below).
@@ -926,16 +927,16 @@ of `T^λ e(s)` surject onto `S_s`, a product of standard quotients) is proved fo
 idempotent decomposition of `e(s)`: `Stendhal.IsSeqDecomp.leftStandardEquiv`,
 `Stendhal.IsSeqDecomp.lIdeal_le_sup` (`RedStrands/StandardSplitting.lean`).
 
-Prop 5.28 (v3: Prop 5.31; `End(P⁰) ≅ T^{λ̲} ≅ R^{λ̲}` for `P⁰ = e⁰ T^λ`, `e⁰` the red-first loadings) is
+Prop 5.31 (v2: Prop 5.28; `End(P⁰) ≅ T^{λ̲} ≅ R^{λ̲}` for `P⁰ = e⁰ T^λ`, `e⁰` the red-first loadings) is
 proved as a ring isomorphism of the corner `e⁰ T^λ e⁰` with the cyclotomic KLR algebra of the
 total weight, for the crossing parameters of §2.2: `Stendhal.redFirstCornerEquiv`
-(`RedStrands/RedFirstCorner.lean`), by repeated red-strand splitting (Cor 4.21 of v2,
-`splitRedEquiv`) down to one red strand (Prop 4.20). The printed `Φ`-indexed form of
-Prop 5.20 (v3: Prop 5.21; the specific filtration `P_{≥φ}/P_{>φ} ≅ S_{φ • s}`) is proved
+(`RedStrands/RedFirstCorner.lean`), by repeated red-strand splitting (Prop 4.21,
+`splitRedEquiv`) down to one red strand (Thm 4.18). The printed `Φ`-indexed form of
+Prop 5.21 (v2: Prop 5.20; the specific filtration `P_{≥φ}/P_{>φ} ≅ S_{φ • s}`) is proved
 (`RedStrands/LabelledStandardFiltration.lean`, `phiLayerEquiv`), under the route hypothesis
 `AllFiniteDeltaInjective`, and with no hypothesis at the standard scalars (`phiLayerEquiv_of_rouquier`).
 
-Cor 5.29 (v3: Cor 5.32, double centralizer of `P⁰`) is proved with no extra hypothesis:
+Cor 5.32 (v2: Cor 5.29, double centralizer of `P⁰`) is proved with no extra hypothesis:
 `Stendhal.existsUnique_eq_mul_left_redFirst` (`RedStrands/RedFirstDominantDimension.lean`), from
 the module-theoretic step `Categorification.exists_eq_mul_left_of_hasCornerCopresentation`
 (`Algebra/SelfDualDoubleCentralizer.lean`) and the dominant dimension of `T^λ` with respect to
@@ -947,7 +948,7 @@ base crossing the cokernel is `S(₂Fᵢ N)` (`RedFirstBaseCrossingCokernel.lean
 nonzero element killed by `e⁰ T^λ` (`LastIndStandardCornerFaithful.lean`). The criteria are in
 `Algebra/CornerCopresentationCriteria.lean`.
 
-Thm 5.27 (v3: Thm 5.30), (1) ⇔ (3), is proved for Rouquier parameters
+Thm 5.30 (v2: Thm 5.27), (1) ⇔ (3), is proved for Rouquier parameters
 (`Stendhal.injective_iff_isSummand_redFirstProjective`, `RedStrands/ProjectiveInjective.lean`):
 an indecomposable finitely generated projective module is injective exactly when it is a summand
 of `P⁰`. The direction (1) ⇒ (3) does not pass through (2): projective modules have no nonzero
@@ -959,12 +960,12 @@ hulls are built in `Algebra/InjectiveHull.lean` (maximal essential extensions), 
 submodule of `P` embeds into a standard module through the standard filtration of `T^λ e(s)`
 (`Algebra/ModuleFiltrationEmbedding.lean`).
 
-Prop 5.30 (v3: Prop 5.33) is proved with no extra hypothesis: `Stendhal.redFirstEndEquiv` (`RedStrands/RedFirstEndomorphism.lean`) identifies
+Prop 5.33 (v2: Prop 5.30) is proved with no extra hypothesis: `Stendhal.redFirstEndEquiv` (`RedStrands/RedFirstEndomorphism.lean`) identifies
 `T^λ` with the endomorphism algebra of the right module `⊕_s y_s B` over `B = e⁰ T^λ e⁰`,
 `y_s = θ̇_s θ_s`, with `a ↦ (θ̇_s e_s x ↦ θ̇_s e_s a x)` (`redFirstEndEquiv_apply`). The generic
 step is `Categorification.CornerEndomorphism.ringEquiv` (`Algebra/CornerEndomorphism.lean`); the
 inputs are the shuffle factorization `e_s T^λ e⁰ = θ_s B` (`exists_eq_redShuffle_mul`) and
-injectivity of `θ̇_s` on `e_s T^λ` (`redShuffleDual_mul_injective`, Lemma 5.23).
+injectivity of `θ̇_s` on `e_s T^λ` (`redShuffleDual_mul_injective`, Lemma 5.25).
 
 Prop 5.6 of v2, character form, is proved: the iterated standardization of cyclotomic word
 projectives has the word character of the tensor product of the factors
@@ -980,13 +981,13 @@ such resolution `η(Σ (-1)^j [P_j]) = s^κ_i`, so `[S^κ_i]` is independent of 
 `standardClass_eq_of_resolution`, `RedStrands/StandardClassK0.lean`); no route hypothesis.
 
 Standardization functors (Prop 5.3, Def 5.4, Props 5.6, 5.7); simples and crystals
-(Lemma 5.9, Prop 5.11, Thms 5.14, 5.15); standard stratification (Lemma 5.23,
-Prop 5.24; v3 adds Lemma 5.19 and Cor 5.27, `V^λ` is a tensor product categorification); Thm 5.25 (finite
+(Lemma 5.9, Prop 5.11, Thms 5.14, 5.15); standard stratification (Lemma 5.19,
+Lemma 5.25, Prop 5.26, Cor 5.27, `V^λ` is a tensor product categorification); Thm 5.28 (finite
 projective resolutions); self-dual projectives and double centralizer
-(Thm 5.27, Prop 5.28, Cor 5.29, Prop 5.30). Open except as listed above. Thm 5.31 (v3:
-Thm 5.34, for `sl_n`, blocks of cyclotomic `q`-Schur algebras) is optional: see Phase G.
+(Thm 5.30, Prop 5.31, Cor 5.32, Prop 5.33). Open except as listed above. Thm 5.34 (v2:
+Thm 5.31, for `sl_n`, blocks of cyclotomic `q`-Schur algebras) is optional: see Phase G.
 
-Cor 5.27 (v3; `V^λ` is a Losev–Webster tensor product categorification) is proved
+Cor 5.27 (`V^λ` is a Losev–Webster tensor product categorification) is proved
 (`websterTPCData_isTensorProductCategorification`) under X-regularity of the root datum, a route
 hypothesis inherited from Kang–Kashiwara's `projectiveIntegralEquiv` that also gives linearly
 independent simple roots (at most one block per weight). Roadmap item (maintainer decision
@@ -994,7 +995,7 @@ independent simple roots (at most one block per weight). Roadmap item (maintaine
 (merging the blocks of equal weight), which needs that no nonzero `ℕ`-combination of the simple
 roots vanishes, and remove the independence part of the route hypothesis.
 
-Thm 5.28 (v3; projective resolutions of simples in `C↑`) is in progress. Done:
+Thm 5.28 (projective resolutions of simples in `C↑`) is in progress. Done:
 * generic steps: up-resolutions with their shift, horseshoe (Lemma 5.29 for `C↑`) and cone steps
   (`Algebra/Graded/UpResolution.lean`); gluing resolutions of composition factors
   (`GFin.exists_upResolution_of_isSubquotient`, `Algebra/Graded/UpResolutionSimple.lean`);
@@ -1041,7 +1042,7 @@ shifts of the simples make every kernel factor positive, so the bootstrapping le
 applies, and computed minimal resolutions confirm `C↑`. No general argument is known
 (ERRATA 14).
 
-Prop 5.26 (v3; v2 Prop 5.24): the `Ext` vanishing behind the semi-orthogonal decomposition is
+Prop 5.26 (v2: Prop 5.24): the `Ext` vanishing behind the semi-orthogonal decomposition is
 proved for Rouquier parameters (`StandardExtVanishing.lean`): `Extⁿ(S_t, S_s) = 0` when `t` is
 not below `s`, and `Ext^{n+1}(S_t, S_s) = 0` when `s ≤ t`. Full faithfulness is proved for the
 two-piece standardization of the induced model (`ParabolicStandardFullyFaithful.lean`):
@@ -1149,7 +1150,7 @@ through the composite of graded derived tensors (`diagramWeightDerivedTensorComp
 because forgetting the weights reflects quasi-isomorphisms
 (`isIso_diagramWeightTensor_map_counit_of_torVanishing`, `Algebra/DiagramWeightCompForget.lean`).
 
-Lemma 6.8, higher cohomology (`RedStrands/BraidPartialStandardVanishing.lean`): for an
+Lemma 6.9, higher cohomology (`RedStrands/BraidPartialStandardVanishing.lean`): for an
 adjacent red pair and a red order `κ`, the braid of the partial standard at every loading of
 red word `κ` has no cohomology outside degree zero
 (`blockPartialStandardAt_braid_homology_vanish_of_kernel_filtrations`), by Webster's induction
@@ -1161,20 +1162,20 @@ explicit hypotheses (maintainer decision), each a roadmap item to remove:
   **Proved in the red order `λ`** under the route hypothesis `AllFiniteDeltaInjective` of
   Lemma 5.19 (`exists_hasFiltration_blockLoadingKernelAt`, `RedStrands/BlockPartialStandardFiltration.lean`,
   from the left form `exists_hasFiltration_leftPartialKernel`, `RedStrands/CoarsePhiCount.lean`):
-  the dimension count of Prop 5.20 (v3: Prop 5.21) for the coarse block assignments
+  the dimension count of Prop 5.21 (v2: Prop 5.20) for the coarse block assignments
   (`RedStrands/CoarseAssignment.lean`, `RedStrands/CoarsePhiLayers.lean`,
-  `Algebra/FinrankCountingFiltration.lean`). This covers Cor 6.10, whose Figure 5 rows are in the
+  `Algebra/FinrankCountingFiltration.lean`). This covers Cor 6.11, whose Figure 5 rows are in the
   red order `λ`; the theorem for an arbitrary red order `κ` remains open.
 - **(6.8-inj)** injectivity of the balanced tensor of the kernel inclusion with the braiding
   bimodule (`blockKernelTensorInclusion`). The printed cut argument after (6.21) does not handle
   the dotted relations in general; special cases are proved (first black weight, consecutive
   exchanged reds, zero intervening pairings).
 
-Prop 6.9 for general `ℓ`, step 1 (`RedStrands/CommonUpperLoading.lean`,
+Prop 6.10 for general `ℓ`, step 1 (`RedStrands/CommonUpperLoading.lean`,
 `RedStrands/StandardPartialKernel.lean`): at a loading of red order `… a b …` whose cut at `b`
 is rigid (`IsRigidCut`; it holds when no black strand lies between `b` and the next red strand,
 `isRigidCut_of_black_right`, as at the Figure 5 loading), the relations of the standard module
-of Def 5.1 are exactly those of the partial standard of Lemma 6.8
+of Def 5.1 are exactly those of the partial standard of Lemma 6.9
 (`mem_violStandardUpper_iff_mem_blockUpperIdeal`). One inclusion holds at every loading: every
 diagram `e(t) x e(u)` between loadings of one red order factors through loadings above both
 (`e_mul_mul_e_mem_commonUpperSpan`).
@@ -1183,7 +1184,7 @@ Step 2 (`RedStrands/BlockPartialStandardTensor.lean`): for a loading `t` of red 
 `L ++ b :: a :: M`, the ordinary tensor of the braid bimodule to `L ++ a :: b :: M` with the
 partial standard is the cut `e(t) V e_{κ₀}` modulo the diagrams through loadings of the bottom
 order with strictly higher retained root (`partialStandardTensorEquiv`, no hypotheses; it uses
-the slide `mem_blockUpperIdeal_iff` in place of `blockTensorEquiv`). With Lemma 6.8 this is the
+the slide `mem_blockUpperIdeal_iff` in place of `blockTensorEquiv`). With Lemma 6.9 this is the
 derived braid of the partial standard in degree zero (`blockPartialStandard_braidIso`, under
 (6.8-filt) and (6.8-inj)).
 
@@ -1193,7 +1194,7 @@ Figure 5 diagram tensored with the spectator loading idempotents generates the s
 annihilator is carried into the local two-red standard relations, and these relations act by
 zero (`crossingProduct_generator`, from `violLoadingStandardEquivBraidCorner`). Stacking
 (`RedStrands/BlockCrossingGenerator.lean`, `Algebra/BalancedTensorCyclic.lean`): through
-Lemma 6.8's `crossingStackEquiv`, the top summand of the crossed column is the image of the
+Lemma 6.9's `crossingStackEquiv`, the top summand of the crossed column is the image of the
 generator stacked on the uncrossed column, with kernel the submodule generated by the local
 relations (`exists_stack_generator`, `mem_spanSmul_of_tmul_eq_zero`,
 `tmul_eq_zero_of_mem_spanSmul`). Assembly (`RedStrands/BlockCrossingStandard.lean`,
@@ -1216,7 +1217,7 @@ strictly above the uncrossed pair loading when the root does not increase
 
 Input side (`RedStrands/BlockPartialStandardRigid.lean`): at a rigid cut the partial standard
 is the standard module (`partialStandardEquivStandard`, from step 1), giving the ungraded
-Prop 6.9 at Figure 5 row loadings (`rowStandard_braidIso`). The cut at `f 0` is rigid
+Prop 6.10 at Figure 5 row loadings (`rowStandard_braidIso`). The cut at `f 0` is rigid
 (`RedStrands/BlockCrossingRigid.lean`, `isRigidCut_place_setPairLoading`): in the crossed
 Figure 5 loading `f 0` ends the paired block and the next block starts with its red strand,
 so `f 0` has as many black strands to its left as the next red strand.
@@ -1234,7 +1235,7 @@ convention `M(a)_n = M_(n+a)`. The derived braid functor of Definition 6.6 is un
 derived form `rowStandard_braidIso` carries no shift; the degree is recorded on the module
 identification it is built from.
 
-The ungraded Figure 5 right-module map for Prop 6.9 (`RedStrands/BraidedStandardTwo.lean`,
+The ungraded Figure 5 right-module map for Prop 6.10 (`RedStrands/BraidedStandardTwo.lean`,
 `RedStrands/BraidedStandardInjective.lean`, `RedStrands/BraidedStandardIso.lean`). Let the leftmost strand of `t` be `λ_r` and let `g`
 carry it to the right edge, `g • t = s` (`EdgeBraid`). The braiding diagram `ψ_g` sends the
 generators of the ideal `U_r` (violated idempotents, and idempotents starting with `λ_r` followed
@@ -1319,11 +1320,11 @@ upper exterior standardization. At weight coordinate `n` the unshifted upper pie
 `n + c + ⟨λ₀ − α, λ₁⟩`, all in cochain degree zero. Localizing gives
 `figureFiveBraidDerivedExteriorIso`, the ambient derived evaluation for the two-red Figure 5
 input. It does not establish the restriction of the functor to all of Webster's `D⁻` or
-replace the reduction by Lemma 6.8.
+replace the reduction by Lemma 6.9.
 
 ### Webster §§6–8 checkpoint, 24 November 2026
 
-- **§6, v2 Lemma 6.11.** The homogeneous ordered loading resolution is
+- **§6, Lemma 6.12 (v2: Lemma 6.11).** The homogeneous ordered loading resolution is
   K-projective and preserves acyclicity under the dg coend. The reflected
   braid has cohomological concentration when every filtration layer satisfies
   the directed loading condition. The general comparison of the two actual
@@ -1333,7 +1334,7 @@ replace the reduction by Lemma 6.8.
   [Ordered resolution](https://github.com/apellis/categorification-lean/pull/917)
   · [Directed vanishing](https://github.com/apellis/categorification-lean/pull/893)
   · [DG balance](https://github.com/apellis/dg-lean/pull/72)
-- **§6 geometry.** The explicit bottom-block convention follows the proof of Lemma 6.11 (v3: Lemma 6.12).
+- **§6 geometry.** The explicit bottom-block convention follows the proof of Lemma 6.12 (v2: Lemma 6.11).
   Bottom reconstruction and the eligibility criterion are merged. Drafts
   establish column generation, strict higher-trace reduction, and the
   Bruhat refinement within equal black-count classes. The successive quotient
@@ -1365,7 +1366,7 @@ coordinates and degrees, middle exactness, augmentations, quotient coordinates, 
 specialization and terminal parabolic). Remove these overrides by restructuring the
 proofs (named intermediate statements, fewer nested transports), not by larger budgets.
 
-For Lemma 6.11, `braidingBimoduleFlip` implements the horizontal reflection used in
+For Lemma 6.12, `braidingBimoduleFlip` implements the horizontal reflection used in
 the proof of `f_n → s_n`. It swaps the order corners and intertwines their actions with
 the opposite actions through the corner anti-involutions.
 `hasReflectedStandardFiltration_braidingBimodule` carries a supplied right-standard
@@ -1373,7 +1374,7 @@ filtration of the inverse braid to a left filtration with the same loading label
 braid, using restriction of scalars along the corner flip on each subquotient.
 Existence of the right-standard filtration and higher Tor vanishing remain open.
 
-Lemma 6.8, ordinary tensor at a fixed top loading: `adjacentBlockRoot` measures the cuts
+Lemma 6.9, ordinary tensor at a fixed top loading: `adjacentBlockRoot` measures the cuts
 of `λ(j)`. A reduced diagram for the adjacent red swap factors through the swapped red
 order without decreasing any of these counts (`exists_adjacentBlock_frame`). Hence in the
 quotient by violated diagrams, factoring through higher loadings in the bottom or the top
@@ -1536,7 +1537,7 @@ images of the one- and two-dot joint coefficients. The remaining `L₀,L₁` sta
 to distinct surviving PBW monomials, so there are no further relations. In
 particular, checking only the nonzero mixed braid misses a same-exit relation.
 
-For Lemma 6.8 the remaining intersection in these columns is
+For Lemma 6.9 the remaining intersection in these columns is
 `im δ_P ∩ (K_L ⊕ K_R) = im δ_K`, with `δ(u)=(uψ_j,−uψ_(j+1))` at the cut
 projectors. If `D` is strictly higher, its projector marks the joint witness.
 In general `interleaved_joint_dot_mem` puts `u X^min(A,B)` in the higher ideal
@@ -1553,27 +1554,27 @@ as stated; this is not a counterexample to injectivity. Ordinary parabolic coord
 are linear for juxtaposed block diagrams, not for arbitrary upper elements of
 `e(t)T`. Also open: filter `K` by higher
 partial standardizations, apply the induction in (6.21), and identify the derived
-comparison naturally. Then Prop 6.9
+comparison naturally. Then Prop 6.10
 for general `ℓ` by reduction to two
-red strands, the graded bounded-above functor of Def 6.6 and its equivariance (Prop 6.7), Cor 6.10
+red strands, the graded bounded-above functor of Def 6.6 and its equivariance (Prop 6.7), Cor 6.11
 (proved for adjacent transpositions as `braidClass_pairSwap`, under `RowFigureFiveHypotheses` (the
-injectivity hypothesis of Lemma 6.8) at every row; `AllFiniteDeltaInjective` holds for Rouquier
+injectivity hypothesis of Lemma 6.9) at every row; `AllFiniteDeltaInjective` holds for Rouquier
 parameters (`allFiniteDeltaInjective_of_isRouquierQ`) and finite-dimensionality of `T^λ` is
-`tensorProductAlgebra_finite`; removing the injectivity hypothesis is open), Lemma 6.11 (proved for
+`tensorProductAlgebra_finite`; removing the injectivity hypothesis is open), Lemma 6.12 (proved for
 `w ≠ 1` as `hasCornerStandardFiltration_braidF` under the same hypotheses; the diagram
-filtration of the step `p_n → f_n` is proved, `BraidColumnCutFiltration.lean`), Def 6.12, Cor 6.13,
-Lemma 6.14; tilting modules (Thm 6.15); `𝔅_σ` are equivalences (Thm 6.16); the braid group
-action (Cor 6.17); Ringel duality (Cor 6.18); semi-orthogonal decompositions (Prop 6.19); the
-Serre functor (Prop 6.20).
+filtration of the step `p_n → f_n` is proved, `BraidColumnCutFiltration.lean`), Lemma 6.13,
+Def 6.16, Cor 6.17; tilting modules (Thm 6.14); `𝔅_σ` are equivalences (Thm 6.15); the braid group
+action (Cor 6.18); Ringel duality (Cor 6.19); semi-orthogonal decompositions (Prop 6.20); the
+Serre functor (Prop 6.21).
 
-In v3 numbering: Cor 6.8 (`𝔅 P⁰ ≅ P⁰`) is proved for all red orders with no extra hypothesis
+Cor 6.8 (`𝔅 P⁰ ≅ P⁰`) is proved for all red orders with no extra hypothesis
 (`bijective_redBraid_mul`, `RedFirstBraiding.lean`); Lemma 6.12 (composites,
 `braidingFunctorCompIsoOfLengthAdd`) and Lemma 6.13 (compactness, `isCompact_braidingFunctor_obj`)
-are proved under the hypotheses of Lemma 6.11. For Thm 6.15 the generic inputs are proved: a
+are proved under the route hypotheses of the filtration clause of Lemma 6.12. For Thm 6.15 the generic inputs are proved: a
 coproduct-preserving triangulated functor which is bijective on the shifted Homs of a compact
 generating family and sends it to a compact generating family is an equivalence
 (`isEquivalence_of_compactlyGenerates`), and the vanishing form of Ext–Tor duality over a field
-(`hom_dualModule_shift_eq_zero`). Thm 6.15 is proved under the injectivity hypothesis of Lemma 6.8
+(`hom_dualModule_shift_eq_zero`). Thm 6.15 is proved under the injectivity hypothesis of Lemma 6.9
 (`isEquivalence_braidingFunctor`). Def 6.16 and Cor 6.17 are proved under the same hypothesis, up to
 isomorphism of functors: the braid group on `ℓ + 1` strands maps to the group of isomorphism
 classes of autoequivalences of the product of the derived categories of all red orders
@@ -1582,7 +1583,7 @@ every factorization `τ^p ξ₁ ⋯ ξₙ` of a braid gives the class of `𝔅_{
 (`braidActionHom_eq_factorization`). Cor 6.19 is proved under the same hypothesis: the
 endomorphism ring of the tilting generator `B(1, κ)` for the half twist is the corner at
 `(1, …, ℓ)` (`ringelDualEquiv`, `RingelDuality.lean`). Prop 6.20 (mutation of the standard
-stratification) is proved under the hypotheses of Lemma 6.11, in the thick-closure reading used for
+stratification) is proved under the route hypotheses of the filtration clause of Lemma 6.12, in the thick-closure reading used for
 the generation part of Prop 5.26: for every upper set `U` of loadings, the thick closure of the
 `𝔅_w(S_s)`, `s ∈ U`, is that of the block-permuted standards `S'_{w s}`
 (`thickClosure_braidingFunctor_violLoadingStandard`, `BraidMutation.lean`). Open in §6.1: the
@@ -1673,7 +1674,7 @@ Further supporting calculations are parked pending the trace proof.
 Optional item (maintainer, 2026-11-27): skipped for now, to be taken up only on request. It
 covers the comparisons with other categories and everything only they need:
 
-* Thm 5.31 (v3: Thm 5.34): for `sl_n`, the algebras `T^λ` and blocks of cyclotomic
+* Thm 5.34 (v2: Thm 5.31): for `sl_n`, the algebras `T^λ` and blocks of cyclotomic
   `q`-Schur algebras.
 * Cyclotomic degenerate Hecke algebras and parabolic category `𝒪` (Defs 9.1, 9.2, 9.4,
   Lemma 9.3, Prop 9.6); the equivalence `𝒪^p_λ ≃ V^λ` (Props 9.9, 9.11–9.13), Koszulity
@@ -1687,7 +1688,7 @@ All open. The external inputs below are recorded for when the item is taken up.
 * Prop 9.6 and Thm 9.16 are the Brundan–Kleshchev isomorphism (arXiv:0808.2032),
   which is not in the library. Options: formalize it, or take it as a stated
   hypothesis of the §9 results (Phase G, optional).
-* Thm 5.31 (v3: Thm 5.34) and §9 compare with cyclotomic `q`-Schur algebras and category `𝒪`;
+* Thm 5.34 (v2: Thm 5.31) and §9 compare with cyclotomic `q`-Schur algebras and category `𝒪`;
   they are in the optional Phase G (maintainer, 2026-11-27).
 * Prop 9.14 (Koszulity) and Props 9.18–9.21 rest on results of other papers (for
   example Enright–Shelton equivalences). These are flagged in the same way when

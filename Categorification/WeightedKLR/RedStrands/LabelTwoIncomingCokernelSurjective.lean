@@ -116,7 +116,7 @@ private abbrev reflectedScalar (a : T) : T :=
 variable [DG.HasDerivedCategory.{w,0} l]
   [DG.HasDerivedCategory.{w,0} (TensorProductAlgebra l (parameter l) weights (({()} : Multiset Unit) + {()}))]
 
-private def liftOriginalH0Equiv [NeZero (2 : l)] :
+private def liftH0Equiv [NeZero (2 : l)] :
     (homologyFunctor (A := l) l 0).obj (ambientObject (k := l) («R» := R) (ModuleCat.of T J)) ≃ₗ[l] l :=
   let e₁ := ambientDerivedTensorH0Equiv (k := l) (A := T) (N := R) J
   let e₂ := balancedEquivLinear (N := L) (middleTensorCoefficient_algebraMap_smul l)
@@ -136,7 +136,7 @@ theorem incomingCokernelTorOne_map_surjective_of_middleAcyclic [NeZero (2 : l)]
   let S := incomingLiftShortComplex l
   let j := injectIntoH0OfShortExact (k := l) («R» := R) S (incomingLiftShortComplex_shortExact l) h
   have hj : Function.Injective j.val := (ModuleCat.mono_iff_injective j.val).mp j.property
-  let e := liftOriginalH0Equiv l
+  let e := liftH0Equiv l
   exact surjective_of_ne_zero_of_injective_to_scalar _ (e.toLinearMap.comp j.val.hom)
     (e.injective.comp hj) (fun hz => incomingCokernelTorOne_map_nonzero l (ModuleCat.hom_ext hz))
 

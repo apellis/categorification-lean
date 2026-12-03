@@ -53,7 +53,7 @@ private def complexDegreeZeroIso (X : ModuleCat.{0} R) :
   have := HomologicalComplex.Hom.isIso_of_components f
   exact asIso f
 
-variable [DG.HasDerivedCategory.{0, 0} R] [DG.HasDerivedCategory.{0, 0} ℤ]
+variable [DG.HasDerivedCategory.{0, 0} R]
 
 /-- The DG comparison sends an ordinary module stalk to the ordinary derived stalk. -/
 def derivedComparisonDegreeZeroIso
@@ -65,6 +65,32 @@ def derivedComparisonDegreeZeroIso
     (((SingleFunctors.evaluation _ _ 0).mapIso
       (_root_.DerivedCategory.singleFunctorsPostcompQIso (ModuleCat.{0} R))).app X).symm
 
+/-- DG derived maps between ordinary module stalks compute ordinary Ext. -/
+def extDegreeZeroHomEquiv (X Y : ModuleCat.{0} R) (n : ℕ) :
+    ((Q.obj ((degreeZeroModuleFunctor R).obj X)) ⟶
+      (Q.obj ((degreeZeroModuleFunctor R).obj Y))⟦(n : ℤ)⟧) ≃ Abelian.Ext.{0} X Y n := by
+  let := _root_.HasDerivedCategory.standard (ModuleCat.{0} R)
+  let Z := Q.obj ((degreeZeroModuleFunctor R).obj Y)
+  let eY := ((derivedComparison R).commShiftIso (n : ℤ)).app Z ≪≫
+    (shiftFunctor _ (n : ℤ)).mapIso (derivedComparisonDegreeZeroIso Y)
+  exact ((derivedComparisonEquivalence R).fullyFaithfulFunctor.homEquiv.trans
+    ((derivedComparisonDegreeZeroIso X).homCongr eY)).trans Abelian.Ext.homEquiv.symm
+
+/-- Given ordinary stalk identifications for the nonnegative trace truncation and
+the singleton coefficient, positive Ext vanishing gives the positive-shift
+orthogonality used in Webster v3, Lemma 7.19. -/
+theorem subsingleton_hom_traceNonnegative_shift_of_ext
+    {H Z : DG.DerivedCategory.{0, 0} R} (X Y : ModuleCat.{0} R)
+    (eH : H ≅ Q.obj ((degreeZeroModuleFunctor R).obj X))
+    (eZ : Z ≅ Q.obj ((degreeZeroModuleFunctor R).obj Y))
+    (h : ∀ n : ℕ, 0 < n → Subsingleton (Abelian.Ext.{0} X Y n))
+    (i : ℤ) (hi : 0 < i) : Subsingleton (H ⟶ Z⟦i⟧) := by
+  obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hi.le
+  exact ((eH.homCongr ((shiftFunctor _ (n : ℤ)).mapIso eZ)).trans
+    (extDegreeZeroHomEquiv X Y n)).subsingleton_congr.2 (h n (by exact_mod_cast hi))
+
+variable [DG.HasDerivedCategory.{0, 0} ℤ]
+
 variable {k : Type} [Field k] (L : Type) [AddCommGroup L] [Module k L]
   [Module Rᵐᵒᵖ L] [SMulCommClass k Rᵐᵒᵖ L]
 
@@ -75,16 +101,7 @@ theorem isZero_derivedTensorHomology_iff_subsingleton_ext_rightDual
     IsZero ((homologyFunctor ℤ (-(n : ℤ))).obj ((derivedTensor.{0} ℤ R
       (ModuleCat.of Rᵐᵒᵖ L)).obj (Q.obj ((degreeZeroModuleFunctor R).obj X)))) ↔
       Subsingleton (Abelian.Ext.{0} X (ModuleCat.of R (RightDual k L)) n) := by
-  let := _root_.HasDerivedCategory.standard (ModuleCat.{0} R)
-  let Y := ModuleCat.of R (RightDual k L)
-  let Z := Q.obj ((degreeZeroModuleFunctor R).obj Y)
-  let eY := ((derivedComparison R).commShiftIso (n : ℤ)).app Z ≪≫
-    (shiftFunctor _ (n : ℤ)).mapIso (derivedComparisonDegreeZeroIso Y)
-  let eHom : (Q.obj ((degreeZeroModuleFunctor R).obj X) ⟶ Z⟦(n : ℤ)⟧) ≃
-      Abelian.Ext.{0} X Y n :=
-    ((derivedComparisonEquivalence R).fullyFaithfulFunctor.homEquiv.trans
-      ((derivedComparisonDegreeZeroIso X).homCongr eY)).trans Abelian.Ext.homEquiv.symm
-  rw [← eHom.subsingleton_congr]
+  rw [← (extDegreeZeroHomEquiv X (ModuleCat.of R (RightDual k L)) n).subsingleton_congr]
   exact ⟨fun h => ⟨fun f g => (hom_rightDual_shift_eq_zero_of_isZero L X n h f).trans
     (hom_rightDual_shift_eq_zero_of_isZero L X n h g).symm⟩,
     isZero_derivedTensorHomology_of_subsingleton_hom_rightDual_shift L X n⟩

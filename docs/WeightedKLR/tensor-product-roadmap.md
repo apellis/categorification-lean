@@ -26,7 +26,8 @@ Other inputs of those results are held fixed.
 For the first row, the one-interior-black case is proved for symmetric Rouquier parameters
 over a field through `interleaved_markedColumn_injective_standard`. The next general case
 requires a presentation of relations among several exits modulo the higher-loading ideal.
-The interval sweep and paired crossing relation supply the inputs to cancel the extreme leg.
+The interval sweep and paired crossing relation cancel the extreme leg
+(`RedBlock.mem_blockUpperIdeal_of_interval_right_leg`).
 Identify the marked joint witness modulo `ker δ_P`.
 
 ## Quotient bases and dimensions

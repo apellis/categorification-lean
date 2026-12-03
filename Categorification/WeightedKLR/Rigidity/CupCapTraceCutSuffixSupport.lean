@@ -329,6 +329,28 @@ private theorem mackeySuffixTensor_layer [IsScalarTower k (TensorKLR Q A D) M]
   exact (indMackeyLeftMap_tmul h M q hc t b x).trans
     (congrArg (fun y => indSubquotBil h M c y x) (mackeyMap_tmul h q hc t b))
 
+
+/-- The Mackey representative of a loaded suffix word has the suffix word
+before the rectangular passage, followed by its bottom projection. -/
+private theorem mackeySuffixTop_blockPass_read (h : A + D = ν + ν')
+    (q : MackeyQuad ν ν' A D) (i : Seq ν) (j : Seq ν')
+    (w : List ℕ) (hw : ValidWord ν'.card w) :
+    let t := mackeySuffixTop (Q := Q) q i j w
+    let b := mackeyBotOne Q q
+    let W := blockPassWord q.α.card q.γ.card q.β.card
+    castAlg Q h.symm (concat Q ν ν' t * ψw W * botConcat Q h b) =
+      e (seqCast h.symm (i.append j)) * ψw (shiftWord ν.card w) * ψw W *
+        concat Q A D (quadBot q 1) := by
+  intro t b W
+  have hi := concat_quadTop_one_mul_ψD (Q := Q) h q
+  rw [← ψw_blockPassWord_eq_quadPerm h q] at hi
+  change castAlg Q h.symm (concat Q ν ν' (_ * quadTop q 1) *
+    ψw W * botConcat Q h (quadBot q 1)) = _
+  rw [concat_mul, mul_assoc (concat Q ν ν' _) (concat Q ν ν' (quadTop q 1)) (ψw W), hi]
+  simp only [mul_assoc, ← botConcat_mul, quadBot_one_mul]
+  rw [← e_mul_ψw_shiftWord_eq_concat i j w hw, botConcat_apply]
+  simp only [map_mul, castAlg_e, castAlg_ψw, castAlg_symm_castAlg, mul_assoc, W]
+
 private theorem ψw_quadPerm_of_β_eq_zero (h : A + D = ν + ν')
     (q : MackeyQuad ν ν' A D) (hβ : q.β = 0) :
     (ψw (canWord (ν + ν').card (quadPerm h q)) : KLRAlgebra k Q (ν + ν')) = 1 := by
@@ -623,5 +645,47 @@ theorem cutMackeyLayerMap_topOneUnit_no_outgoing (hQ : KLRSymm Q)
     ((cutMackeyLayerMap_indSubquotBil_unit Q Λ θ β N hQ h hr hread
       (show N from (x : In)) hx).trans
       (congrArg Submodule.Quotient.mk (Subtype.ext hunit)))
+
+/-- On a bottom-corner coefficient, the affine word of the loaded suffix and
+rectangular passage gives the class of the corresponding pure Mackey tensor.
+The bottom projection is already the identity on this coefficient. -/
+theorem cutMackeyLayerMap_suffixShuffle_blockPass_unit (hQ : KLRSymm Q)
+    {ν ν' : Multiset (I ⊕ Fin (a + r))} (h : A + D = ν + ν')
+    (q : MackeyQuad ν ν' A D) {c : ℕ} (hc : q.β.card = c)
+    (i : Seq ν) (j : Seq ν') (w : List ℕ) (hw : ValidWord ν'.card w)
+    (x : botCorner S q In) :
+    let z : KLRAlgebra k S (A + D) :=
+      e (seqCast h.symm (i.append j)) * ψw (shiftWord ν.card w) *
+        ψw (blockPassWord q.α.card q.γ.card q.β.card)
+    ∃ hx : act hQ (aff z) (U (show N from (x : In))) ∈ cutMackeyFilt Q Λ θ β N ν.card c,
+      cutMackeyLayerMap Q Λ θ β N ν.card c
+        (indMackeyLeftMap h In q hc (mackeySuffixTensor (Q := S) q i j w x.1)) =
+        (Submodule.Quotient.mk ⟨_, hx⟩ : SubLayer (cutMackeyFilt Q Λ θ β N ν.card c)
+          (cutMackeyFiltLower Q Λ θ β N ν.card c)) := by
+  intro z
+  let t := mackeySuffixTop (Q := S) q i j w
+  let b := mackeyBotOne S q
+  let W := blockPassWord q.α.card q.γ.card q.β.card
+  let r := concat S ν ν' t * ψw W * botConcat S h b
+  let E := concat S A D (quadBot q 1)
+  have hr : r ∈ mackeyBimodFilt S h c := by
+    simpa only [r, W, ψw_blockPassWord_eq_quadPerm h q] using
+      concat_mul_ψD_mul_mem (Q := S) h q hc t b
+  have hz : castAlg S h.symm r = (z * E) * oneConcat S A D := by
+    rw [mul_assoc, show E * oneConcat S A D = E from concat_mul_oneConcat _]
+    exact mackeySuffixTop_blockPass_read (Q := S) h q i j w hw
+  have hE : act hQ (aff E) (U (show N from (x : In))) = U (show N from (x : In)) :=
+    (cutStandardAction_concat_unit Q Λ θ β N hQ (quadBot q 1) _).trans
+      (congrArg (fun y : In => U (show N from y)) ((mem_botCorner q In).1 x.2))
+  have hsame : act hQ (aff (z * E)) (U (show N from (x : In))) =
+      act hQ (aff z) (U (show N from (x : In))) := by
+    rw [map_mul, map_mul, Module.End.mul_apply, hE]
+  have hx := cutUnit_mem_of_mackeyRepresentative Q Λ θ β N hQ h hr hz (show N from (x : In))
+  refine ⟨hsame ▸ hx, ?_⟩
+  exact (congrArg (cutMackeyLayerMap Q Λ θ β N ν.card c)
+    (indMackeyLeftMap_tmul_blockPass h In q hc t b (x : In))).trans
+    ((cutMackeyLayerMap_indSubquotBil_unit Q Λ θ β N hQ h hr hz
+      (show N from (x : In)) hx).trans
+      (congrArg Submodule.Quotient.mk (Subtype.ext hsame)))
 
 end Categorification.Stendhal

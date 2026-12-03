@@ -1,0 +1,517 @@
+/-
+Copyright (c) 2026 Alex Ellis. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutFirstRed
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutMackeyPass
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutResTensorHom
+
+/-!
+# The trace mate on the suffix of a leading Mackey generator
+
+Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19. Evaluate the Hom form
+of the exchange map on a standardization unit acted on by a suffix shuffle, and
+on the reflected cap generator at the first tail red. The result acts on the plus
+standardization unit by the remaining suffix crossings, the red crossings and the
+window passage, with one inverse coefficient from (7.27) for each outgoing strand.
+-/
+
+set_option backward.isDefEq.respectTransparency false
+
+noncomputable section
+
+namespace Categorification.Stendhal.CupCap
+
+open CategoryTheory KLR KLRAlgebra TypeA MulOpposite InductionAlong TensorRepresented DG
+open scoped TensorProduct DG.TensorProductOver.RightAction
+
+attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
+attribute [local instance] moduleCatScalars moduleCatScalars_isScalarTower
+
+variable {I k : Type} [DecidableEq I] [Field k] {ℓ j : ℕ} {hj : j ≤ ℓ}
+  {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin ℓ → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ}
+  {θ γ ν₀ : Multiset I}
+
+set_option hygiene false in
+local notation "Dc" => cutFactorAlgebra Q (cutLabels j hj Λ) θ γ
+set_option hygiene false in
+local notation "PF" => PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ
+set_option hygiene false in
+local notation "m" => Multiset.card (stendhalWeight ℓ (θ + γ))
+set_option hygiene false in
+local notation "windowWidth" => Multiset.card (stendhalWeight 2 ν₀)
+set_option hygiene false in
+local notation "Rp" =>
+  KLRAlgebra k (stendhalQ Q (plusLabels Λ Λc j hj)) (stendhalWeight (ℓ + 2) ((θ + γ) + ν₀))
+set_option hygiene false in
+local notation "E" s:max =>
+  KLRAlgebra.eSum (stendhalQ Q (plusLabels Λ Λc j hj))
+    (insertSet (j := j) (hj := hj) (ν₀ := ν₀) s (midPos j s) (midPos_le j s))
+set_option hygiene false in
+local notation "C" => midCross j hj Q Λ Λc (θ + γ) ν₀
+set_option hygiene false in
+local notation "botp" => botMap k Q Λ Λc j hj (θ + γ) ν₀
+set_option hygiene false in
+local notation "mkp" => TensorProductAlgebra.mk Q (plusLabels Λ Λc j hj) ((θ + γ) + ν₀)
+set_option hygiene false in
+local notation "top" => tensorOfKLR Q Λ (θ + γ)
+
+variable (hQ : KLRSymm Q) (L' : Type) [AddCommGroup L'] [Module k L']
+  [Module (TensorProductAlgebra k Q Λc ν₀) L'] [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L']
+
+set_option hygiene false in
+local notation "Lc" => CapCoef Q Λc ν₀ L'
+set_option hygiene false in
+local notation "Kb" => KappaKb j hj Q Λ Λc θ γ ν₀ L'
+set_option hygiene false in
+local notation "Sb" => KappaS j hj Q Λ θ γ hQ
+set_option hygiene false in
+local notation "Spb" => KappaSp j hj Q Λ Λc θ γ ν₀ hQ
+set_option hygiene false in
+local notation "U" y:max v:max =>
+  kSrcUnit j hj Q Λ Λc θ γ ν₀ Dc hQ L'
+    (show BlocksOneStepInput Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
+      (PlusInput Q Λ Λc j hj θ ν₀ γ (MidSpect (k := k) Dc L')) from midSpectTmul (k := k) y v)
+
+variable {hL : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : Lc), ¬ IsCapGood ν₀ w →
+    op (cupMap k Q Λc ν₀ (KLRAlgebra.e w)) • v = 0}
+  (hR : MidKLRRel j hj Q Λ Λc (θ + γ) ν₀ Lc hL)
+  (hP : PullOff k Q Λc ν₀ Lc) (hPL : PullOffLeft k Q Λc ν₀ Lc)
+  (hκ : ∀ i, IsUnit (cupScalar Q ν₀ i))
+
+set_option hygiene false in
+local notation "κc" => (kappaCut j hj Q Λ Λc θ γ ν₀ hQ L' hR hP hPL hκ).toAddMonoidHom
+set_option hygiene false in
+local notation "hκc" => kappaCut_smul j hj Q Λ Λc θ γ ν₀ hQ L' hR hP hPL hκ
+set_option hygiene false in
+local notation "hκcr" => kappaCut_op_smul j hj Q Λ Λc θ γ ν₀ hQ L' hR hP hPL hκ
+
+omit [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L'] in
+private theorem midKLRAct_ψw_tmul (σ : List ℕ) (Z : Rp) (v : Lc) :
+    midKLRAct hR (ψw σ) (Ind.tmul (midGen j hj Q Λ Λc (θ + γ) ν₀ (botp Z)) v) =
+      Ind.tmul (midGen j hj Q Λ Λc (θ + γ) ν₀ (botp ((σ.map C).prod * Z))) v := by
+  induction σ with
+  | nil => simp only [ψw_nil, map_one, Module.End.one_apply, List.map_nil, List.prod_nil, one_mul]
+  | cons q σ ih =>
+    rw [ψw_cons, map_mul, Module.End.mul_apply, ih, midKLRAct_ψ, midEnd_tmul_midGen Lc hL,
+      ← map_mul, List.map_cons, List.prod_cons, mul_assoc]
+
+omit [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L'] in
+private theorem midCapModelEquiv_at_firstRed (s : Seq (stendhalWeight ℓ (θ + γ))) (v : Lc) :
+    ofMidBimod Lc hL hR (midCapModelEquiv hP hPL hκ hR (capElt 1 s (midCPos j s) v 1)) =
+      Ind.tmul (midGen j hj Q Λ Λc (θ + γ) ν₀ (botp (E s))) v := by
+  rw [capElt_one_one_mid, midCapModelEquiv_mk]
+  change midCapImage Lc (s, midCPos j s) v = _
+  rw [midCapImage_of_le s (midCPos j s) v le_rfl]
+  change midCapScalar j Q ν₀ s (midPos j s) •
+    Ind.tmul (midGen j hj Q Λ Λc (θ + γ) ν₀ (botp (midCapBot j hj Q Λ Λc ν₀ s (midPos j s) le_rfl))) v = _
+  rw [midCapScalar_self, one_smul, midCapBot, Nat.sub_self, passU_zero, mul_one,
+    (KLRAlgebra.eSum_idem _).eq]
+
+/-- On a unit of partial standardization, the inverse cup comparison evaluates the
+factored suffix at the cap generator in loading `s`. All three crossing factors
+act on the coefficient in the Stendhal quotient of the plus algebra. -/
+theorem kPsiLift_suffix_firstRed (s : Seq (stendhalWeight ℓ (θ + γ))) (ρ : List ℕ) (d p : ℕ)
+    (hpos : p = midPos j s) (hρ : ∀ q ∈ ρ, p < q ∧ q + 1 < m)
+    (i : Fin d → I) (hb : ∀ a : Fin d, p + 1 + a.val < m)
+    (hi : ∀ a : Fin d, (wordProd m ρ.reverse • s).lbl ⟨p + 1 + a.val, hb a⟩ = .inl (i a))
+    (y : Dc) (v : L') :
+    kPsiLift Dc hQ hR hP hPL hκ
+        (top (ψw (ρ ++ List.range' p d)) • kCutUnit j hj Q Λ θ γ Dc hQ y)
+        (capGen j hj Q Λ Λc (θ + γ) ν₀ s (midCPos j s) (toCapCoef v)) =
+      mkp (botp ((∏ a, Ring.inverse (cupScalar Q ν₀ (i a))) •
+        (E s * ψw (List.map (· + windowWidth) ρ) * (ψw (List.range' (p + windowWidth) d) * ψw (blockPassWord p d windowWidth))))) • U y v := by
+  let u : KCutSrc j hj Q Λ Λc θ γ ν₀ Dc hQ L' := U y v
+  rw [kPsiLift_smul]
+  change cutStandardLift Q (cutLabels j hj Λ) θ γ (kCapFamily Dc hQ hR hP hPL hκ)
+    (isCutInputHom_kCapFamily Dc hQ hR hP hPL hκ)
+    (cutStandardUnit Q (cutLabels j hj Λ) θ γ Dc y) _ = _
+  rw [cutStandardLift_unit]
+  let σ := ρ ++ List.range' p d
+  let r : CapTilde k Q Λ Λc j hj (θ + γ) ν₀ Lc :=
+    capElt 1 s (midCPos j s) (toCapCoef v) 1
+  let w : Rp := (∏ a, Ring.inverse (cupScalar Q ν₀ (i a))) •
+    (E s * ψw (List.map (· + windowWidth) ρ) *
+      (ψw (List.range' (p + windowWidth) d) * ψw (blockPassWord p d windowWidth)))
+  change kCapLin Dc hQ hR hP hPL hκ y
+    (op (top (ψw σ)) • toRefl r) = mkp (botp w) • u
+  refine (kCapLin_op_mk_smul Dc hQ hR hP hPL hκ y (ψw σ) r).trans ?_
+  have hr : ofMidBimod Lc hL hR (midCapModelEquiv hP hPL hκ hR r) =
+      Ind.tmul (midGen j hj Q Λ Λc (θ + γ) ν₀ (botp (E s))) (toCapCoef v) :=
+    midCapModelEquiv_at_firstRed L' hR hP hPL hκ s (toCapCoef v)
+  rw [hr, hflip_ψw, midKLRAct_ψw_tmul L' hR]
+  exact (kModelMap_tmul_midGen Dc hQ y ((σ.reverse.map C).prod * E s) (toCapCoef v)).trans
+    (congrArg (fun z : Rp => mkp (botp z) • u)
+      (hflip_midCross_suffix_firstRed_pass ρ d p s hpos hρ i hb hi))
+
+private abbrev plusFactorNonAssocSemiring : NonAssocSemiring PF := Semiring.toNonAssocSemiring
+
+attribute [local instance high] plusFactorNonAssocSemiring
+
+private abbrev plusFactorSemiring : Semiring PF := Ring.toSemiring
+
+attribute [local instance high] plusFactorSemiring
+
+omit [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L'] in
+private theorem window_smul_capCoe_unit (s : Seq (stendhalWeight ℓ (θ + γ))) (v : L') :
+    windowHomAt j hj Q Λ Λc θ γ ν₀ s (redOrderedKLR k Q Λc ν₀) •
+      toReflectedCap ((capCoeEquiv hR hP hPL hκ).symm
+        (Ind.tmul (unitGen (capCoeOp k Q Λ Λc j hj (θ + γ) ν₀)) (toCapCoef v))) =
+      capGen j hj Q Λ Λc (θ + γ) ν₀ s (midCPos j s) (toCapCoef v) := by
+  rw [smul_toReflectedCap]
+  apply congrArg toReflectedCap
+  apply (capCoeEquiv hR hP hPL hκ).injective
+  rw [map_smul, LinearEquiv.apply_symm_apply, Ind.smul_tmul]
+  change Ind.tmul _ _ = midModelQuotEquiv Lc (midBimodQuotEquiv hL hR
+    (capModelQuotEquiv hP hPL hκ hR (Submodule.Quotient.mk (capElt 1 s (midCPos j s) (toCapCoef v) 1))))
+  rw [capModelQuotEquiv_mk, midBimodQuotEquiv_mk, midModelQuotEquiv_mk,
+    midCapModelEquiv_at_firstRed L' hR hP hPL hκ, indQuotHom_tmul]
+  apply congrArg (fun z => Ind.tmul z (toCapCoef v))
+  apply Subtype.ext
+  change tensorFlipRingEquiv (Q := Q) (Λ := plusLabels Λ Λc j hj) ((θ + γ) + ν₀)
+      (windowHomAt j hj Q Λ Λc θ γ ν₀ s (redOrderedKLR k Q Λc ν₀)) *
+      op (mkp (midStendhal j hj Q Λ Λc (θ + γ) ν₀ 1)) =
+    op (mkp (midStendhal j hj Q Λ Λc (θ + γ) ν₀ 1 * botp (E s)))
+  rw [windowHomAt_apply, tensorFlipRingEquiv_tensorOfKLR_insertMap, hflip_redOrderedKLR]
+  change op (mkp (botp (insertMap (j := j) (hj := hj) Q Λ Λc s (midPos j s) (midPos_le j s)
+      (redOrderedKLR k Q Λc ν₀)))) * _ = _
+  rw [botMap_insertMap_redOrderedKLR, ← op_mul, map_mul]
+
+set_option hygiene false in
+local notation "Tp" => TensorProductAlgebra k Q (plusLabels Λ Λc j hj) ((θ + γ) + ν₀)
+set_option hygiene false in
+local notation "Kσ" => ReflectedCap j hj Q Λ Λc (θ + γ) ν₀ Lc
+set_option hygiene false in
+local notation "PTE" X:max => plusTensorEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (j := j)
+  (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) hQ X
+
+omit [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L'] in
+/-- The component at a loading of the cap Hom adjunction evaluates an actual reflected
+cap generator there. In the induced quotient this generator is the image of the
+unit generator under the single-loading window idempotent. -/
+theorem capHomPlusPiEquiv_capGen (X : Type) [AddCommGroup X] [Module PF X]
+    (f : Kσ →ₗ[Tp] DG.TensorProductOver PF Spb X) (s : Seq (stendhalWeight ℓ (θ + γ))) (v : L') :
+    (capHomPlusPiEquiv hQ L' hR hP hPL hκ X f s (toWindowCoef v)).val =
+      (PTE X) (f (capGen j hj Q Λ Λc (θ + γ) ν₀ s (midCPos j s) (toCapCoef v))) := by
+  let r : Kσ := toReflectedCap ((capCoeEquiv hR hP hPL hκ).symm
+    (Ind.tmul (unitGen (capCoeOp k Q Λ Λc j hj (θ + γ) ν₀)) (toCapCoef v)))
+  let e := windowHomAt j hj Q Λ Λc θ γ ν₀ s (redOrderedKLR k Q Λc ν₀)
+  change plusActionCast j hj Q Λ Λc θ γ ν₀ _ hQ e ((PTE X) (f r)) = _
+  have h : e • r = capGen j hj Q Λ Λc (θ + γ) ν₀ s (midCPos j s) (toCapCoef v) :=
+    window_smul_capCoe_unit L' hR hP hPL hκ s v
+  exact (plusTensorEquiv_smul (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) hQ X e (f r)).symm.trans <|
+      congrArg (PTE X) ((f.map_smul e r).symm.trans (congrArg f h))
+
+/-- Webster v3, §7.3, proof of Lemma 7.19, trace half. The Hom mate on a pure tensor
+with suffix diagram and coefficient map `g`, evaluated at a reflected cap generator.
+The right side is the explicit plus diagram transported by Eilenberg–Watts and
+`id ⊗ g`. This is the cap-side generator calculation before projecting to the leading
+Mackey layer. -/
+theorem mateTheta_suffix_firstRed (X : Type) [AddCommGroup X] [Module PF X]
+    (g : TensorMate.KbHom Dc PF Kb X) (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (ρ : List ℕ) (d p : ℕ) (hpos : p = midPos j s) (hρ : ∀ q ∈ ρ, p < q ∧ q + 1 < m)
+    (i : Fin d → I) (hb : ∀ a : Fin d, p + 1 + a.val < m)
+    (hi : ∀ a : Fin d, (wordProd m ρ.reverse • s).lbl ⟨p + 1 + a.val, hb a⟩ = .inl (i a))
+    (y : Dc) (v : L') :
+    TensorMate.mateTheta Dc κc hκc hκcr X (DG.TensorProductOver.tmul Dc
+        ((kappaSEquiv j hj Q Λ θ γ hQ).symm
+          (top (ψw (ρ ++ List.range' p d)) • kCutUnit j hj Q Λ θ γ Dc hQ y)) g)
+        (capGen j hj Q Λ Λc (θ + γ) ν₀ s (midCPos j s) (toCapCoef v)) =
+      TensorMate.postMap Spb g.toLin (kappaRight j hj Q Λ Λc θ γ ν₀ hQ L'
+        (mkp (botp ((∏ a, Ring.inverse (cupScalar Q ν₀ (i a))) •
+          (E s * ψw (List.map (· + windowWidth) ρ) * (ψw (List.range' (p + windowWidth) d) * ψw (blockPassWord p d windowWidth))))) • U y v)) := by
+  rw [TensorMate.mateTheta_tmul, TensorMate.thetaGen_apply]
+  change TensorMate.postMap Spb g.toLin (kappaCut j hj Q Λ Λc θ γ ν₀ hQ L' hR hP hPL hκ
+    (DG.TensorProductOver.tmul _ _ _)) = _
+  rw [kappaCut_apply]
+  apply congrArg (TensorMate.postMap Spb g.toLin)
+  apply congrArg (kappaRight j hj Q Λ Λc θ γ ν₀ hQ L')
+  rw [kappaLeft_tmul j hj Q Λ Λc θ γ ν₀ hQ L' _ _, LinearEquiv.apply_symm_apply, kPsi_tmul]
+  exact kPsiLift_suffix_firstRed hQ L' hR hP hPL hκ s ρ d p hpos hρ i hb hi y v
+
+section LeadingGenerators
+
+variable (X : Type) [AddCommGroup X] [Module PF X]
+
+set_option hygiene false in
+local notation "Xw" => PlusWrap Q Λ Λc j hj θ ν₀ γ
+  (ModuleCat.of (plusFactorAlgCat Q Λ Λc j hj θ ν₀ γ) X)
+set_option hygiene false in
+local notation "Rx" => PlusRes j hj Q Λ Λc θ γ ν₀ Xw
+set_option hygiene false in
+local notation "G" => TensorMate.KbHom Dc PF Kb X
+set_option hygiene false in
+local notation "F" => kappaSpFunctor j hj Q Λ Λc θ γ ν₀ hQ
+set_option hygiene false in
+local notation "SC" a:max y:max => (kappaSEquiv j hj Q Λ θ γ hQ).symm
+  (a • kCutUnit j hj Q Λ θ γ Dc hQ y)
+set_option hygiene false in
+local notation "Δ" => cutResTensorHom (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+  (θ := θ) (γ := γ) (ν₀ := ν₀) hQ L' X
+set_option hygiene false in
+local notation "Πc" => cutResLoadingHomEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+  (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ (WindowCoef Q Λc ν₀ L')
+set_option hygiene false in
+local notation "Πp" => capHomPlusCut hQ L' hR hP hPL hκ X
+set_option hygiene false in
+local notation "Θ" => TensorMate.mateTheta Dc κc hκc hκcr X
+set_option hygiene false in
+local notation "coef" g:max y:max v:max => (g (show Kb from midSpectTmul (k := k) y v) : X)
+set_option hygiene false in
+local notation "normPass" s:max ρ:max p:max d:max i:max =>
+  mkp (botp ((∏ a, Ring.inverse (cupScalar Q ν₀ (i a))) •
+    (E s * ψw (List.map (· + windowWidth) ρ) * (ψw (List.range' (p + windowWidth) d) * ψw (blockPassWord p d windowWidth)))))
+
+set_option hygiene false in
+local notation "WTop" s:max hsr:max => plusWindowTopCutEquiv
+  (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀)
+  Xw hQ s (fun _ ha _ hu => red_lt_of_lt_midPos hsr hu ha)
+  (stendhalQ_symm Q (cutLabels j hj Λ) hQ) (stendhalQ_symm Q (plusBlockLabels Λ Λc j hj) hQ) hsr
+
+/-- Transport through the plus Eilenberg–Watts equivalence and the postcomposition
+map evaluates the coefficient on the standardization unit. The original plus diagram
+acts on this same unit in the target module. -/
+theorem plusTensorEquiv_postMap_kappaRight_unit (g : G) (a : Tp) (y : Dc) (v : L') :
+    (PTE X) (TensorMate.postMap Spb g.toLin
+      (kappaRight j hj Q Λ Λc θ γ ν₀ hQ L' (a • U y v))) =
+      plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ a
+        (plusStandardUnit (N := Xw) hQ (coef g y v)) := by
+  let u : KCutSrc j hj Q Λ Λc θ γ ν₀ Dc hQ L' := U y v
+  let r := kappaRight j hj Q Λ Λc θ γ ν₀ hQ L'
+  let post := TensorMate.postMap Spb g.toLin
+  let act := plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ a
+  change (PTE X) (post (r (a • u))) = act _
+  refine (congrArg (fun z => (PTE X) (post z)) (r.map_smul a u)).trans ?_
+  refine (congrArg (PTE X) (TensorMate.postMap_smul (Sp := Spb) g.toLin a (r u))).trans ?_
+  refine (plusTensorEquiv_smul (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) hQ X a (post (r u))).trans ?_
+  refine congrArg act ?_
+  let hF := isTensorRepresented_kappaSpFunctor j hj Q Λ Λc θ γ ν₀ hQ
+  let B := ModuleCat.of (plusFactorAlgCat Q Λ Λc j hj θ ν₀ γ) Kb
+  let Y := ModuleCat.of (plusFactorAlgCat Q Λ Λc j hj θ ν₀ γ) X
+  let f : B ⟶ Y := ModuleCat.ofHom g.toLin
+  let b := (kappaSpEquivOf j hj Q Λ Λc θ γ ν₀ hQ L' B
+    (kbWrapEquiv j hj Q Λ Λc θ γ ν₀ L')).symm u
+  let t := (ewEquiv F hF B).symm b
+  change ewEquiv F hF Y (DG.TensorProductOver.map LinearMap.id f.hom t) = _
+  exact (ewEquiv_natural F hF f t).symm.trans
+    (congrArg ((F).map f).hom ((ewEquiv F hF B).apply_symm_apply b))
+
+/-- On the cut side of the Hom square the coefficient of a pure generator is
+`g(y ⊠ v)`. The cut diagram acts on the standardization unit with that coefficient
+before projection to the loading. -/
+theorem cutResLoadingHomEquiv_tmul_unit (g : G) (a : TensorProductAlgebra k Q Λ (θ + γ))
+    (y : Dc) (v : L') (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s}) :
+    (Πc (Δ (DG.TensorProductOver.tmul Dc (SC a y) g)) s (toWindowCoef v)).val =
+      cutResProj (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ) (γ := γ)
+        (ν₀ := ν₀) Xw hQ s (show KCutStd j hj Q Λ θ γ Rx hQ from
+          a • kCutUnit j hj Q Λ θ γ Rx hQ (coef g y v)) := by
+  apply congrArg (cutResProj (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s)
+  let z : Rx := kbUnitEval (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) L' X g v
+  have hy : y • z = (show Rx from coef g y v) := by
+    change (plusOuterIncl j hj Q Λ Λc θ γ ν₀ y • coef g (1 : Dc) v : X) = _
+    rw [← LinearMap.map_smul, plusOuterIncl_smul_midSpectTmul, mul_one]
+  change ((kappaSFunctor j hj Q Λ θ γ hQ).map (rmul (ModuleCat.of Dc Rx) z)).hom
+    (SC a y) = _
+  rw [map_smul, map_smul]
+  exact congrArg (fun b : Rx => (a • kCutUnit j hj Q Λ θ γ Rx hQ b :
+    KCutStd j hj Q Λ θ γ Rx hQ)) hy
+
+/-- The leading quotient sends the Hom mate on a factored suffix to the class of
+the normalized plus diagram on the coefficient `g(y ⊠ v)`. In particular the window
+component is fixed before passage to the quotient. -/
+theorem capHomPlusCut_mateTheta_suffix_firstRed (g : G)
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (hsr : IsRedOrdered s)
+    (ρ : List ℕ) (d p : ℕ) (hpos : p = midPos j s) (hρ : ∀ q ∈ ρ, p < q ∧ q + 1 < m)
+    (i : Fin d → I) (hb : ∀ a : Fin d, p + 1 + a.val < m)
+    (hi : ∀ a : Fin d, (wordProd m ρ.reverse • s).lbl ⟨p + 1 + a.val, hb a⟩ = .inl (i a))
+    (y : Dc) (v : L') :
+    let a := top (ψw (ρ ++ List.range' p d))
+    let e := windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (redOrderedKLR k Q Λc ν₀)
+    let w := plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ (normPass s ρ p d i)
+      (plusStandardUnit (N := Xw) hQ (coef g y v))
+    e w = w ∧
+      Πp (Θ (DG.TensorProductOver.tmul Dc (SC a y) g)) ⟨s, hsr⟩ (toWindowCoef v) =
+        (WTop s hsr)
+          (Submodule.Quotient.mk (EndCornerPart.mk (e w) (windowEndAt_redOrdered_idem Xw hQ s w))) := by
+  intro a e w
+  let f := Θ (DG.TensorProductOver.tmul Dc (SC a y) g)
+  let x := capHomPlusPiEquiv hQ L' hR hP hPL hκ X f s (toWindowCoef v)
+  have hx : x.val = w :=
+    (capHomPlusPiEquiv_capGen hQ L' hR hP hPL hκ X f s v).trans <|
+      (congrArg (PTE X) (mateTheta_suffix_firstRed hQ L' hR hP hPL hκ X g s ρ d p hpos hρ
+        i hb hi y v)).trans (plusTensorEquiv_postMap_kappaRight_unit hQ L' X g _ y v)
+  have hw : e w = w := hx ▸ x.prop
+  refine ⟨hw, ?_⟩
+  change (WTop s hsr) (Submodule.Quotient.mk x) = _
+  apply congrArg (WTop s hsr)
+  apply congrArg Submodule.Quotient.mk
+  exact EndCornerPart.ext (hx.trans hw.symm)
+
+/-- With no outgoing strands and the identity suffix word, the normalized passage
+in the trace mate of Webster v3, Lemma 7.19 is the red-ordered window idempotent. -/
+theorem normPass_identity (s : Seq (stendhalWeight ℓ (θ + γ))) (p : ℕ) (i : Fin 0 → I) :
+    normPass s [] p 0 i = windowHomAt j hj Q Λ Λc θ γ ν₀ s (redOrderedKLR k Q Λc ν₀) := by
+  rw [windowHomAt_apply]
+  change _ = mkp (botp (insertMap (j := j) (hj := hj) Q Λ Λc s (midPos j s)
+    (midPos_le j s) (redOrderedKLR k Q Λc ν₀)))
+  rw [botMap_insertMap_redOrderedKLR]
+  simp only [Fin.prod_univ_zero, List.map_nil, List.range'_zero, blockPassWord,
+    List.flatMap_nil, ψw_nil, mul_one, one_smul]
+
+/-- The identity suffix in the trace mate sends the unit coefficient to its
+red-ordered window projection before applying the top-window comparison. -/
+theorem capHomPlusCut_mateTheta_identity (g : G)
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (hsr : IsRedOrdered s) (y : Dc) (v : L') :
+    let e := windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (redOrderedKLR k Q Λc ν₀)
+    let u := plusStandardUnit (N := Xw) hQ (coef g y v)
+    Πp (Θ (DG.TensorProductOver.tmul Dc (SC (top (ψw [])) y) g)) ⟨s, hsr⟩
+        (toWindowCoef v) =
+      (WTop s hsr) (Submodule.Quotient.mk
+        (EndCornerPart.mk (e u) (windowEndAt_redOrdered_idem Xw hQ s u))) := by
+  intro e u
+  have h := (capHomPlusCut_mateTheta_suffix_firstRed hQ L' hR hP hPL hκ X g
+    s hsr [] 0 (midPos j s) rfl (by simp) Fin.elim0 (fun a => Fin.elim0 a)
+    (fun a => Fin.elim0 a) y v).2
+  simpa only [List.range'_zero, List.nil_append, normPass_identity, ← windowEndAt_eq,
+    windowEndAt_redOrdered_idem, e, u] using h
+
+
+set_option hygiene false in
+local notation "Bp" => BlocksMid Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
+  (PlusInput Q Λ Λc j hj θ ν₀ γ Xw) hQ
+
+/-- Reading an affine diagram in the three plus blocks gives the same action
+as its image in the original Stendhal algebra. -/
+private theorem plusActionCast_affineCast (z : Rp) :
+    plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ (mkp (botp z)) =
+      cutStandardAction Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp hQ
+        (affineToTensor Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ)
+          (windowAffineCast j hj Q Λ Λc θ γ ν₀ z)) := by
+  let z' := windowAffineCast j hj Q Λ Λc θ γ ν₀ z
+  have h0 : castLabelsTensorProductAlgebra Q (plusBlock_card j hj) (plusLabels Λ Λc j hj)
+      (θ + (ν₀ + γ)) (affineToTensor Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) z') =
+      (castTensorProductAlgebra Q (plusLabels Λ Λc j hj) (plusWeight_eq θ γ ν₀)).symm
+        (tensorOfKLR Q (plusLabels Λ Λc j hj) ((θ + γ) + ν₀) z) := by
+    rw [castTensorProductAlgebra_symm_apply, castTensorProductAlgebra_mk]
+    change castLabelsTensorProductAlgebra Q (plusBlock_card j hj) (plusLabels Λ Λc j hj)
+        (θ + (ν₀ + γ)) (tensorOfKLR Q (plusBlockLabels Λ Λc j hj) (θ + (ν₀ + γ))
+          (castKLR _ (cutInputWeights_add θ (ν₀ + γ)) z')) = _
+    refine (castLabelsTensorProductAlgebra_tensorOfKLR Q (plusBlock_card j hj)
+      (plusLabels Λ Λc j hj) _ _).trans ?_
+    exact congrArg (tensorOfKLR Q (plusLabels Λ Λc j hj) (θ + (ν₀ + γ)))
+      ((congrArg (castLabelsKLR Q (plusBlock_card j hj) (plusLabels Λ Λc j hj) (θ + (ν₀ + γ)))
+        (AlgEquiv.apply_symm_apply _ _)).trans (AlgEquiv.apply_symm_apply _ _))
+  have he := AlgEquiv.symm_apply_apply (castLabelsTensorProductAlgebra Q (plusBlock_card j hj)
+    (plusLabels Λ Λc j hj) (θ + (ν₀ + γ))) (affineToTensor Q (plusBlockLabels Λ Λc j hj) θ
+      (ν₀ + γ) z')
+  exact (congrArg (plusStandardAction Q Λ Λc j hj θ ν₀ γ Xw hQ) h0.symm).trans
+    (congrArg (blocksStandardAction Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
+      (PlusInput Q Λ Λc j hj θ ν₀ γ Xw) hQ) he)
+
+/-- A fixed window component of the normalized trace passage is the loaded
+suffix word followed by the rectangular Mackey passage, with the original
+normalization scalar. Here `ρ` is the residual word in suffix coordinates. -/
+theorem normPass_at_windowLoading (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (w : Seq (stendhalWeight 2 ν₀)) (ρ : List ℕ) (d : ℕ) (i : Fin d → I)
+    (u : PlusStandard Q Λ Λc j hj θ ν₀ γ Xw hQ) :
+    let p := midPos j s
+    let c := ∏ a, Ring.inverse (cupScalar Q ν₀ (i a))
+    windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (e w)
+      (plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ (normPass s (shiftWord p ρ) p d i) u) =
+      c • cutStandardAction Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp hQ
+        (affineToTensor Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ)
+          (e (windowLoading j hj θ γ ν₀ s w) *
+            ψw (shiftWord (p + windowWidth) (ρ ++ List.range' 0 d)) *
+            ψw (blockPassWord p d windowWidth))) u := by
+  intro p c
+  let P := plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ
+  let l := insertSeq (j := j) (hj := hj) s p (midPos_le j s) (Seq.map (cupColour j hj) w)
+  let σ := shiftWord (p + windowWidth) (ρ ++ List.range' 0 d)
+  let τ := blockPassWord p d windowWidth
+  have hE : (e l : Rp) * E s = e l := by
+    rw [e_mul_eSum]
+    exact ite_eq_left (Finset.mem_image_of_mem _ (Finset.mem_univ _))
+  have hWord : (ψw (List.map (· + windowWidth) (shiftWord p ρ)) : Rp) *
+      (ψw (List.range' (p + windowWidth) d) * ψw τ) = ψw σ * ψw τ := by
+    rw [← mul_assoc, ← ψw_append, shiftWord_suffix_firstRed]
+  have hScale : (P (normPass s (shiftWord p ρ) p d i)) u =
+      c • P (mkp (botp (E s * (ψw σ * ψw τ)))) u := by
+    change P (mkp (botp (c • (E s * ψw (List.map (· + windowWidth) (shiftWord p ρ)) *
+      (ψw (List.range' (p + windowWidth) d) * ψw τ))))) u = _
+    rw [mul_assoc (E s), hWord, map_smul, map_smul, map_smul, LinearMap.smul_apply]
+  rw [hScale, map_smul, windowEndAt_eq, windowHomAt_apply, insertMap_e]
+  congr 1
+  change P (mkp (botp (e l))) (P (mkp (botp (E s * (ψw σ * ψw τ)))) u) = _
+  rw [← Module.End.mul_apply, ← map_mul P, ← map_mul mkp, ← map_mul botp, ← mul_assoc, hE]
+  have hc_e : windowAffineCast j hj Q Λ Λc θ γ ν₀ (e l) = e (windowLoading j hj θ γ ν₀ s w) := by
+    rw [← windowAffine_e (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) s w, windowAffine_eq_cast, insertMap_e]
+  have hc_word (L : List ℕ) :
+      windowAffineCast j hj Q Λ Λc θ γ ν₀ (ψw L) = ψw L := by
+    induction L with
+    | nil => rw [ψw_nil, map_one]
+    | cons q L ih => rw [ψw_cons, map_mul, windowAffineCast_ψ, ih, ψw_cons]
+  rw [plusActionCast_affineCast, map_mul (windowAffineCast j hj Q Λ Λc θ γ ν₀),
+    map_mul (windowAffineCast j hj Q Λ Λc θ γ ν₀), hc_e, hc_word, hc_word, mul_assoc]
+
+/-- Webster v3, Lemma 7.19, trace half. The normalized Hom square on a generator
+is equivalent to comparing two explicit classes in the cut Mackey layer, with
+coefficient `g(y ⊠ v)` on both sides. The left class is the window quotient of the
+residual, first-red and rectangular crossings on the plus unit. The right class is the
+cut loading projection of the original suffix on the cut unit. -/
+theorem mateTheta_leading_suffix_firstRed_iff (g : G)
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (hsr : IsRedOrdered s)
+    (ρ : List ℕ) (d p : ℕ) (hpos : p = midPos j s) (hρ : ∀ q ∈ ρ, p < q ∧ q + 1 < m)
+    (i : Fin d → I) (hb : ∀ a : Fin d, p + 1 + a.val < m)
+    (hi : ∀ a : Fin d, (wordProd m ρ.reverse • s).lbl ⟨p + 1 + a.val, hb a⟩ = .inl (i a))
+    (y : Dc) (v : L') :
+    let c := ∏ a, Ring.inverse (cupScalar Q ν₀ (i a))
+    let a := top (ψw (ρ ++ List.range' p d))
+    let t := DG.TensorProductOver.tmul Dc (SC a y) g
+    let e := windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (redOrderedKLR k Q Λc ν₀)
+    let w := plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ (normPass s ρ p d i)
+      (plusStandardUnit (N := Xw) hQ (coef g y v))
+    (Πp (Θ t) ⟨s, hsr⟩ (toWindowCoef v)).val = c • (Πc (Δ t) ⟨s, hsr⟩ (toWindowCoef v)).val ↔
+      ((WTop s hsr) (Submodule.Quotient.mk
+        (EndCornerPart.mk (e w) (windowEndAt_redOrdered_idem Xw hQ s w)))).val =
+      c • cutResProj (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ) (γ := γ)
+        (ν₀ := ν₀) Xw hQ ⟨s, hsr⟩ (show KCutStd j hj Q Λ θ γ Rx hQ from
+          a • kCutUnit j hj Q Λ θ γ Rx hQ (coef g y v)) := by
+  intro c a t e w
+  have hp := (capHomPlusCut_mateTheta_suffix_firstRed hQ L' hR hP hPL hκ X g s hsr ρ d p hpos hρ
+    i hb hi y v).2
+  have hc := cutResLoadingHomEquiv_tmul_unit hQ L' X g a y v ⟨s, hsr⟩
+  exact Iff.of_eq (congrArg₂ (fun x z => x = c • z) (congrArg EndCornerPart.val hp) hc)
+
+/-- Webster v3, §7.3, proof of Lemma 7.19. If the prefix cannot come from the
+first block, the leading cut corner vanishes. The normalized Hom square then
+commutes at this loading for every input and every scalar. -/
+theorem mateTheta_leading_of_not_prefixInFirstBlock (t : DG.TensorProductOver Dc Sb G)
+    (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s})
+    (hn : ¬ PrefixInFirstBlock j hj θ s.1) (c : k) (v : WindowCoef Q Λc ν₀ L') :
+    (Πp (Θ t) s v).val = c • (Πc (Δ t) s v).val := by
+  let A := CutWindowLayerCorner (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1
+  have h := subsingleton_range_cutWindowCorner (Q := Q) (Λ := Λ) (Λc := Λc)
+    (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1
+    (stendhalQ_symm Q (cutLabels j hj Λ) hQ) (fun _ ha _ hu => red_lt_of_lt_midPos s.2 hu ha)
+    s.2 hn (tensorOfKLR Q Λc ν₀ (redOrderedKLR k Q Λc ν₀))
+  have er := cutWindowRedOrderedRangeEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1
+  have hr := er.toEquiv.subsingleton_congr.mp h
+  have e := cutWindowLayerCornerRangeEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1
+  have : Subsingleton A := e.toEquiv.subsingleton_congr.mp hr
+  have hz (x : A) : EndCornerPart.val x = 0 :=
+    (congrArg EndCornerPart.val (Subsingleton.elim x 0)).trans EndCornerPart.val_zero
+  have hp := hz (Πp (Θ t) s v)
+  have hc := hz (Πc (Δ t) s v)
+  exact hp.trans (((congrArg (fun z => c • z) hc).trans (smul_zero c)).symm)
+
+end LeadingGenerators
+
+end Categorification.Stendhal.CupCap

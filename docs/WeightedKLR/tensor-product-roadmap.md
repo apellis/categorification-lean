@@ -1594,6 +1594,12 @@ are free over `k`, and for a cap after any `λ_j` (`CupCap.projective_midCapBimo
 pieces `L e(t)` are finitely generated and projective over `k` (true for `L_μ` over a field;
 removal item: drop finite generation for general `L`), under the route hypotheses of Lemma 7.17.
 Lemma 7.19 and Props 7.20–7.22 are in progress.
+For the trace comparison on a suffix word, `blocksMid_tmul_affine_concat_unit` reads the
+concatenated inner factor directly on the nested unit. The coefficient comparison uses the
+head and tail idempotents on both sides and the selected window idempotent on the plus side.
+The specialized comparison still requires the head and tail decomposition of the inverse cut
+loading. The remaining step is to obtain that decomposition for the supported suffix terms and
+integrate the comparison into the leading layer.
 Proposition 7.20, trace half: the printed shift of Definition 7.18 does not give the quantum
 trace (ERRATA, Webster entry 15, `CupCap.traceFunctional_shiftFactor_ne`); with the corrected
 shift the trace half holds on word characters

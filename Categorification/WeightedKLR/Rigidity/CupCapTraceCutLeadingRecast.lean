@@ -162,6 +162,29 @@ def leadingTopOneGen (q : MackeyQuad ν ν' αP δP)
     (cutPlusInd j hj Q Λ Λc hγ hδ E.symm hg)).trans
     (topOneCornerEquiv q Nₒ (stendhalQ_symm Q (plusBlockLabels Λ Λc j hj) hQ))
 
+/-- The leading comparison carries a pure identity-shuffle tensor by relabelling
+the right induction factor and transferring its bottom-corner coefficient. -/
+theorem leadingTopOneGen_tmul (q : MackeyQuad ν ν' αP δP)
+    (q' : MackeyQuad μ μ' (Multiset.map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j)))
+      (stendhalWeight j θ))
+      (Multiset.map (Sum.map (id : I → I) (Fin.natAdd j)) (stendhalWeight (ℓ - j) γ)))
+    (hγ : q'.γ.map φ = q.γ) (hδ : q'.δ.map φ = q.δ)
+    (E : botCorner Sp q Nₒ ≃ₗ[k] botCorner Sc q' Yc)
+    (hg : ∀ (t : TensorKLR Sc q'.γ q'.δ) (n : botCorner Sc q' Yc),
+      E.symm (t • n) = tensorRelabel (cutPlusRelabel j hj Q Λ Λc hγ)
+        (cutPlusRelabel j hj Q Λ Λc hδ) t • E.symm n)
+    (b : IndBimod Sc q'.γ q'.δ) (n : botCorner Sc q' Yc) :
+    leadingTopOneGen X hQ q q' hγ hδ E hg
+      (topOneCornerEquiv q' Yc (stendhalQ_symm Q (cutLabels j hj Λ) hQ)
+        (BalancedTensor.tmul b n)) =
+    topOneCornerEquiv q Nₒ (stendhalQ_symm Q (plusBlockLabels Λ Λc j hj) hQ)
+      (BalancedTensor.tmul (relabelIndBimod (cutPlusRelabel j hj Q Λ Λc hγ)
+        (cutPlusRelabel j hj Q Λ Λc hδ)
+        (cutPlusRelabel j hj Q Λ Λc (map_add_eq_of_map_eq j hj hγ hδ))
+        (cutPlusRelabel_append j hj Q Λ Λc hγ hδ _) b) (E.symm n)) := by
+  simp only [leadingTopOneGen, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply,
+    cutPlusInd_tmul]
+
 theorem leadingTopOneSpanEquiv_eq_gen (s : Seq (stendhalWeight ℓ (θ + γ)))
     (w : Seq (stendhalWeight 2 ν₀))
     (hs : ∀ a : Fin (Multiset.card (stendhalWeight ℓ (θ + γ))), a.val < midPos j s →

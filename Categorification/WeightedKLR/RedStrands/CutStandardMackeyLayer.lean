@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Categorification.Algebra.IdempotentQuotientLayer
 import Categorification.WeightedKLR.RedStrands.CutStandardMackeyFiltration
 import Categorification.KLR.MackeyIndLayer
+import Categorification.KLR.MackeyIndSubquot
 
 /-!
 # The layers of the Mackey filtration of a partial standardization
@@ -207,5 +208,90 @@ theorem cutMackeyLayerMap_act {n : ℕ} {z : KLRAlgebra k S (α + δ)}
   obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective _ y
   refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
   exact (cutStandardAction_affineToTensor (N := N) Q Λ θ β hQ z v).symm
+
+local notation "In" => CutInput Q Λ θ β N
+local notation "Lay" n:max c:max => SubLayer (cutMackeyFilt Q Λ θ β N n c)
+  (cutMackeyFiltLower Q Λ θ β N n c)
+
+private theorem cutUnit_smul_eq_mkQ_tmul
+    {z : KLRAlgebra k S (α + δ)} (b : IndBimod S α δ)
+    (hz : b.val = z * oneConcat S α δ) (x : N) :
+    cutStandardAction Q Λ θ β N hQ (affineToTensor Q Λ θ β z)
+        (cutStandardUnit Q Λ θ β N x) =
+      (Submodule.mkQ _ (BalancedTensor.tmul b (show In from x)) : CutStandard Q Λ θ β N) := by
+  have h : z • indShuffleUnit (Q := S) (ν := α) (ν' := δ) In (show In from x) =
+      (BalancedTensor.tmul b (show In from x) : CutShuffle Q Λ θ β N) := by
+    change z • (BalancedTensor.tmul (oneConcatSubBimod : IndBimod S α δ) (show In from x) :
+      CutShuffle Q Λ θ β N) = _
+    rw [BalancedTensor.smul_tmul']
+    exact congrArg (fun f : IndBimod S α δ =>
+      (BalancedTensor.tmul f (show In from x) : CutShuffle Q Λ θ β N)) (Subtype.ext hz.symm)
+  exact (cutStandardAction_affineToTensor Q Λ θ β hQ z
+    (indShuffleUnit (Q := S) (ν := α) (ν' := δ) In x)).trans
+      (congrArg (Submodule.mkQ _) h)
+
+variable (Q Λ θ β N)
+
+/-- An affine diagram with a Mackey representative sends the unit into the
+corresponding step of partial standardization. -/
+theorem cutUnit_mem_of_mackeyRepresentative
+    {ν ν' : Multiset (I ⊕ Fin (a + r))} (h : α + δ = ν + ν') {c : ℕ}
+    {z : KLRAlgebra k S (α + δ)} {b : KLRAlgebra k S (ν + ν')}
+    (hb : b ∈ mackeyBimodFilt S h c)
+    (hz : castAlg S h.symm b = z * oneConcat S α δ) (x : N) :
+    cutStandardAction Q Λ θ β N hQ (affineToTensor Q Λ θ β z)
+      (cutStandardUnit Q Λ θ β N x) ∈ cutMackeyFilt Q Λ θ β N ν.card c := by
+  rw [cutUnit_smul_eq_mkQ_tmul hQ (bimodToInd h hb.1) hz x]
+  exact ⟨_, tmul_bimodToInd_mem h In hb (show In from x), rfl⟩
+
+/-- A pure affine representative maps to that diagram on the partial standardization
+unit. For Webster v3, Lemma 7.19, trace half, the diagram can include the left loading
+projection before taking its class. -/
+theorem cutMackeyLayerMap_indSubquotBil_unit
+    {ν ν' : Multiset (I ⊕ Fin (a + r))} (h : α + δ = ν + ν') {c : ℕ}
+    {z : KLRAlgebra k S (α + δ)} {b : KLRAlgebra k S (ν + ν')}
+    (hb : b ∈ mackeyBimodFilt S h c)
+    (hz : castAlg S h.symm b = z * oneConcat S α δ) (x : N)
+    (hx : cutStandardAction Q Λ θ β N hQ (affineToTensor Q Λ θ β z)
+      (cutStandardUnit Q Λ θ β N x) ∈ cutMackeyFilt Q Λ θ β N ν.card c) :
+    cutMackeyLayerMap Q Λ θ β N ν.card c
+        (indSubquotBil h In c (subquotOf h b hb) (show In from x)) =
+      (Submodule.Quotient.mk ⟨_, hx⟩ : Lay (ν.card) c) := by
+  rw [indSubquotBil_of]
+  exact congrArg (fun y : cutMackeyFilt Q Λ θ β N ν.card c =>
+    (Submodule.Quotient.mk y : Lay (ν.card) c))
+    (Subtype.ext (cutUnit_smul_eq_mkQ_tmul hQ (bimodToInd h hb.1) hz x).symm)
+
+/-- The idempotent of a concatenated loading belongs to the zero layer at the full cut.
+This is the full-prefix case for the representatives in Webster v3, Lemma 7.19. -/
+theorem cutFullPrefixIdem_mem (i : Seq α) (j : Seq δ) :
+    (e (i.append j) : KLRAlgebra k S (α + δ)) ∈
+      mackeyBimodFilt S (rfl : α + δ = α + δ) 0 := by
+  have ht := concat_e_tmul_e (Q := S) i j
+  refine ⟨(mem_bimod rfl).2 ?_, ?_⟩
+  · rw [← castAlg_oneConcat_bot (Q := S) rfl, castAlg_self, ← ht,
+      oneConcat_mul_concat, concat_mul_oneConcat]
+  · have hm := mem_mackeyFilt (Q := S) (n := Multiset.card α) (n'' := Multiset.card α)
+      (c := 0) (validWord_nil (α + δ).card) (fun v hv => by
+        rw [mem_subProds_nil.1 hv]
+        apply Nat.le_of_eq
+        apply Finset.card_eq_zero.2
+        exact Finset.filter_eq_empty_iff.2 fun p _ hp =>
+          (not_lt_of_ge hp.1) (by simpa only [Equiv.Perm.one_apply] using hp.2)) 1 (i.append j)
+    change (e (i.append j) : KLRAlgebra k S (α + δ)) ∈
+      mackeyFilt k S (α + δ) (Multiset.card α) (Multiset.card α) 0
+    simpa only [ψw_nil, map_one, mul_one, one_mul] using hm
+
+/-- At a full-prefix loading of the cut, the identity shuffle has the pure layer
+representative consisting of its loading idempotent with the given input coefficient. -/
+theorem cutMackeyLayerMap_fullPrefix_unit (i : Seq α) (j : Seq δ) (x : N)
+    (hx : cutStandardAction Q Λ θ β N hQ (affineToTensor Q Λ θ β (e (i.append j)))
+      (cutStandardUnit Q Λ θ β N x) ∈ cutMackeyFilt Q Λ θ β N (Multiset.card α) 0) :
+    cutMackeyLayerMap Q Λ θ β N (Multiset.card α) 0
+        (indSubquotBil rfl In 0 (subquotOf rfl (e (i.append j))
+          (cutFullPrefixIdem_mem (k := k) Q Λ θ β i j)) (show In from x)) =
+      (Submodule.Quotient.mk ⟨_, hx⟩ : Lay (Multiset.card α) 0) := by
+  refine cutMackeyLayerMap_indSubquotBil_unit Q Λ θ β N hQ rfl _ ?_ x hx
+  rw [castAlg_self, ← concat_e_tmul_e (Q := S) i j, concat_mul_oneConcat]
 
 end Categorification.Stendhal

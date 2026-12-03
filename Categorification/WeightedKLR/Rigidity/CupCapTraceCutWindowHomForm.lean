@@ -304,6 +304,25 @@ def plusWindowTopCutEquiv (hsc : KLRSymm Sc) (hsp : KLRSymm Sp) (hsr : IsRedOrde
       CWLC :=
   (plusWindowTopEquiv X hQ s hsp hs).trans (PCWE hsc hsp hsr)
 
+
+/-- A loading component of the top-window comparison is applied to the class
+of the actual plus representative at that window loading. -/
+theorem plusWindowTopCutEquiv_mk_proj (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
+    (hsr : IsRedOrdered s) (w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w})
+    (x : EndCornerPart (windowEndAt j hj Q Λ Λc θ γ ν₀ X hQ s)
+      (windowEndAt j hj Q Λ Λc θ γ ν₀ X hQ s (redOrderedKLR k Q Λc ν₀))
+      (windowEndAt_comm X hQ s) (windowEndAt_one_mul X hQ s)) :
+    let z : SubLayer _ _ :=
+      Submodule.Quotient.mk ⟨x.val, plusWindowCornerFilt_top X hQ hsp s hs x⟩
+    cutWindowCorner Λ Λc (Q := Q) (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀)
+        X hQ s (tensorOfKLR Q Λc ν₀ (e w.1))
+        ((plusWindowTopCutEquiv X hQ s hs hsc hsp hsr) (Submodule.Quotient.mk x)).val =
+      (windowCommonCornerEquiv X hQ s hs hsc hsp w.1 hsr w.2
+        ⟨windowLayerAct j hj Q Λ Λc θ γ ν₀ X hQ s (e w.1)
+          (Multiset.card (stendhalWeight 2 ν₀)) z, LinearMap.mem_range_self _ _⟩).1 := by
+  exact windowCommonRedOrderedEquiv_proj X hQ s hs hsc hsp hsr w
+    ((PWR) (plusWindowTopEquiv X hQ s hsp hs (Submodule.Quotient.mk x)))
+
 open Classical in
 /-- **The Hom form of the leading layer** (Webster v3, Lemma 7.19, trace half, step L5). Route
 hypothesis `hlay` (the coinduced-layer hypothesis of `plusWindowCorner_devissage`, a route

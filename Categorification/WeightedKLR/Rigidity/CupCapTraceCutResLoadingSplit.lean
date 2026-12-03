@@ -548,6 +548,24 @@ theorem cutResProj_suffixShuffle_unit (s : RO) (hs : PrefixInFirstBlock j hj θ 
   cutResProj_suffixShuffle_unit_of_quad X hQ s (cutLeadingQuad j hj θ γ s.1 hs).1
     (cutLeadingQuad_β s.1 hs) (cutLeadingQuad j hj θ γ s.1 hs).2 w hw u hu x
 
+/-- The suffix formula for the original algebra action on the unit, as it occurs
+in the cut arm of the trace comparison of Webster v3, Lemma 7.19. -/
+theorem cutResProj_suffixShuffle_kCutUnit (s : RO) (hs : PrefixInFirstBlock j hj θ s.1)
+    (w : List ℕ) (hw : ValidWord (RSuffix s.1).card w)
+    (u : Shuffle (Seq.card_add' αC δC))
+    (hu : u.1 = (wordProd (αC + δC).card (shiftWord (midPos j s.1) w))⁻¹) (x : Rx) :
+    cutResSuffixLayerValue X s hs w u x =
+      cRP s (show KCutStd j hj Q Λ θ γ Rx hQ from
+        tensorOfKLR Q Λ (θ + γ) (ψw (shiftWord (midPos j s.1) w)) •
+          kCutUnit j hj Q Λ θ γ Rx hQ x) := by
+  have he : (show CRS from (show KCutStd j hj Q Λ θ γ Rx hQ from
+        tensorOfKLR Q Λ (θ + γ) (ψw (shiftWord (midPos j s.1) w)) •
+          kCutUnit j hj Q Λ θ γ Rx hQ x)) =
+      cutResSuffixStdValue X hQ s w x :=
+    LinearMap.congr_fun (kCutStdAction_ψw Rx hQ (shiftWord (midPos j s.1) w)) _
+  exact (cutResProj_suffixShuffle_unit X hQ s hs w hw u hu x).trans
+    (congrArg (fun z : CRS => cRP s z) he.symm)
+
 theorem cutResProj_fixed (s : RO) (v : CRS) : (Cls s.1) (cRP s v) = cRP s v :=
   cutLoadingProj_layerAct X hQ s.1 s.2 v
 

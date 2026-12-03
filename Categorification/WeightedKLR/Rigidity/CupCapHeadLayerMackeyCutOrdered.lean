@@ -69,6 +69,16 @@ private theorem rangeEquivOfKernel_apply (P : V →ₗ[k] V) (hk : ∀ x, f x = 
 
 end Images
 
+private structure LoadingComparison {k X Y : Type*} [Field k] [AddCommGroup X] [Module k X]
+    [AddCommGroup Y] [Module k Y] (P : X →ₗ[k] X) (f : X →ₗ[k] Y) where
+  equiv : LinearMap.range P ≃ₗ[k] LinearMap.range f
+  eval : ∀ x : X, equiv (P.rangeRestrict x) = f.rangeRestrict x
+
+private def compareLoadings {k X Y : Type*} [Field k] [AddCommGroup X] [Module k X]
+    [AddCommGroup Y] [Module k Y] (P : X →ₗ[k] X) (f : X →ₗ[k] Y)
+    (hk : ∀ x, f x = 0 ↔ P x = 0) : LoadingComparison P f :=
+  ⟨rangeEquivOfKernel f P hk, rangeEquivOfKernel_apply f P hk⟩
+
 open KLR KLRAlgebra TypeA
 open scoped TensorProduct
 
@@ -225,18 +235,20 @@ local notation "windowImageMap" => (cutInputOrderedNestedMap Q Λ θ β N q t h 
 set_option hygiene false in
 local notation "windowProj" => DistribSMul.toLinearMap k J (eSum S Tw)
 
+private def cutInputOrderedWindowComparison (hQ : KLRSymm Q) :
+    LoadingComparison windowProj windowImageMap :=
+  compareLoadings windowProj windowImageMap
+    (cutInputOrderedWindow_eq_zero_iff Q Λ θ β N q t h h₁ r s u hQ)
+
 /-- The piece of a fixed prefix shuffle in the nested ordered layer is the compatible
 loading subspace of its window induction. -/
 def cutInputOrderedWindowRangeEquiv (hQ : KLRSymm Q) :
     LinearMap.range windowProj ≃ₗ[k] LinearMap.range windowImageMap :=
-  rangeEquivOfKernel windowImageMap windowProj
-    (cutInputOrderedWindow_eq_zero_iff Q Λ θ β N q t h h₁ r s u hQ)
+  (cutInputOrderedWindowComparison Q Λ θ β N q t h h₁ r s u hQ).equiv
 
 /-- On generators the equivalence sends the projected vector to its class in the
 nested ordered layer. -/
-theorem cutInputOrderedWindowRangeEquiv_apply (hQ : KLRSymm Q) (v : J) :
-    cutInputOrderedWindowRangeEquiv Q Λ θ β N q t h h₁ r s u hQ ((windowProj).rangeRestrict v) =
-      (windowImageMap).rangeRestrict v :=
-  rangeEquivOfKernel_apply windowImageMap windowProj _ v
+abbrev cutInputOrderedWindowRangeEquiv_apply (hQ : KLRSymm Q) :=
+  (cutInputOrderedWindowComparison Q Λ θ β N q t h h₁ r s u hQ).eval
 
 end Categorification.Stendhal.CupCap

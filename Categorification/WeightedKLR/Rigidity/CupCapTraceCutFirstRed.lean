@@ -127,6 +127,48 @@ theorem ψw_suffixShuffle_firstRed {I k : Type*} [DecidableEq I] [CommRing k]
   · rw [wordProd_reverse, wordProd_reverse, wordProd_canWord, hprod]
   · rwa [wordProd_reverse, wordProd_canWord]
 
+/-- Lift the suffix factorization past its fixed prefix. The suffix weight and the
+restricted shuffle can have separately presented cardinalities. The resulting
+word has the correct inverse permutation and the same KLR lift as the inverse
+shuffle, as used in Webster v3, Lemma 7.19, trace half. -/
+theorem ψw_shufWord_reverse_eq_firstRed_of_blockPerm
+    {I k : Type*} [DecidableEq I] [CommRing k] {Q : I → I → MvPolynomial (Fin 2) k}
+    {A D μ : Multiset I} {p d n : ℕ} (u : Shuffle (Seq.card_add' A D))
+    (hn : p + n = (A + D).card) (hμ : n = μ.card) (hD : d + D.card = n)
+    (v : Perm (Fin n)) (hv : IsShuffle hD v) (hu : u.1 = blockPerm hn 1 v)
+    (hd : d < n) (hred : (v⁻¹ ⟨d, hd⟩).val = 0) :
+    ∃ ρ : List ℕ, 0 ∉ ρ ∧ IsReduced μ.card (ρ ++ List.range' 0 d) ∧
+      wordProd (A + D).card (shiftWord p (ρ ++ List.range' 0 d)) = u.1⁻¹ ∧
+      (ψw (shufWord u).reverse : KLRAlgebra k Q (A + D)) =
+        ψw (shiftWord p (ρ ++ List.range' 0 d)) := by
+  subst n
+  obtain ⟨b, hb, _, hzero, hlen, _⟩ :=
+    ψw_suffixShuffle_firstRed (Q := Q) v⁻¹ (by simpa only [inv_inv] using hv) hd hred
+  let ρ := canWord μ.card b
+  have hrange : ValidWord μ.card (List.range' 0 d) := by
+    have h := (isReduced_blockPassWord 0 d 1 (m := μ.card) (by omega)).validWord
+    simpa [blockPassWord, List.range'_one] using h
+  have hprod : wordProd μ.card (ρ ++ List.range' 0 d) = v⁻¹ := by
+    dsimp only [ρ]
+    rw [wordProd_append, wordProd_canWord]
+    exact hb
+  have hlocal : IsReduced μ.card (ρ ++ List.range' 0 d) := by
+    refine ⟨validWord_append.2 ⟨validWord_canWord _ _, hrange⟩, ?_⟩
+    rw [hprod, List.length_append, List.length_range']
+    exact (congrArg (· + d) (length_canWord _ _)).trans hlen
+  have hglobal : IsReduced (A + D).card (shiftWord p (ρ ++ List.range' 0 d)) := by
+    have hempty : IsReduced p [] := ⟨validWord_nil _, by simp⟩
+    simpa only [List.nil_append] using hempty.append_shiftWord hn hlocal
+  have hperm : wordProd (A + D).card (shiftWord p (ρ ++ List.range' 0 d)) = u.1⁻¹ := by
+    rw [wordProd_shiftWord hn hlocal.validWord, hprod, hu, blockPerm_inv, inv_one]
+  refine ⟨ρ, hzero, hlocal, hperm, ?_⟩
+  have hf : (ψw (shufWord u) : KLRAlgebra k Q (A + D)) =
+      ψw (shiftWord p (ρ ++ List.range' 0 d)).reverse :=
+    ψw_eq_of_isReduced_isShuffle (shufWord_spec u).1 (firstRed_reduced_reverse hglobal)
+      (by rw [(shufWord_spec u).2, wordProd_reverse, hperm, inv_inv])
+      (by rw [(shufWord_spec u).2]; exact u.2)
+  simpa only [hflip_ψw, List.reverse_reverse] using congrArg hflip hf
+
 /-- In the first-red passage, the outgoing strand at index `a` is immediately to the
 right of its original position after it crosses the red. This identifies its label in
 the factorization used in Webster v3, §7.3, proof of Lemma 7.19. -/

@@ -534,6 +534,90 @@ theorem cutLoading_supportedShuffle_firstRedFactor (s : Seq (stendhalWeight ℓ 
   · rw [hdc, hperm, inv_inv]
   · simpa only [hdc] using hKLR
 
+omit [Module k X] [IsScalarTower k (PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) X] in
+/-- In the trace half of Webster v3, §7.3, proof of Lemma 7.19, the residual word
+places the outgoing black strands after the first tail red. Their colours are in
+the bottom order of the leading Mackey datum, so products over these colours
+are products over its outgoing weight. -/
+theorem cutLoading_supportedShuffle_firstRedColours (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hsr : IsRedOrdered s) (hs : PrefixInFirstBlock j hj θ s) (hδ : 0 < Multiset.card δC)
+    (ρ : List ℕ)
+    (hw : ValidWord (RSuffix s).card (ρ ++ List.range' 0 (cutLeadingQuad j hj θ γ s hs).1.γ.card))
+    (u : Shuffle (Seq.card_add' αC δC))
+    (hu : u.1 = (wordProd (αC + δC).card (shiftWord (midPos j s)
+      (ρ ++ List.range' 0 (cutLeadingQuad j hj θ γ s hs).1.γ.card)))⁻¹)
+    (x : CutInput Q (cutLabels j hj Λ) θ γ Rx)
+    (hx : concatIdem (Q := Sc) (u.1 • cutLoading j hj θ γ s) • x ≠ 0)
+    {M : Type*} [CommMonoid M] (f : I → M) :
+    let d := (cutLeadingQuad j hj θ γ s hs).1.γ.card
+    ∃ (i : Fin d → I)
+      (hb : ∀ a : Fin d, midPos j s + 1 + a.val < (stendhalWeight ℓ (θ + γ)).card),
+      (∀ a, (wordProd (stendhalWeight ℓ (θ + γ)).card
+        (shiftWord (midPos j s) ρ).reverse • s).lbl ⟨midPos j s + 1 + a.val, hb a⟩ = .inl (i a)) ∧
+      (∏ a, f (i a)) = ((cutLeadingQuad j hj θ γ s hs).1.γ.map (Sum.elim f (fun _ => 1))).prod := by
+  let l := cutLoading j hj θ γ s
+  let p := midPos j s
+  let hp := midPos_le_card_cut (j := j) s
+  let q := (cutLeadingQuad j hj θ γ s hs).1
+  let d := q.γ.card
+  let h := (Seq.prefixWt_add_suffixWt l p hp).symm
+  let pre := Seq.prefixSeq l p hp
+  let suf := Seq.suffixSeq l p hp
+  have hβ : q.β = 0 := cutLeadingQuad_β s hs
+  have hα := congrArg Multiset.card q.h₁
+  rw [Multiset.card_add, hβ, Multiset.card_zero, add_zero, Seq.card_prefixWt] at hα
+  change q.α.card = p at hα
+  have hs' : seqCast h.symm (pre.append suf) = l := Seq.seqCast_append_prefixSeq_suffixSeq l p hp
+  have hx' : concatIdem (Q := Sc) (u.1 • seqCast h.symm (pre.append suf)) • x ≠ 0 := by
+    rw [hs']
+    exact hx
+  have hu' : u.1 = (wordProd (αC + δC).card
+      (shiftWord (RPrefix s).card (ρ ++ List.range' 0 d)))⁻¹ := by
+    rw [Seq.card_prefixWt]
+    exact hu
+  obtain ⟨iα, iβ, iγ, iδ, hsupp, _, _⟩ :=
+    cutInput_suffixShuffle_bottom_support h q hβ pre suf (ρ ++ List.range' 0 d) hw u hu' x hx'
+  have hshift : shiftWord p (ρ ++ List.range' 0 d) =
+      shiftWord p ρ ++ List.range' p d := by
+    simp only [shiftWord, List.map_append, List.map_add_range', Nat.add_zero]
+  have hroom : q.α.card + q.γ.card < (αC + δC).card := by
+    rw [← Multiset.card_add, q.h₃, Multiset.card_add]
+    omega
+  have hbottom :
+      (wordProd (αC + δC).card (shiftWord p ρ ++ List.range' q.α.card d))⁻¹ • l =
+        (seqCast q.h₃ (iα.append iγ)).append (seqCast q.h₄ (iβ.append iδ)) := by
+    rw [hα, ← hshift, ← hu]
+    exact (congrArg (u.1 • ·) hs'.symm).trans hsupp
+  obtain ⟨i, hi⟩ := exists_firstRed_pass_colours q l (shiftWord p ρ) iα iγ
+    (seqCast q.h₄ (iβ.append iδ)) hroom hbottom (fun _ => cutLeadingQuad_outgoing_isLeft s hsr hs)
+  have hn : (αC + δC).card = (stendhalWeight ℓ (θ + γ)).card := by
+    rw [cutInputWeights_add]
+    simp [stendhalWeight, Nat.add_sub_of_le hj]
+  have hb (a : Fin d) : p + 1 + a.val < (stendhalWeight ℓ (θ + γ)).card := by
+    have ha : a.val < q.γ.card := a.isLt
+    omega
+  refine ⟨i, hb, ?_, prod_firstRed_pass_eq_prod_outgoing q l (shiftWord p ρ) iα iγ
+    (seqCast q.h₄ (iβ.append iδ)) hroom hbottom i hi f⟩
+  intro a
+  let w := (shiftWord p ρ).reverse
+  let z : Fin (stendhalWeight ℓ (θ + γ)).card := ⟨p + 1 + a.val, hb a⟩
+  have hpos : (⟨q.α.card + 1 + a.val, by
+        have ha : a.val < q.γ.card := a.isLt
+        omega⟩ : Fin ((αC + δC).card)) = Fin.cast hn.symm z :=
+    Fin.ext (by simp only [Fin.val_cast, z, hα])
+  have hcast {m n : ℕ} (h : m = n) (t : Fin m) :
+      (wordProd n w).symm (Fin.cast h t) = Fin.cast h ((wordProd m w).symm t) := by
+    subst n
+    rfl
+  have ha := hi a
+  rw [hpos] at ha
+  change l.1 ((wordProd (αC + δC).card w).symm (Fin.cast hn.symm z)) = _ at ha
+  rw [hcast, cutLoading_apply s _ _ rfl] at ha
+  change s.lbl ((wordProd (stendhalWeight ℓ (θ + γ)).card w).symm z) = _
+  rcases hl : s.lbl ((wordProd (stendhalWeight ℓ (θ + γ)).card w).symm z) with b | r
+  · simpa only [hl, Sum.map_inl, id_eq, Sum.inl.injEq] using ha
+  · simp [hl] at ha
+
 private def cutResSuffixLayerValueOfQuad (s : RO)
     (q : MackeyQuad (RPrefix s.1) (RSuffix s.1) αC δC) (h₀ : q.β.card = 0)
     (w : List ℕ) (u : Shuffle (Seq.card_add' αC δC)) (x : Rx) :

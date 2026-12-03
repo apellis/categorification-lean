@@ -9,6 +9,7 @@ import Categorification.WeightedKLR.RedStrands.CutStandardMackeyLayer
 import Categorification.WeightedKLR.RedStrands.PartialStandardizationAction
 import Categorification.WeightedKLR.RedStrands.StandardModule
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutMackeyPass
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutTopOneCorner
 
 /-!
 # The bottom loading of a cut suffix shuffle
@@ -312,6 +313,20 @@ def mackeySuffixTensor (q : MackeyQuad ν ν' A D) (i : Seq ν) (j : Seq ν') (w
   BalancedTensor.tmul (mackeySuffixTop (Q := Q) q i j w)
     (BalancedTensor.tmul (mackeyBotOne Q q) x)
 
+attribute [local instance] botCornerModuleRight botCornerModuleRight_isScalarTower in
+/-- The loaded Mackey suffix tensor is the two top loading idempotents applied
+to the identity-shuffle coordinate of the suffix word. -/
+theorem mackeySuffixTensor_eq_loaded_topOne [IsScalarTower k (TensorKLR Q A D) M]
+    (q : MackeyQuad ν ν' A D) (hsym : KLRSymm Q) (i : Seq ν) (j : Seq ν') (w : List ℕ)
+    (x : botCorner Q q M) :
+    mackeySuffixTensor (Q := Q) q i j w x.1 =
+      (((e i : KLRAlgebra k Q ν) ⊗ₜ (e j : KLRAlgebra k Q ν')) : TensorKLR Q ν ν') •
+        (topOneCornerEquiv q M hsym (BalancedTensor.tmul (topSecondProj (q := q) (ψw w)) x) :
+          MackeyLeftInd Q M q) := by
+  rw [topOneCornerEquiv_topSecondProj, smul_smul, Algebra.TensorProduct.tmul_mul_tmul,
+    mul_one, BalancedTensor.smul_tmul']
+  rfl
+
 private theorem mackeySuffixTensor_zero (q : MackeyQuad ν ν' A D)
     (i : Seq ν) (j : Seq ν') (w : List ℕ) :
     mackeySuffixTensor (Q := Q) q i j w (0 : M) = 0 := by
@@ -447,6 +462,17 @@ private theorem cutSuffix_action (hQ : KLRSymm Q) (s : Seq (A + D))
   exact (cutStandardAction_affineToTensor Q Λ θ β hQ _ (Uaff x)).trans
     ((congrArg (Submodule.mkQ _) hp).trans
       (cutStandardAction_affineToTensor Q Λ θ β hQ _ (Uaff _)).symm)
+
+/-- A loaded word on a standardization unit depends only on the coefficient
+at its inverse loading. This includes words with a rectangular passage. -/
+theorem cutStandardAction_loadedWord_unit_eq_of_projection (hQ : KLRSymm Q)
+    (s : Seq (A + D)) (w : List ℕ) (x y : N)
+    (hxy : concatIdem (Q := S) ((wordProd (A + D).card w)⁻¹ • s) • (show In from x) =
+      concatIdem (Q := S) ((wordProd (A + D).card w)⁻¹ • s) • (show In from y)) :
+    act hQ (aff (e s * ψw w)) (U x) = act hQ (aff (e s * ψw w)) (U y) :=
+  (cutSuffix_action hQ s w x).trans
+    ((congrArg (fun t : In => act hQ (aff (ψw w)) (U (show N from t))) hxy).trans
+      (cutSuffix_action hQ s w y).symm)
 
 /-- The projected suffix generator of the cut is the class of a specific pure
 Mackey tensor. The coefficient is its inverse-shuffled loading component. If that

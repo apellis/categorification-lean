@@ -221,4 +221,34 @@ theorem cutStandardShuffleEquiv_unit (n : N₀) :
     exact cutShuffleIdem_one_smul Q Λ θ β N hQ n
   · simp only [Pi.single_eq_of_ne hu, smul_zero]
 
+/-- The loading projection of a pure shuffle has a single coordinate, given by
+the concatenated loading projector in that shuffle. This includes the one-letter
+cut used to read a boundary crossing in the staged standardization of Webster v3,
+Lemma 7.19. -/
+theorem cutStandardShuffleEquiv_pure_ordered_loading
+    (s : Seq (α + δ)) (hs : s ∈ F) (u : Sh) (n : N₀) :
+    (cutStandardShuffleEquiv Q Λ θ β N hQ
+      (Submodule.mkQ _ ((e s : KLRAlgebra k S (α + δ)) •
+        (BalancedTensor.tmul (hatWRevSub u) n : M))) : Sh → N₀) =
+      Pi.single u (concatIdem (Q := S) (u.1 • s) • n) := by
+  funext v
+  rw [cutStandardShuffleEquiv_e_smul, cutStandardShuffleEquiv_mkQ, indDecomp_tmul_hatWRevSub]
+  by_cases hv : v = u
+  · subst v
+    simp only [Pi.single_eq_same]
+    rw [← mul_smul, concatIdem_mul_cutShuffleIdem, ite_eq_left hs]
+  · simp only [Pi.single_eq_of_ne hv, smul_zero]
+
+/-- For a matched split loading, the unique shuffle coordinate is the action of the two
+local loading idempotents on the input. -/
+theorem cutStandardShuffleEquiv_pure_split_loading
+    (s : Seq (α + δ)) (hs : s ∈ F) (u : Sh) (n : N₀)
+    (p : Seq α) (q : Seq δ) (h : u.1 • s = p.append q) :
+    (cutStandardShuffleEquiv Q Λ θ β N hQ
+      (Submodule.mkQ _ ((e s : KLRAlgebra k S (α + δ)) •
+        (BalancedTensor.tmul (hatWRevSub u) n : M))) : Sh → N₀) =
+      Pi.single u ((e p ⊗ₜ[k] e q : B) • n) := by
+  simpa only [h, concatIdem_append] using
+    cutStandardShuffleEquiv_pure_ordered_loading Q Λ θ β N hQ s hs u n
+
 end Categorification.Stendhal

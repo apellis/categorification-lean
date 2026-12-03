@@ -956,9 +956,8 @@ theorem mateTheta_bijective_of_normalized_leading_square
     apply LinearMap.ext
     intro v
     exact EndCornerPart.ext (hsquare t s v)
-  apply (hcap.of_comp_iff' Θ).mp
-  rw [hcomp]
-  exact rescale.bijective.comp hcut
+  exact (hcap.of_comp_iff' Θ).mp ((congrArg Function.Bijective hcomp).mpr
+    (rescale.bijective.comp hcut))
 
 end LeadingGenerators
 

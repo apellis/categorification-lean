@@ -2,7 +2,7 @@
 Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Categorification.WeightedKLR.RedStrands.CutStandardBasis
+import Categorification.WeightedKLR.RedStrands.BlocksStandardRows
 
 /-!
 # The staged coordinate for a short return pass from the right
@@ -10,12 +10,67 @@ import Categorification.WeightedKLR.RedStrands.CutStandardBasis
 Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19. After the red/red crossing
 of the return braid, the two mixed crossings place the entering black strand
 with the head spectator. The outer staged cut reads the tensor of the head
-and two-red window loading projectors at the corresponding shuffle.
+and two-red window loading projectors at the corresponding shuffle. The
+inner coordinates express that tensor action by the head loading projector
+and the relabelled window loading projector.
 -/
 
 noncomputable section
 namespace Categorification.Stendhal
 open KLR KLRAlgebra TypeA Equiv
+
+section Blocks
+
+open TensorProduct
+open scoped TensorProduct
+
+variable {I k : Type*} [DecidableEq I] [CommRing k] {a m r : ℕ}
+  (Q : I → I → MvPolynomial (Fin 2) k) (Λ : Fin (a + (m + r)) → I →₀ ℕ) (θ β γ : Multiset I)
+
+local notation "αo" => Multiset.map (Sum.map (id : I → I) (Fin.castAdd (m + r)))
+  (stendhalWeight a θ)
+local notation "δo" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd a))
+  (stendhalWeight (m + r) (β + γ))
+local notation "αi" => Multiset.map (Sum.map (id : I → I) (Fin.castAdd r)) (stendhalWeight m β)
+local notation "δi" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd m)) (stendhalWeight r γ)
+local notation "ShO" => Shuffle (Seq.card_add' αo δo)
+local notation "ShI" => Shuffle (Seq.card_add' αi δi)
+
+variable (N : Type*) [AddCommGroup N] [Module k N] [Module (blocksFactorAlgebra Q Λ θ β γ) N]
+  [IsScalarTower k (blocksFactorAlgebra Q Λ θ β γ) N] (hQ : KLRSymm Q)
+
+local notation "Inner" => CutInput Q (blocksTailLabels Λ) β γ (BlocksInner Q Λ θ β γ N)
+local notation "Mid" => CutInput Q Λ θ (β + γ) (BlocksMid Q Λ θ β γ N hQ)
+
+/-- The nested shuffle coordinate of a pure outer shuffle at a marked loading. -/
+def blocksReadShuffleLoading (s : Seq (αo + δo)) (u d : ShO) (v : ShI)
+    (z : BlocksMid Q Λ θ β γ N hQ) : Inner :=
+  (blocksStandardShuffleEquiv Q Λ θ β γ N hQ
+    (Submodule.mkQ _ ((e s : KLRAlgebra k (stendhalQ Q Λ) (αo + δo)) •
+      (BalancedTensor.tmul (hatWRevSub u) (show Mid from z) :
+        CutShuffle Q Λ θ (β + γ) (BlocksMid Q Λ θ β γ N hQ)))) :
+    ShO → ShI → Inner) d v
+
+/-- Apply the head and middle loading projectors to an inner coordinate. -/
+def blocksProjectedInnerCoordinate (p : Seq αo) (t : Seq (αi + δi)) (v : ShI)
+    (z : BlocksMid Q Λ θ β γ N hQ) : Inner :=
+  blocksHeadEnd Q Λ θ β γ N (cutPrefixProjection Q Λ θ (e p))
+    (concatIdem (Q := stendhalQ Q (blocksTailLabels Λ)) (v.1 • t) •
+      (blocksMidShuffleEquiv Q Λ θ β γ N hQ z : ShI → Inner) v)
+
+/-- A split loading on a pure outer shuffle selects one row of the three-block
+standardization. In that row the exterior loading projectors act on each inner
+coordinate by the corresponding head and inner loading projectors. -/
+private theorem blocksReadShuffleLoading_split
+    (s : Seq (αo + δo)) (hs : s ∈ cutOrderedLoadings (a := a) (r := m + r) θ (β + γ))
+    (u d : ShO) (v : ShI) (z : BlocksMid Q Λ θ β γ N hQ)
+    (p : Seq αo) (t : Seq (αi + δi))
+    (hp : u.1 • s = p.append (tailSeqEquiv a Q Λ β γ t)) :
+    blocksReadShuffleLoading Q Λ θ β γ N hQ s u d v z =
+      if d = u then blocksProjectedInnerCoordinate Q Λ θ β γ N hQ p t v z else 0 := by
+  exact blocksStandardShuffleEquiv_pure_split_loading Q Λ θ β γ N hQ s hs u d v z p t hp
+
+end Blocks
 
 section Cut
 
@@ -149,6 +204,43 @@ theorem outerCoordinate (n : U) :
     (outerMiddle (I := I)) (outerBottom_smul i)
 
 end Coordinates
+
+section Nested
+
+variable [DecidableEq I] {k : Type*} [CommRing k]
+    (Q : I → I → MvPolynomial (Fin 2) k) (Λ : Fin 3 → I →₀ ℕ)
+    (N : Type*) [AddCommGroup N] [Module k N]
+    [Module (blocksFactorAlgebra (a := 1) (m := 2) (r := 0) Q Λ
+      (([i] : List I) : Multiset I) 0 0) N]
+    [IsScalarTower k (blocksFactorAlgebra (a := 1) (m := 2) (r := 0) Q Λ
+      (([i] : List I) : Multiset I) 0 0) N]
+    (hQ : KLRSymm Q)
+
+local notation "θ" => (([i] : List I) : Multiset I)
+local notation "β" => (0 : Multiset I)
+local notation "αi" => Multiset.map (Sum.map (id : I → I) (Fin.castAdd 0)) (stendhalWeight 2 β)
+local notation "δi" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd 2)) (stendhalWeight 0 β)
+local notation "ShO" => Shuffle (Seq.card_add' α δ)
+local notation "ShI" => Shuffle (Seq.card_add' αi δi)
+local notation "Mid" => BlocksMid (a := 1) (m := 2) (r := 0) Q Λ θ β β N hQ
+local notation "tailSeq" => tailSeqEquiv (m := 2) (r := 0) 1 Q Λ β β
+
+/-- The outer shuffle for the pass from the right preserves the selected inner loading
+projector in the two-red window. -/
+theorem nestedCoordinate (z : Mid) (d : ShO) (v : ShI) :
+    blocksReadShuffleLoading (a := 1) (m := 2) (r := 0) Q Λ θ β β N hQ
+        (outerBottom i) (outerShuffle i) d v z =
+      if d = outerShuffle i then
+        blocksProjectedInnerCoordinate (a := 1) (m := 2) (r := 0) Q Λ θ β β N hQ
+          (outerHead i) ((tailSeq).symm (outerMiddle (I := I))) v z
+      else 0 := by
+  apply blocksReadShuffleLoading_split
+  · exact outerBottom_ordered i
+  · exact (outerBottom_smul i).trans
+      (congrArg (fun t : Seq δ => (outerHead i).append t)
+        ((tailSeq).apply_symm_apply (outerMiddle (I := I)))).symm
+
+end Nested
 
 end ShortReturnFromRight
 

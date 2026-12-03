@@ -20,6 +20,22 @@ open Equiv TypeA
 
 variable {I : Type*} {ν ν' ν'' ν''' : Multiset I}
 
+/-- A full prefix in the zero Mackey layer leaves no outgoing head weight. -/
+theorem fullPrefix_gamma_eq_zero (q : MackeyQuad ν ν' ν'' ν''')
+    (hβ : q.β = 0) (hfull : ν.card = ν''.card) : q.γ = 0 := by
+  have h₁ := congrArg Multiset.card q.h₁
+  have h₃ := congrArg Multiset.card q.h₃
+  rw [hβ, Multiset.add_zero] at h₁
+  rw [Multiset.card_add, h₁, hfull] at h₃
+  exact Multiset.card_eq_zero.mp (by omega)
+
+/-- With no outgoing head weight the rectangular passage has no crossings. -/
+theorem blockPassWord_gamma_eq_zero (q : MackeyQuad ν ν' ν'' ν''')
+    (hγ : q.γ = 0) :
+    blockPassWord q.α.card q.γ.card q.β.card = [] := by
+  rw [hγ, Multiset.card_zero]
+  simp only [blockPassWord, List.range'_zero, List.flatMap_nil]
+
 private theorem quad_blockPassWord_bound (q : MackeyQuad ν ν' ν'' ν''') :
     q.α.card + q.γ.card + q.β.card ≤ (ν + ν').card := by
   have hleft := congrArg Multiset.card q.h₁

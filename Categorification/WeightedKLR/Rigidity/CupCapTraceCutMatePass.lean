@@ -457,8 +457,9 @@ theorem normPass_at_windowLoading (s : Seq (stendhalWeight ℓ (θ + γ)))
     rw [← mul_assoc, ← ψw_append, shiftWord_suffix_firstRed]
   have hScale : (P (normPass s (shiftWord p ρ) p d i)) u =
       c • P (mkp (botp (E s * (ψw σ * ψw τ)))) u := by
-    change P (mkp (botp (c • (E s * _)))) u = _
-    rw [hWord, map_smul, map_smul, map_smul, LinearMap.smul_apply]
+    change P (mkp (botp (c • (E s * ψw (List.map (· + windowWidth) (shiftWord p ρ)) *
+      (ψw (List.range' (p + windowWidth) d) * ψw τ))))) u = _
+    rw [mul_assoc (E s), hWord, map_smul, map_smul, map_smul, LinearMap.smul_apply]
   rw [hScale, map_smul, windowEndAt_eq, windowHomAt_apply, insertMap_e]
   congr 1
   change P (mkp (botp (e l))) (P (mkp (botp (E s * (ψw σ * ψw τ)))) u) = _

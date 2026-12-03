@@ -17746,6 +17746,13 @@ example := cutInputOrderedWindowMap_smul parameters labels strand strand
   (Classical.choice (inferInstance : Nonempty (Seq (windowBlocks.α + windowBlocks.β))))
   shufOne
 
+example := cutInputOrderedWindow_compress parameters labels strand strand
+  (cutFactorAlgebra parameters labels strand strand) ⟨cutBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
+  rfl symmetric ((add_zero leftWeight).trans (zero_add leftWeight).symm) 0 ⟨windowBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (windowBlocks.α + windowBlocks.β))))
+  shufOne
+
 end NonVacuity.WebsterMackeyWindowShuffle
 
 end

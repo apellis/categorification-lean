@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomSplit
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutSuffixSupport
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutShuffle
 
 /-!
 # `S_cut(Res X)` splits over the red-ordered loadings of `λ`
@@ -426,6 +427,58 @@ local notation "RPrefix" s:max => Seq.prefixWt (cutLoading j hj θ γ s)
   (midPos j s) (midPos_le_card_cut (j := j) s)
 local notation "RSuffix" s:max => Seq.suffixWt (cutLoading j hj θ γ s)
   (midPos j s) (midPos_le_card_cut (j := j) s)
+
+/-- Every supported cut shuffle sends the first strand of its right block back
+to the maximum at `midPos s`, provided that the right block has a red strand. -/
+theorem cutLoading_supportedShuffle_firstRight (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hr : j < ℓ) (hδ : 0 < Multiset.card δC) (u : Shuffle (Seq.card_add' αC δC))
+    (x : CutInput Q (cutLabels j hj Λ) θ γ Rx)
+    (hx : concatIdem (Q := Sc) (u.1 • cutLoading j hj θ γ s) • x ≠ 0) :
+    (u.1⁻¹ (blockEquiv (Seq.card_add' αC δC) (.inr ⟨0, hδ⟩))).val = midPos j s := by
+  obtain ⟨b, hb, hl⟩ := midPos_of_lt j s hr
+  have hcard : (αC + δC).card = Multiset.card (stendhalWeight ℓ (θ + γ)) := by
+    rw [cutInputWeights_add]
+    simp [stendhalWeight, Nat.add_sub_of_le hj]
+  have hp : midPos j s < (αC + δC).card := by
+    rw [hcard, ← hb]
+    exact b.isLt
+  have htail : 0 < ℓ - j := by omega
+  have hfirst : (cutLoading j hj θ γ s).lbl ⟨midPos j s, hp⟩ =
+      .inr (Fin.natAdd j ⟨0, htail⟩) := by
+    change (cutLoading j hj θ γ s).1 _ = _
+    rw [cutLoading_apply s _ b hb.symm, hl]
+    exact congrArg Sum.inr (Fin.ext (by simp))
+  have he := cutShuffle_firstTailRed_preimage (cutLoading j hj θ γ s) u x hx
+    htail hδ (midPos j s) hp hfirst
+  exact congrArg Fin.val he
+
+/-- The inverse word of a supported cut shuffle is represented by a shifted
+suffix word. This is the family of words used in the leading trace comparison. -/
+theorem cutLoading_supportedShuffle_suffixWord (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hr : j < ℓ) (hδ : 0 < Multiset.card δC) (u : Shuffle (Seq.card_add' αC δC))
+    (x : CutInput Q (cutLabels j hj Λ) θ γ Rx)
+    (hx : concatIdem (Q := Sc) (u.1 • cutLoading j hj θ γ s) • x ≠ 0) :
+    ∃ w : List ℕ, ValidWord (RSuffix s).card w ∧
+      u.1 = (wordProd (αC + δC).card (shiftWord (midPos j s) w))⁻¹ ∧
+      (ψw (shufWord u).reverse : KLRAlgebra k Sc (αC + δC)) = ψw (shiftWord (midPos j s) w) := by
+  let p := midPos j s
+  have hfirst := cutLoading_supportedShuffle_firstRight X s hr hδ u x hx
+  obtain ⟨hle, v, _, hblock, _⟩ := u.2.factor_of_firstRight (Seq.card_add' αC δC) hδ hfirst
+  let m := Multiset.card αC - p + Multiset.card δC
+  have hm : p + m = (αC + δC).card := by
+    dsimp [p, m] at *
+    rw [Multiset.card_add]
+    omega
+  have hsuffix : (RSuffix s).card = m := by
+    rw [Seq.card_suffixWt, ← hm, Nat.add_sub_cancel_left]
+  let w := canWord m v⁻¹
+  have hw : ValidWord m w := validWord_canWord m v⁻¹
+  have hprod : wordProd (αC + δC).card (shiftWord p w) = u.1⁻¹ := by
+    rw [wordProd_shiftWord hm hw, show w = canWord m v⁻¹ from rfl, wordProd_canWord,
+      hblock, blockPerm_inv, inv_one]
+  refine ⟨w, hsuffix.symm ▸ hw, ?_, ?_⟩
+  · rw [hprod, inv_inv]
+  · exact ψw_shufWord_reverse_eq_shiftWord_of_blockPerm u hm hblock
 
 private def cutResSuffixLayerValueOfQuad (s : RO)
     (q : MackeyQuad (RPrefix s.1) (RSuffix s.1) αC δC) (h₀ : q.β.card = 0)

@@ -17835,4 +17835,23 @@ example : TorVanishesOffZero ℚ ℚ ℚ ℚ := by
 
 end NonVacuityWebsterExtTor
 
+namespace NonVacuityWebsterTraceSpectatorDual
+
+open scoped TensorProduct
+
+private abbrev traceBlock := ℚ × ℚ
+attribute [local instance high] instModuleRightDual
+
+example (a b c : traceBlock) :
+    (midSpectRegularDualEquiv (A := traceBlock) (B := traceBlock) (C := traceBlock)
+      (midSpectTmul
+        (ExtTensor.tmul (LinearMap.fst ℚ ℚ ℚ : RightDual ℚ traceBlock)
+          (LinearMap.fst ℚ ℚ ℚ : RightDual ℚ traceBlock))
+        (LinearMap.fst ℚ ℚ ℚ : RightDual ℚ traceBlock))).toDual (a ⊗ₜ[ℚ] (b ⊗ₜ[ℚ] c)) =
+      b.1 * (c.1 * a.1) :=
+  midSpectRegularDualEquiv_eval (LinearMap.fst ℚ ℚ ℚ) (LinearMap.fst ℚ ℚ ℚ)
+    (LinearMap.fst ℚ ℚ ℚ) a b c
+
+end NonVacuityWebsterTraceSpectatorDual
+
 end

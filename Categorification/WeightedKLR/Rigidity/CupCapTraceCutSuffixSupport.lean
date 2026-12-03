@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Categorification.KLR.MackeyIso
 import Categorification.KLR.MackeyBotCorner
 import Categorification.KLR.SeqSplit
+import Categorification.WeightedKLR.RedStrands.BlocksStandardBasis
 import Categorification.WeightedKLR.RedStrands.CutStandardMackeyLayer
 import Categorification.WeightedKLR.RedStrands.PartialStandardizationAction
 import Categorification.WeightedKLR.RedStrands.StandardModule
@@ -713,5 +714,46 @@ theorem cutMackeyLayerMap_suffixShuffle_blockPass_unit (hQ : KLRSymm Q)
     ((cutMackeyLayerMap_indSubquotBil_unit Q Λ θ β N hQ h hr hz
       (show N from (x : In)) hx).trans
       (congrArg Submodule.Quotient.mk (Subtype.ext hsame)))
+
+
+section NestedUnit
+
+variable {I k : Type*} [DecidableEq I] [CommRing k] {a m r : ℕ}
+  {Q : I → I → MvPolynomial (Fin 2) k} (Λ : Fin (a + (m + r)) → I →₀ ℕ)
+  (θ β γ : Multiset I) (hQ : KLRSymm Q)
+  {N : Type*} [AddCommGroup N] [Module k N] [Module (blocksFactorAlgebra Q Λ θ β γ) N]
+  [IsScalarTower k (blocksFactorAlgebra Q Λ θ β γ) N]
+
+local notation "Λi" => blocksTailLabels Λ
+local notation "InnerCoeff" => BlocksInner Q Λ θ β γ N
+local notation "Mid" => BlocksMid Q Λ θ β γ N hQ
+local notation "Ai" => Multiset.map (Sum.map (id : I → I) (Fin.castAdd r)) (stendhalWeight m β)
+local notation "Di" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd m)) (stendhalWeight r γ)
+
+/-- An outer tensor acting on the inner unit with a concatenated affine inner
+factor acts directly on the three-block coefficient. -/
+theorem blocksMid_tmul_affine_concat_unit (H : blocksHeadAlgebra Q Λ θ)
+    (t : TensorKLR (stendhalQ Q Λi) Ai Di) (x : N) :
+    ((H ⊗ₜ affineToTensor Q Λi β γ (concat (stendhalQ Q Λi) Ai Di t)) :
+      cutFactorAlgebra Q Λ θ (β + γ)) •
+      (show Mid from cutStandardUnit Q Λi β γ InnerCoeff (show InnerCoeff from x)) =
+    (show Mid from cutStandardUnit Q Λi β γ InnerCoeff (show InnerCoeff from
+      ((H ⊗ₜ cutInputMap Q Λi β γ t) : blocksFactorAlgebra Q Λ θ β γ) • x)) := by
+  have hunit : cutStandardAction Q Λi β γ InnerCoeff hQ
+      (affineToTensor Q Λi β γ (concat (stendhalQ Q Λi) Ai Di t))
+      (cutStandardUnit Q Λi β γ InnerCoeff (show InnerCoeff from x)) =
+    cutStandardUnit Q Λi β γ InnerCoeff (cutInputMap Q Λi β γ t • (show InnerCoeff from x)) :=
+    cutStandardAction_concat_unit Q Λi β γ InnerCoeff hQ t (show InnerCoeff from x)
+  rw [blocksMid_smul, blocksMidAction, Algebra.TensorProduct.lift_tmul, Module.End.mul_apply,
+    hunit, blocksHeadAction_apply]
+  change cutStandardUnit Q Λi β γ InnerCoeff
+    (blocksHeadEnd Q Λ θ β γ N H (cutInputMap Q Λi β γ t • (show InnerCoeff from x))) = _
+  apply congrArg (cutStandardUnit Q Λi β γ InnerCoeff)
+  change ((H ⊗ₜ (1 : cutFactorAlgebra Q Λi β γ)) : blocksFactorAlgebra Q Λ θ β γ) •
+    (((1 : blocksHeadAlgebra Q Λ θ) ⊗ₜ cutInputMap Q Λi β γ t) :
+      blocksFactorAlgebra Q Λ θ β γ) • x = _
+  rw [← mul_smul, Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
+
+end NestedUnit
 
 end Categorification.Stendhal

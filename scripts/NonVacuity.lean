@@ -17939,4 +17939,28 @@ example : Subsingleton (Abelian.Ext.{0} (ModuleCat.of middleBlock middleBlock) (
 
 end NonVacuityWebsterTraceMiddleDual
 
+namespace NonVacuityWebsterSingletonTruncation
+
+open DG DG.DerivedCategory
+open scoped DG.DegreeZero
+
+private abbrev R := ℚ
+
+local instance : DG.HasDerivedCategory.{0, 0} R :=
+  DG.HasDerivedCategory.small R
+
+private theorem ringNonpositive : IsNonposGraded R :=
+  isNonposGraded_iff.mpr fun _ hn _ hx =>
+    (DegreeZero.mem_grading_iff.mp hx).resolve_left hn.ne'
+
+private abbrev X := ModuleCat.of R R
+
+example :
+    ((tStructure ringNonpositive).truncGE 0).obj
+      ((derivedTensor.{0} R R R).obj (Q.obj ((degreeZeroModuleFunctor R).obj X))) ≅
+    Q.obj ((degreeZeroModuleFunctor R).obj (ModuleCat.of R (TensorInDegreeZero R X))) :=
+  derivedTensorTruncGEZeroStalkIso R ringNonpositive X
+
+end NonVacuityWebsterSingletonTruncation
+
 end

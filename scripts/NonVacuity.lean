@@ -11730,7 +11730,7 @@ noncomputable example (n : ℕ) :=
   letI := DG.HasDerivedCategory.standard (ZMod 2)
   letI := DG.HasDerivedCategory.standard
     (TensorProductAlgebra (ZMod 2) (parameter (ZMod 2)) weights (({()} : Multiset Unit) + {()}))
-  actualAmbientMiddleSumHomology_of_two_eq_zero (ZMod 2) (by decide) n
+  ambientMiddleSumHomology_of_two_eq_zero (ZMod 2) (by decide) n
 
 section
 
@@ -12767,6 +12767,8 @@ example := incomingLiftTensorMap_nonzero ℚ
 example := incomingLiftShortComplex_shortExact ℚ
 
 example := outgoingCokernelShortComplex_shortExact ℚ
+
+example := exteriorCoevaluationHead_coefficients ℚ
 
 local instance incomingCokernelDerivedCategory : HasDerivedCategory.{0,0}
     (TensorProductAlgebra ℚ (parameter ℚ) weights (({()} : Multiset Unit) + {()})) :=

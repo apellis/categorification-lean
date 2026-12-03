@@ -161,7 +161,7 @@ theorem middleAmbientAcyclic : MiddleAmbientAcyclic k := by
 
 /-- The actual ambient derived tensor of the reflected sum quotient with the
 sum quotient has the same Tor objects as the relative middle calculation. -/
-def actualAmbientMiddleToRelativeTorIso (h₂ : (2 : k) ≠ 0) (n : ℕ) :
+def ambientMiddleToRelativeTorIsoOfNeZero (h₂ : (2 : k) ≠ 0) (n : ℕ) :
     ambientMiddleSumHomology k (-(n : ℤ)) ≅ relativeMiddleTor k n :=
   ambientMiddleToRelativeTorIso k (middleAmbientAcyclic k) h₂ n
 

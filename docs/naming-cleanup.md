@@ -17,7 +17,14 @@ they go stale when a source is renumbered between versions.
 2. **Theorem numbers in module names.** 38 files, for example
    `WeightedKLR/RedStrands/Prop55*.lean` (Webster Prop 5.5), `Prop328*`, `Lemma39*`, `Thm317*`.
 3. **Process adjectives.** About 40 declarations containing "actual" or "original", for example
-   `actualRelativeDifferential`, `actualMate`, `originalMateEquiv_natural`.
+   `actualMate`, `originalMateEquiv_natural`. The Webster ones (Prop 8.4 label-two calculation,
+   `originalDot`) are renamed. The rest sit in `KLR/CyclotomicMixedMate/` and the Kang–Kashiwara
+   Theorem 5.2 commutators in `TwoRep/`; about 1100 modules import them, so renaming them forces a
+   rebuild longer than one CI job allows. Rename them together with the next toolchain bump, which
+   rebuilds everything anyway (proposed names: `actualMate*` → `bicatMate*`,
+   `originalMate*` → `mateTrans*`, `originalInverse` → `mateTransInv`,
+   `originalMateEquiv*` → `mixedMateEquiv*`, `original{Positive,Negative}Equiv*` →
+   `resIndCommutator{Pos,Neg}*`, `actualSumInv{From,To}` → `finiteSumInv{From,To}`).
 
 ## Procedure
 

@@ -1701,7 +1701,7 @@ The ambient tensor of the two actual sum quotients has the same Tor
 objects degree by degree. This comparison uses the supported resolution
 of the middle standard and dimension shifts from the two alternating
 short exact sequences
-(`Stendhal.LabelTwo.actualAmbientMiddleToRelativeTorIso`).
+(`Stendhal.LabelTwo.ambientMiddleToRelativeTorIsoOfNeZero`).
 
 **Terminal-character resolution benchmark for Webster, arXiv:1309.3796v3,
 §8.1, Proposition 8.3.** In the fundamental rank-one block over `ℚ`, the terminal simple

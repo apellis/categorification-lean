@@ -17946,6 +17946,10 @@ example :=
   TraceExterior.subsingleton_ext_midSpect_regularRightDual ℚ ℚ DualNumbers ℚ
     outerRegular outerRegular simpleMiddle 1 (by decide)
 
+example := TraceExterior.midSpectRegularDualBundledIso ℚ ℚ ℚ ℚ
+
+example := TraceExterior.midSpectRegularDualObjIso ℚ ℚ DualNumbers ℚ outerRegular
+
 end NonVacuityWebsterTraceExteriorExt
 
 namespace NonVacuityWebsterExtTor

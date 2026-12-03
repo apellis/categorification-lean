@@ -370,8 +370,8 @@ private theorem ordinaryTensor_subsingleton_cohomology (X : Type u) [AddCommGrou
   exact zero_mem _
 
 /-- The nonnegative truncation of the derived tensor of an ordinary module is its
-ordinary tensor, by the connective augmentation used in Webster, arXiv:1309.3796v2,
-Lemma 6.8, proof of (6.21). The isomorphism is in the derived category of A-modules. -/
+ordinary tensor. The trace argument in Webster, arXiv:1309.3796v3, §7.3, proof of
+Lemma 7.19 uses this identification in the derived category of `A`-modules. -/
 def derivedTensorTruncGEZeroIsoOrdinary (X : Type u) [AddCommGroup X] [Module B X] :
     ((tStructure (ring_nonpos (B := A))).truncGE 0).obj
       ((F (A := A) (B := B) (M := M)).obj (Q.obj (DGModuleCat.of B (InDegreeZero X)))) ≅

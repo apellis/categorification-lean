@@ -2,7 +2,10 @@
 Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Categorification.Algebra.CompactModules
+import Categorification.Algebra.DerivedTensorProjectiveHom
 import Categorification.Algebra.ExtLinearShift
+import Categorification.Algebra.ExtTorVanishing
 import Categorification.WeightedKLR.Rigidity.CupCapTraceSpectatorDual
 import Categorification.WeightedKLR.Rigidity.CupCapTraceMiddleDualInjective
 import Mathlib.Algebra.Category.ModuleCat.Biproducts
@@ -305,6 +308,7 @@ variable (k A B C : Type) [Field k] [Ring A] [Algebra k A] [Ring B] [Algebra k B
   [Ring C] [Algebra k C]
 
 local notation "D" => A ⊗[k] C
+set_option hygiene false in
 local notation "TraceE" => A ⊗[k] (B ⊗[k] C)
 local notation "E'" => (A ⊗[k] C) ⊗[k] B
 
@@ -396,6 +400,88 @@ theorem subsingleton_ext_midSpect_regularRightDual
   let J := ModuleCat.of B (RightDual k B)
   have : Injective J := injective_regularRightDual k B
   exact subsingleton_ext_midSpect_of_projective_outer_injective_middle k A B C P W X J n hn
+
+section Derived
+
+open DG DG.DerivedCategory
+open scoped DG.DegreeZero
+
+variable {T M : Type} [Ring T] [AddCommGroup M]
+  [Module TraceE M] [Module Tᵐᵒᵖ M] [SMulCommClass TraceE Tᵐᵒᵖ M]
+  [DG.HasDerivedCategory.{0, 0} TraceE] [DG.HasDerivedCategory.{0, 0} T]
+
+/-- Once the ordinary balanced tensor is identified with the three-block exterior
+module, it supplies the nonnegative singleton test in the trace argument. -/
+theorem subsingleton_hom_traceNonnegative_shift_of_exterior (hE : IsNonposGraded TraceE)
+    (N : ModuleCat.{0} T) (P W : ModuleCat.{0} D) (L : ModuleCat.{0} B)
+    [Module.Projective D P] [Module.Finite D P] [FiniteDimensional k W]
+    (e : TensorProductOver T M N ≃ₗ[TraceE] midSpectObj k A B C P L)
+    {Z : DG.DerivedCategory.{0, 0} TraceE}
+    (eZ : Z ≅ moduleObj (midSpectObj k A B C W (ModuleCat.of B (RightDual k B))))
+    (i : ℤ) (hi : 0 < i) :
+    Subsingleton (((tStructure hE).truncGE 0).obj
+      ((derivedTensor.{0} TraceE T M).obj (moduleObj N)) ⟶ Z⟦i⟧) := by
+  let eH : ((tStructure hE).truncGE 0).obj ((derivedTensor.{0} TraceE T M).obj (moduleObj N)) ≅
+      moduleObj (midSpectObj k A B C P L) :=
+    derivedTensorTruncGEZeroStalkIso (A := TraceE) M hE N ≪≫
+      Q.mapIso ((degreeZeroModuleFunctor TraceE).mapIso e.toModuleIso)
+  exact subsingleton_hom_traceNonnegative_shift_of_ext _ _ eH eZ
+    (subsingleton_ext_midSpect_regularRightDual k A B C P W L) i hi
+
+end Derived
+
+section BundledDual
+
+private def midSpectMiddleCongr (W : ModuleCat.{0} D) (J J' : Type)
+    [AddCommGroup J] [Module k J] [Module B J] [IsScalarTower k B J]
+    [AddCommGroup J'] [Module k J'] [Module B J'] [IsScalarTower k B J']
+    (eJ : J ≃ₗ[B] J') :
+    ModuleCat.of TraceE (MidSpect (k := k) W J) ≅
+      ModuleCat.of TraceE (MidSpect (k := k) W J') := by
+  let e := ExtTensor.congr (k := k) (LinearEquiv.refl D W) eJ
+  let res := ModuleCat.restrictScalars (traceOuterMiddleAlgEquiv k A B C).toRingHom
+  exact traceMidSpectRestrictExteriorIso k A B C W J ≪≫
+    res.mapIso e.toModuleIso ≪≫ (traceMidSpectRestrictExteriorIso k A B C W J').symm
+
+/-- Bundling the middle module changes its displayed field action to the action
+by restriction of scalars, preserving the exterior coefficient. -/
+def midSpectMiddleObjIso (W : ModuleCat.{0} D) (J : Type)
+    [AddCommGroup J] [Module k J] [Module B J] [IsScalarTower k B J] :
+    ModuleCat.of TraceE (MidSpect (k := k) W J) ≅
+      midSpectObj k A B C W (ModuleCat.of B J) := by
+  let J' := ModuleCat.of B J
+  let eJ : J ≃ₗ[B] J' := LinearEquiv.refl _ _
+  exact @midSpectMiddleCongr k A B C _ _ _ _ _ _ _ W J J' _ _ _ _
+    _ (baseModule J') _ (baseTower J') eJ
+
+/-- The middle regular dual in the exterior coefficient of Webster v3,
+Lemma 7.19, may use the field action from restriction of scalars. -/
+def midSpectRegularDualObjIso (W : ModuleCat.{0} D) :
+    ModuleCat.of TraceE (MidSpect (k := k) W (RightDual k B)) ≅
+      midSpectObj k A B C W (ModuleCat.of B (RightDual k B)) :=
+  midSpectMiddleObjIso k A B C W (RightDual k B)
+
+variable [FiniteDimensional k A] [FiniteDimensional k B] [FiniteDimensional k C]
+
+local notation "Y" => ExtTensor k (RightDual k A) (RightDual k C)
+local notation "Z" => ModuleCat.of D Y
+local notation "J" => RightDual k B
+
+/-- The regular dual comparison for the outer singleton standardizations in
+Webster v3, Lemma 7.19. The outer spectator is bundled in `ModuleCat`, with
+scalars restricted along the outer algebra map. -/
+def midSpectRegularDualBundledIso :
+    ModuleCat.of TraceE (MidSpect (k := k) Z J) ≅
+      ModuleCat.of TraceE (RightDual k TraceE) := by
+  let e : Z ≃ₗ[D] Y := LinearEquiv.refl _ _
+  let eTensor : Z ⊗[k] J ≃ₗ[k] Y ⊗[k] J :=
+    TensorProduct.congr (e.restrictScalars k) (LinearEquiv.refl k J)
+  let eSpec : MidSpect (k := k) Z J ≃ₗ[TraceE] MidSpect (k := k) Y J :=
+    { eTensor.toAddEquiv with
+      map_smul' := fun r z => (midSpectMap (B := B) e.toLinearMap).map_smul r z }
+  exact (eSpec ≪≫ₗ midSpectRegularDualEquiv (k := k) (A := A) (B := B) (C := C)).toModuleIso
+
+end BundledDual
 
 end MidSpect
 

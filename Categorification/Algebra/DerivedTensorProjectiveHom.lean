@@ -68,8 +68,8 @@ theorem tensorInDegreeZeroMap_tmul {X Y : ModuleCat.{0} B} (f : X →ₗ[B] Y) (
 variable [HasDerivedCategory.{0, 0} A] [HasDerivedCategory.{0, 0} B]
 
 /-- The nonnegative truncation of the derived tensor of a stalk is the stalk of
-the ordinary balanced tensor. This uses the connective augmentation in Webster,
-arXiv:1309.3796v2, Lemma 6.8, proof of (6.21). -/
+the ordinary balanced tensor, as used in the trace argument of Webster,
+arXiv:1309.3796v3, §7.3, proof of Lemma 7.19. -/
 def derivedTensorTruncGEZeroStalkIso (hA : IsNonposGraded A) (X : ModuleCat.{0} B) :
     ((DG.DerivedCategory.tStructure hA).truncGE 0).obj
       ((derivedTensor.{0} A B M).obj (DG.DerivedCategory.Q.obj ((degreeZeroModuleFunctor B).obj X))) ≅

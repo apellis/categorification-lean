@@ -540,6 +540,68 @@ theorem mateTheta_leading_suffix_firstRed_iff (g : G)
   have hc := cutResLoadingHomEquiv_tmul_unit hQ L' X g a y v ⟨s, hsr⟩
   exact Iff.of_eq (congrArg₂ (fun x z => x = c • z) (congrArg EndCornerPart.val hp) hc)
 
+private theorem firstRedSuffix_shiftWord (p d : ℕ) (ρ : List ℕ)
+    (hρ : ∀ a ∈ ρ, p ≤ a) :
+    shiftWord p (ρ.map (· - p) ++ List.range' 0 d) = ρ ++ List.range' p d := by
+  rw [shiftWord, List.map_append, List.map_map, List.map_add_range', add_zero]
+  congr 1
+  calc
+    ρ.map ((p + ·) ∘ (· - p)) = ρ.map id := by
+      apply List.map_congr_left
+      intro a ha
+      have h := hρ a ha
+      change p + (a - p) = a
+      omega
+    _ = ρ := List.map_id ρ
+
+local notation "cutHeadWeight" => Multiset.map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j)))
+  (stendhalWeight j θ)
+local notation "cutTailWeight" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd j))
+  (stendhalWeight (ℓ - j) γ)
+local notation "firstRedSuffix" s:max ρ:max d:max =>
+  List.map (· - midPos j s) ρ ++ List.range' 0 d
+
+/-- For a genuine suffix shuffle at an admissible loading, the cut class in
+the normalized Hom comparison is the pure Mackey class with coefficient
+`g(y ⊠ v)`. This is the cut arm in the trace half of Webster v3, Lemma 7.19. -/
+theorem mateTheta_leading_suffix_firstRed_pure_iff (g : G)
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (hsr : IsRedOrdered s)
+    (hs : PrefixInFirstBlock j hj θ s) (ρ : List ℕ) (d : ℕ)
+    (hρ : ∀ q ∈ ρ, midPos j s < q ∧ q + 1 < m)
+    (i : Fin d → I) (hb : ∀ a : Fin d, midPos j s + 1 + a.val < m)
+    (hi : ∀ a : Fin d,
+      (wordProd m ρ.reverse • s).lbl ⟨midPos j s + 1 + a.val, hb a⟩ = .inl (i a))
+    (hw : ValidWord (Seq.suffixWt (cutLoading j hj θ γ s)
+      (midPos j s) (midPos_le_card_cut (j := j) s)).card (firstRedSuffix s ρ d))
+    (u : Shuffle (Seq.card_add' cutHeadWeight cutTailWeight))
+    (hu : u.1 = (wordProd (cutHeadWeight + cutTailWeight).card
+      (ρ ++ List.range' (midPos j s) d))⁻¹) (y : Dc) (v : L') :
+    let p := midPos j s
+    let c := ∏ a, Ring.inverse (cupScalar Q ν₀ (i a))
+    let a := top (ψw (ρ ++ List.range' p d))
+    let t := DG.TensorProductOver.tmul Dc (SC a y) g
+    let e := windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (redOrderedKLR k Q Λc ν₀)
+    let w := plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ (normPass s ρ p d i)
+      (plusStandardUnit (N := Xw) hQ (coef g y v))
+    (Πp (Θ t) ⟨s, hsr⟩ (toWindowCoef v)).val = c • (Πc (Δ t) ⟨s, hsr⟩ (toWindowCoef v)).val ↔
+      ((WTop s hsr) (Submodule.Quotient.mk
+        (EndCornerPart.mk (e w) (windowEndAt_redOrdered_idem Xw hQ s w)))).val =
+      c • cutResSuffixLayerValue (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+        (θ := θ) (γ := γ) (ν₀ := ν₀) Xw ⟨s, hsr⟩ hs (firstRedSuffix s ρ d) u
+        (show Rx from coef g y v) := by
+  intro p c a t e w
+  have hshift := firstRedSuffix_shiftWord p d ρ (fun b hb' => (hρ b hb').1.le)
+  have hu' : u.1 = (wordProd (cutHeadWeight + cutTailWeight).card
+      (shiftWord p (firstRedSuffix s ρ d)))⁻¹ :=
+    hu.trans (congrArg (fun w' => (wordProd (cutHeadWeight + cutTailWeight).card w')⁻¹) hshift.symm)
+  have hc := cutResProj_suffixShuffle_kCutUnit (Q := Q) (Λ := Λ) (Λc := Λc) (j := j)
+    (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ ⟨s, hsr⟩ hs
+    (firstRedSuffix s ρ d) hw u hu' (show Rx from coef g y v)
+  rw [hshift] at hc
+  refine (mateTheta_leading_suffix_firstRed_iff hQ L' hR hP hPL hκ X g s hsr ρ d p rfl
+    hρ i hb hi y v).trans ?_
+  rw [← hc]
+
 /-- Webster v3, §7.3, proof of Lemma 7.19. If the prefix cannot come from the
 first block, the leading cut corner vanishes. The normalized Hom square then
 commutes at this loading for every input and every scalar. -/

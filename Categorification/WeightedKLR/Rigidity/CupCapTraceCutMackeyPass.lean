@@ -71,6 +71,28 @@ theorem wordProd_blockPassWord_eq_quadPerm (h : ν'' + ν''' = ν + ν')
   rw [Multiset.card_add] at hc
   split_ifs <;> omega
 
+/-- Passing the outgoing strands across the window and then shuffling the
+suffix takes the bottom loading `(αγ)(βδ)` to the top loading `(αβ)σ(γδ)`. -/
+theorem wordProd_suffix_blockPass_smul (h : ν'' + ν''' = ν + ν')
+    (q : MackeyQuad ν ν' ν'' ν''') (a : Seq q.α) (b : Seq q.β)
+    (g : Seq q.γ) (d : Seq q.δ) (ρ : List ℕ) (hρ : ValidWord ν'.card ρ) :
+    wordProd (ν'' + ν''').card (shiftWord ν.card ρ ++ blockPassWord q.α.card q.γ.card q.β.card) •
+      ((seqCast q.h₃ (a.append g)).append (seqCast q.h₄ (b.append d))) =
+      seqCast h.symm ((seqCast q.h₁ (a.append b)).append
+        (wordProd ν'.card ρ • seqCast q.h₂ (g.append d))) := by
+  have hcast {μ μ' : Multiset I} (he : μ = μ') (t : Seq μ) (σ : List ℕ) :
+      seqCast he (wordProd μ.card σ • t) = wordProd μ'.card σ • seqCast he t := by
+    cases he
+    rfl
+  have hback {μ μ' : Multiset I} (he : μ = μ') (t : Seq μ') :
+      seqCast he (seqCast he.symm t) = t := by
+    cases he
+    rfl
+  apply seqCast_injective h
+  rw [hcast, hback, wordProd_append, mul_smul, wordProd_blockPassWord_eq_quadPerm h q,
+    quadPerm_smul h q, wordProd_shiftWord (Seq.card_add' ν ν') hρ,
+    Seq.blockPerm_smul_append, one_smul]
+
 variable {k : Type*} [DecidableEq I] [CommRing k] {Q : I → I → MvPolynomial (Fin 2) k}
 
 /-- The KLR diagram of the Mackey permutation is the diagram of the explicit block passage.

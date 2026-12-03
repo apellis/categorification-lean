@@ -3,6 +3,7 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomSplit
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutSuffixSupport
 
 /-!
 # `S_cut(Res X)` splits over the red-ordered loadings of `λ`
@@ -411,6 +412,88 @@ local notation "cRP" => cutResProj (k := k) (Q := Q) (Λ := Λ) (Λc := Λc) (j 
 set_option hygiene false in
 local notation "cRI" => cutResIncl (k := k) (Q := Q) (Λ := Λ) (Λc := Λc) (j := j)
   (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ
+
+local notation "δC" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd j))
+  (stendhalWeight (ℓ - j) γ)
+local notation "RCutLay" n:max => SubLayer
+  (cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx n 0)
+  (cutMackeyFiltLower Q (cutLabels j hj Λ) θ γ Rx n 0)
+local notation "RAff" => affineToTensor Q (cutLabels j hj Λ) θ γ
+local notation "RAct" => cutStandardAction Q (cutLabels j hj Λ) θ γ Rx hQ
+local notation "RUnit" => cutStandardUnit Q (cutLabels j hj Λ) θ γ Rx
+
+local notation "RPrefix" s:max => Seq.prefixWt (cutLoading j hj θ γ s)
+  (midPos j s) (midPos_le_card_cut (j := j) s)
+local notation "RSuffix" s:max => Seq.suffixWt (cutLoading j hj θ γ s)
+  (midPos j s) (midPos_le_card_cut (j := j) s)
+
+private def cutResSuffixLayerValueOfQuad (s : RO)
+    (q : MackeyQuad (RPrefix s.1) (RSuffix s.1) αC δC) (h₀ : q.β.card = 0)
+    (w : List ℕ) (u : Shuffle (Seq.card_add' αC δC)) (x : Rx) :
+    RCutLay (midPos j s.1) :=
+  cutMackeySuffixLayerValue (Λ := cutLabels j hj Λ) (N := Rx)
+    (cutLoading j hj θ γ s.1) (midPos j s.1) (midPos_le_card_cut (j := j) s.1) q h₀ w u x
+
+/-- The pure suffix tensor evaluated in the zero Mackey layer at `midPos s`. -/
+def cutResSuffixLayerValue (s : RO) (hs : PrefixInFirstBlock j hj θ s.1)
+    (w : List ℕ) (u : Shuffle (Seq.card_add' αC δC)) (x : Rx) :
+    RCutLay (midPos j s.1) :=
+  cutResSuffixLayerValueOfQuad X s (cutLeadingQuad j hj θ γ s.1 hs).1
+    (cutLeadingQuad j hj θ γ s.1 hs).2 w u x
+
+private theorem cutResProj_eq_class (s : RO) (v z : Vc)
+    (hz : z ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx (midPos j s.1) 0)
+    (he : z = RAct (RAff (e (cutLoading j hj θ γ s.1))) v) :
+    (Submodule.Quotient.mk ⟨z, hz⟩ : RCutLay (midPos j s.1)) =
+      cRP s (show CRS from v) := by
+  change _ = cLP X hQ s.1 s.2 v
+  rw [cutLoadingProj_apply]
+  exact congrArg Submodule.Quotient.mk (Subtype.ext he)
+
+private theorem cutResAction_mul_apply (b b' : KLRAlgebra k Sc (αC + δC)) (v : Vc) :
+    RAct (RAff (b * b')) v = RAct (RAff b) (RAct (RAff b') v) := by
+  rw [map_mul, map_mul]
+  rfl
+
+private def cutResSuffixStdValue (s : RO) (w : List ℕ) (x : Rx) : CRS :=
+  RAct (RAff (ψw (shiftWord (midPos j s.1) w))) (RUnit x)
+
+private theorem cutResProj_suffixShuffle_unit_of_quad (s : RO)
+    (q : MackeyQuad (RPrefix s.1) (RSuffix s.1) αC δC) (hβ : q.β = 0)
+    (h₀ : q.β.card = 0) (w : List ℕ) (hw : ValidWord (RSuffix s.1).card w)
+    (u : Shuffle (Seq.card_add' αC δC))
+    (hu : u.1 = (wordProd (αC + δC).card (shiftWord (midPos j s.1) w))⁻¹) (x : Rx) :
+    cutResSuffixLayerValueOfQuad X s q h₀ w u x =
+      cRP s (cutResSuffixStdValue X hQ s w x) := by
+  let l := cutLoading j hj θ γ s.1
+  let p := midPos j s.1
+  let hp := midPos_le_card_cut (j := j) s.1
+  let a : KLRAlgebra k Sc (αC + δC) := ψw (shiftWord p w)
+  let v : Vc := RAct (RAff a) (RUnit x)
+  let z : Vc := RAct (RAff (e l * a)) (RUnit x)
+  have he : z = RAct (RAff (e l)) v := cutResAction_mul_apply X hQ (e l) a (RUnit x)
+  have hz : z ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx p 0 :=
+    he.symm ▸ cutLoadingAct_mem X hQ s.1 s.2 v
+  have ht : cutResSuffixLayerValueOfQuad X s q h₀ w u x =
+      (Submodule.Quotient.mk ⟨z, hz⟩ : RCutLay p) :=
+    cutMackeyLayerMap_suffixShuffle_unit_at (Λ := cutLabels j hj Λ) (N := Rx)
+      hQ l p hp q hβ w hw u hu x hz
+  exact ht.trans (cutResProj_eq_class X hQ s v z hz he)
+
+/-- The cut loading projection on a suffix shuffle is the image of the pure
+Mackey tensor chosen by the inverse-shuffled input coordinate. The top cut is
+at `midPos s` in the trace half of Webster v3, Lemma 7.19. -/
+theorem cutResProj_suffixShuffle_unit (s : RO) (hs : PrefixInFirstBlock j hj θ s.1)
+    (w : List ℕ)
+    (hw : ValidWord (Seq.suffixWt (cutLoading j hj θ γ s.1)
+      (midPos j s.1) (midPos_le_card_cut (j := j) s.1)).card w)
+    (u : Shuffle (Seq.card_add' αC δC))
+    (hu : u.1 = (wordProd (αC + δC).card (shiftWord (midPos j s.1) w))⁻¹)
+    (x : Rx) :
+    cutResSuffixLayerValue X s hs w u x =
+      cRP s (cutResSuffixStdValue X hQ s w x) :=
+  cutResProj_suffixShuffle_unit_of_quad X hQ s (cutLeadingQuad j hj θ γ s.1 hs).1
+    (cutLeadingQuad_β s.1 hs) (cutLeadingQuad j hj θ γ s.1 hs).2 w hw u hu x
 
 theorem cutResProj_fixed (s : RO) (v : CRS) : (Cls s.1) (cRP s v) = cRP s v :=
   cutLoadingProj_layerAct X hQ s.1 s.2 v

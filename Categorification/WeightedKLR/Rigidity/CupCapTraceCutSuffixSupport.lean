@@ -496,6 +496,20 @@ private theorem cutLayer_mk_cast {n n' : ℕ} (hn : n = n')
   subst y
   rfl
 
+/-- The pure suffix tensor evaluated in the cut layer at the specified position. -/
+def cutMackeySuffixLayerValue (l : Seq (A + D)) (p : ℕ) (hp : p ≤ (A + D).card)
+    (q : MackeyQuad (Seq.prefixWt l p hp) (Seq.suffixWt l p hp) A D)
+    (h₀ : q.β.card = 0) (w : List ℕ) (u : Shuffle (Seq.card_add' A D)) (x : N) :
+    Lay p :=
+  let ν := Seq.prefixWt l p hp
+  let i := Seq.prefixSeq l p hp
+  let j := Seq.suffixSeq l p hp
+  let x' : In := concatIdem (Q := S) (u.1 • l) • (show In from x)
+  cast (congrArg (fun n => Lay n) (Seq.card_prefixWt l p hp))
+    (cutMackeyLayerMap Q Λ θ β N ν.card 0
+      (indMackeyLeftMap (Seq.prefixWt_add_suffixWt l p hp).symm In q h₀
+        (mackeySuffixTensor (Q := S) q i j w x')))
+
 /-- Read the cut suffix formula at the position of the loading split. In the
 trace comparison of Webster v3, Lemma 7.19, this position is `midPos`. -/
 theorem cutMackeyLayerMap_suffixShuffle_unit_at (hQ : KLRSymm Q)
@@ -505,17 +519,12 @@ theorem cutMackeyLayerMap_suffixShuffle_unit_at (hQ : KLRSymm Q)
     (u : Shuffle (Seq.card_add' A D))
     (hu : u.1 = (wordProd (A + D).card (shiftWord p w))⁻¹) (x : N)
     (hx : act hQ (aff (e l * ψw (shiftWord p w))) (U x) ∈ Filt p) :
-    let ν := Seq.prefixWt l p hp
-    let i := Seq.prefixSeq l p hp
-    let j := Seq.suffixSeq l p hp
-    let x' : In := concatIdem (Q := S) (u.1 • l) • (show In from x)
-    let h₀ : q.β.card = 0 := by rw [hβ, Multiset.card_zero]
-    cast (congrArg (fun n => Lay n) (Seq.card_prefixWt l p hp))
-      (cutMackeyLayerMap Q Λ θ β N ν.card 0
-        (indMackeyLeftMap (Seq.prefixWt_add_suffixWt l p hp).symm In q h₀
-          (mackeySuffixTensor (Q := S) q i j w x'))) =
+    cutMackeySuffixLayerValue l p hp q (by rw [hβ, Multiset.card_zero]) w u x =
       (Submodule.Quotient.mk ⟨_, hx⟩ : Lay p) := by
-  intro ν i j x' h₀
+  let ν := Seq.prefixWt l p hp
+  let i := Seq.prefixSeq l p hp
+  let j := Seq.suffixSeq l p hp
+  let x' : In := concatIdem (Q := S) (u.1 • l) • (show In from x)
   let h := (Seq.prefixWt_add_suffixWt l p hp).symm
   have hs : seqCast h.symm (i.append j) = l := Seq.seqCast_append_prefixSeq_suffixSeq l p hp
   have hn : ν.card = p := Seq.card_prefixWt l p hp

@@ -17990,8 +17990,8 @@ private abbrev X := ModuleCat.of R R
 
 example :
     ((tStructure ringNonpositive).truncGE 0).obj
-      ((derivedTensor.{0} R R R).obj (Q.obj ((degreeZeroModuleFunctor R).obj X))) ≅
-    Q.obj ((degreeZeroModuleFunctor R).obj (ModuleCat.of R (TensorInDegreeZero R X))) :=
+      ((derivedTensor.{0} R R R).obj (Q.obj ((Categorification.degreeZeroModuleFunctor R).obj X))) ≅
+    Q.obj ((Categorification.degreeZeroModuleFunctor R).obj (ModuleCat.of R (TensorInDegreeZero R X))) :=
   derivedTensorTruncGEZeroStalkIso R ringNonpositive X
 
 end NonVacuityWebsterSingletonTruncation

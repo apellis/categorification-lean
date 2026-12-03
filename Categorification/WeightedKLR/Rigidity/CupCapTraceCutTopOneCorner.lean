@@ -186,6 +186,17 @@ theorem topOneCornerEquiv_tmul (b : IndBimod Q q.γ q.δ) (n : botCorner Q q N) 
           (BalancedTensor.tmul (mackeyBotOne Q q) (n : N) : BotN) : MackeyLeftInd Q N q)) :=
   topOneIndMap_tmul q N b _
 
+/-- The identity-shuffle coordinate of the second top algebra factor applied to a
+bottom-corner coefficient. -/
+theorem topOneCornerEquiv_topSecondProj (b : KLRAlgebra k Q ν') (n : botCorner Q q N) :
+    (topOneCornerEquiv q N hsym (BalancedTensor.tmul (topSecondProj (q := q) b) n) :
+      MackeyLeftInd Q N q) =
+      (((1 : KLRAlgebra k Q ν) ⊗ₜ b : TensorKLR Q ν ν') •
+        (BalancedTensor.tmul (mackeyTopOne q)
+          (BalancedTensor.tmul (mackeyBotOne Q q) (n : N) : BotN) : MackeyLeftInd Q N q)) := by
+  rw [topOneCornerEquiv_tmul, ← topOneIndMap_tmul]
+  exact topOneIndMap_topSecondProj q N b _
+
 /-- `R(ν')` acts on `topOneCornerEquiv` through `R(γ + δ)`. -/
 theorem topOneCornerEquiv_smul (r : KLRAlgebra k Q (q.γ + q.δ))
     (x : Ind Q q.γ q.δ (botCorner Q q N)) :

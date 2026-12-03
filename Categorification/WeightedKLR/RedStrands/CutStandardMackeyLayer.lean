@@ -232,6 +232,18 @@ private theorem cutUnit_smul_eq_mkQ_tmul
 
 variable (Q Λ θ β N)
 
+/-- An affine diagram with a Mackey representative sends the unit into the
+corresponding step of partial standardization. -/
+theorem cutUnit_mem_of_mackeyRepresentative
+    {ν ν' : Multiset (I ⊕ Fin (a + r))} (h : α + δ = ν + ν') {c : ℕ}
+    {z : KLRAlgebra k S (α + δ)} {b : KLRAlgebra k S (ν + ν')}
+    (hb : b ∈ mackeyBimodFilt S h c)
+    (hz : castAlg S h.symm b = z * oneConcat S α δ) (x : N) :
+    cutStandardAction Q Λ θ β N hQ (affineToTensor Q Λ θ β z)
+      (cutStandardUnit Q Λ θ β N x) ∈ cutMackeyFilt Q Λ θ β N ν.card c := by
+  rw [cutUnit_smul_eq_mkQ_tmul hQ (bimodToInd h hb.1) hz x]
+  exact ⟨_, tmul_bimodToInd_mem h In hb (show In from x), rfl⟩
+
 /-- A pure affine representative maps to that diagram on the partial standardization
 unit. For Webster v3, Lemma 7.19, trace half, the diagram can include the left loading
 projection before taking its class. -/

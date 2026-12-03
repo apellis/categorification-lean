@@ -197,6 +197,17 @@ theorem topOneCornerEquiv_topSecondProj (b : KLRAlgebra k Q ν') (n : botCorner 
   rw [topOneCornerEquiv_tmul, ← topOneIndMap_tmul]
   exact topOneIndMap_topSecondProj q N b _
 
+/-- The unit of the induction factor gives the pure identity-shuffle tensor. -/
+theorem topOneCornerEquiv_unit (n : botCorner Q q N) :
+    (topOneCornerEquiv q N hsym (BalancedTensor.tmul oneConcatSubBimod n) :
+      MackeyLeftInd Q N q) =
+      BalancedTensor.tmul (mackeyTopOne q) (BalancedTensor.tmul (mackeyBotOne Q q) (n : N)) := by
+  have h : topSecondProj (q := q) (1 : KLRAlgebra k Q ν') = oneConcatSubBimod := by
+    apply Subtype.ext
+    rw [coe_topSecondProj, map_one, one_mul]
+    rfl
+  rw [← h, topOneCornerEquiv_topSecondProj, ← Algebra.TensorProduct.one_def, one_smul]
+
 /-- `R(ν')` acts on `topOneCornerEquiv` through `R(γ + δ)`. -/
 theorem topOneCornerEquiv_smul (r : KLRAlgebra k Q (q.γ + q.δ))
     (x : Ind Q q.γ q.δ (botCorner Q q N)) :

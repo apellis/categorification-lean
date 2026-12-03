@@ -3,6 +3,10 @@ open Lake DSL
 
 package Categorification where
   moreLeanArgs := #["-DwarningAsError=true"]
+  -- `lake build -Kfast=1` elaborates without the kernel re-check of each declaration, for a quick
+  -- pull request result; weak arguments do not enter the build trace, so outputs of such a build
+  -- must never be cached or handed on. Every other build checks every declaration in the kernel.
+  weakLeanArgs := if (get_config? fast).isSome then #["-Ddebug.skipKernelTC=true"] else #[]
 
 require StringDiagrams from git
   "https://github.com/apellis/string-diagrams-lean.git" @

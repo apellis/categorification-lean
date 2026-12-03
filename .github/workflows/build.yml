@@ -93,9 +93,18 @@ jobs:
             ${{ steps.key.outputs.legacy }}-
             ${{ steps.key.outputs.toolchain }}-
 
+      # Pull requests are elaborated without the kernel re-check of each declaration
+      # (`-Kfast=1`, see `lakefile.lean`); their outputs are never cached. Every push to master
+      # checks every declaration in the kernel, and a red master build is repaired before
+      # anything else is merged.
       - name: Build
         if: steps.scope.outputs.docs_only != 'true'
-        run: lake build --wfail
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            lake -R -Kfast=1 build --wfail
+          else
+            lake build --wfail
+          fi
 
       - name: Axiom audit
         if: steps.scope.outputs.docs_only != 'true'

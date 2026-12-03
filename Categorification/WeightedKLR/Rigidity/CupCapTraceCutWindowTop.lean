@@ -231,6 +231,87 @@ theorem endCornerTopEquiv_mk (x : EndCornerPart ψ (ψ e) hcomm hone) :
     endCornerTopEquiv ψ hG hF e he hcomm hone htop (Submodule.Quotient.mk x) =
       endCornerTopMap ψ hG hF e hcomm hone htop x := rfl
 
+local notation "CornerUpper" => endCornerSub ψ (ψ e) hcomm hone G hG
+local notation "CornerLower" => endCornerSub ψ (ψ e) hcomm hone F hF
+
+private def endCornerLayerMap : CornerUpper →ₗ[R] ELay where
+  toFun x := LayerCorner.mk ψ hG hF e hcomm hone (Submodule.Quotient.mk ⟨x.1.val, x.2⟩)
+    (congrArg Submodule.Quotient.mk (Subtype.ext x.1.prop))
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+include he in
+private theorem endCornerLayerMap_surjective :
+    Function.Surjective (endCornerLayerMap ψ hG hF e hcomm hone) := by
+  intro y
+  have key : ∀ z : SubLayer G F, subLayerHom ψ hG hF e z = z →
+      ∃ x : CornerUpper,
+        LayerCorner.val ψ hG hF e hcomm hone (endCornerLayerMap ψ hG hF e hcomm hone x) =
+          z := by
+    intro z
+    induction z using Submodule.Quotient.induction_on with
+    | H v =>
+    intro hz
+    refine ⟨⟨EndCornerPart.mk (ψ e v.1) (by rw [← Module.End.mul_apply, ← map_mul, he]),
+      hG e v v.2⟩, hz⟩
+  obtain ⟨x, hx⟩ := key (LayerCorner.val ψ hG hF e hcomm hone y)
+    (LayerCorner.prop ψ hG hF e hcomm hone y)
+  exact ⟨x, LayerCorner.ext ψ hG hF e hcomm hone hx⟩
+
+private theorem ker_endCornerLayerMap :
+    LinearMap.ker (endCornerLayerMap ψ hG hF e hcomm hone) =
+      LinearMap.ker ((CornerLower).mkQ.comp (CornerUpper).subtype) := by
+  ext x
+  rw [LinearMap.mem_ker, LinearMap.mem_ker]
+  change endCornerLayerMap ψ hG hF e hcomm hone x = 0 ↔
+    (Submodule.Quotient.mk x.1 : _ ⧸ CornerLower) = 0
+  rw [Submodule.Quotient.mk_eq_zero, mem_endCornerSub]
+  constructor
+  · intro hx
+    exact (Submodule.Quotient.mk_eq_zero (F.comap G.subtype)).1
+      (congrArg (LayerCorner.val ψ hG hF e hcomm hone) hx)
+  · intro hx
+    exact LayerCorner.ext ψ hG hF e hcomm hone
+      ((Submodule.Quotient.mk_eq_zero (F.comap G.subtype)).2 hx)
+
+/-- Projecting a filtration layer by an idempotent agrees with taking the layer
+of the idempotent corner filtration. -/
+def endCornerLayerEquiv :
+    ((CornerUpper).map (CornerLower).mkQ) ≃ₗ[R] ELay := by
+  let π := (CornerLower).mkQ.comp (CornerUpper).subtype
+  have hrange : LinearMap.range π = (CornerUpper).map (CornerLower).mkQ := by
+    rw [LinearMap.range_comp, Submodule.range_subtype]
+  exact ((π.quotKerEquivRange.trans (LinearEquiv.ofEq _ _ hrange)).symm.trans
+    ((Submodule.quotEquivOfEq _ _ (ker_endCornerLayerMap ψ hG hF e hcomm hone).symm).trans
+      (LinearMap.quotKerEquivOfSurjective _
+        (endCornerLayerMap_surjective ψ hG hF e he hcomm hone))))
+
+/-- On a representative, the corner-layer equivalence takes its class in the outer layer. -/
+theorem endCornerLayerEquiv_mk_val (x : CornerUpper) :
+    LayerCorner.val ψ hG hF e hcomm hone
+        (endCornerLayerEquiv ψ hG hF e he hcomm hone
+          ⟨(CornerLower).mkQ x.1, Submodule.mem_map_of_mem x.2⟩) =
+      Submodule.Quotient.mk ⟨x.1.val, x.2⟩ := by
+  unfold endCornerLayerEquiv
+  rw [LinearEquiv.trans_apply]
+  have h : ((LinearMap.quotKerEquivRange ((CornerLower).mkQ.comp (CornerUpper).subtype)).trans
+      (LinearEquiv.ofEq _ _ (by rw [LinearMap.range_comp, Submodule.range_subtype])))
+      (Submodule.Quotient.mk x) = ⟨(CornerLower).mkQ x.1, Submodule.mem_map_of_mem x.2⟩ := by
+    apply Subtype.ext
+    rw [LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply]
+    rfl
+  rw [← h, LinearEquiv.symm_apply_apply]
+  rfl
+
+/-- Changing the presentation of the upper and lower submodules of a layer. -/
+def LayerCorner.congr {G' F' : Submodule k V}
+    (hG' : ∀ g, ∀ v ∈ G', ψ g v ∈ G') (hF' : ∀ g, ∀ v ∈ F', ψ g v ∈ F')
+    (hUpper : G = G') (hLower : F = F') :
+    ELay ≃ₗ[R] LayerCorner ψ hG' hF' e hcomm hone := by
+  subst G'
+  subst F'
+  exact LinearEquiv.refl R _
+
 end Layer
 
 namespace Stendhal

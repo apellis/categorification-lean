@@ -17773,6 +17773,72 @@ example := mackeyWindowShuffleEquiv (Q := parameters) blocks (TensorKLR paramete
 example := mackeyWindowShuffleMap_fixed_iff (Q := parameters) blocks (TensorKLR parameters pair pair)
   symmetric (Classical.choice (inferInstance : Nonempty (Seq pair))) shufOne
 
+
+/-- The same four-strand regular input exhibits the spectator balance. -/
+example := mackeySpectatorEquiv (Q := parameters) blocks (TensorKLR parameters pair pair)
+
+example := mem_range_mackeySpectatorFixedInclusion (Q := parameters) blocks
+  (TensorKLR parameters pair pair) (Classical.choice (inferInstance : Nonempty (Seq pair)))
+
+open Stendhal Stendhal.CupCap
+
+private abbrev labels : Fin (0 + 0) → Unit →₀ ℕ := fun _ => 0
+private abbrev leftWeight := Multiset.map (Sum.map (id : Unit → Unit) (Fin.castAdd 0))
+  (stendhalWeight 0 strand)
+private abbrev rightWeight := Multiset.map (Sum.map (id : Unit → Unit) (Fin.natAdd 0))
+  (stendhalWeight 0 strand)
+private def cutBlocks : MackeyQuad leftWeight rightWeight leftWeight rightWeight :=
+  ⟨leftWeight, 0, 0, rightWeight, add_zero _, zero_add _, add_zero _, zero_add _⟩
+private def windowBlocks : MackeyQuad 0 leftWeight cutBlocks.α cutBlocks.β :=
+  ⟨0, 0, leftWeight, 0, zero_add _, add_zero _, zero_add _, zero_add _⟩
+
+/-- A one-strand window and a one-strand spectator on the regular cut input. -/
+example := cutInputWindowLayerMap_injective parameters labels strand strand
+  (cutFactorAlgebra parameters labels strand strand) ⟨cutBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
+  ((add_zero leftWeight).trans (zero_add leftWeight).symm) ⟨windowBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (windowBlocks.α + windowBlocks.β))))
+  shufOne symmetric
+
+example := cutInputNestedLayerEquiv parameters labels strand strand
+  (cutFactorAlgebra parameters labels strand strand) ⟨cutBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
+  rfl symmetric 0 0
+
+example := cutInputOrderedWindow_eq_zero_iff parameters labels strand strand
+  (cutFactorAlgebra parameters labels strand strand) ⟨cutBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
+  rfl ((add_zero leftWeight).trans (zero_add leftWeight).symm) ⟨windowBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (windowBlocks.α + windowBlocks.β))))
+  shufOne symmetric
+
+example := cutInputOrderedWindowMap_smul parameters labels strand strand
+  (cutFactorAlgebra parameters labels strand strand) ⟨cutBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
+  rfl symmetric ((add_zero leftWeight).trans (zero_add leftWeight).symm) 0 ⟨windowBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (windowBlocks.α + windowBlocks.β))))
+  shufOne
+
+example := cutInputOrderedWindow_compress parameters labels strand strand
+  (cutFactorAlgebra parameters labels strand strand) ⟨cutBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
+  rfl symmetric ((add_zero leftWeight).trans (zero_add leftWeight).symm) 0 ⟨windowBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (windowBlocks.α + windowBlocks.β))))
+  shufOne
+
+private abbrev windowLabels : Fin 2 → Unit →₀ ℕ := fun _ => Finsupp.single () 1
+private abbrev blackWeight : Multiset (Unit ⊕ Fin 2) := {Sum.inl ()}
+private abbrev redWeight := stendhalWeight 2 (0 : Multiset Unit)
+private theorem blackWeight_isLeft (x : Unit ⊕ Fin 2) (hx : x ∈ blackWeight) : x.isLeft := by
+  have he : x = Sum.inl () := Multiset.mem_singleton.1 hx
+  subst x
+  rfl
+
+/-- One black strand moving through two red strands on the regular parabolic input. -/
+example := indDecomp_redOrdered_smul (ν' := redWeight)
+  (cutStendhalQ_symm (a := 0) (r := 2) parameters windowLabels symmetric)
+  (TensorKLR (stendhalQ parameters windowLabels) blackWeight redWeight) blackWeight_isLeft
+
 end NonVacuity.WebsterMackeyWindowShuffle
 
 end

@@ -62,4 +62,72 @@ theorem sum_tmul_eq_zero_of_jointRelations
     _ = 0 := by
       simp only [hd, tmul_zero, Finset.sum_const_zero]
 
+section JointCoefficients
+
+variable [SMulCommClass k Tᵐᵒᵖ M]
+
+omit [Fintype I] in
+/-- The coefficient map for the joint relations in the proof of Webster v3,
+Lemma 6.9 after (6.22). It adds all joint arms at each exit. -/
+def jointCoefficientMap (arms : J → I → T) : (J → M) →ₗ[k] (I → M) where
+  toFun g i := ∑ j, op (arms j i) • g j
+  map_add' x y := by
+    funext i
+    simp only [Pi.add_apply, smul_add, Finset.sum_add_distrib]
+  map_smul' r x := by
+    funext i
+    simp only [RingHom.id_apply, Pi.smul_apply, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun j _ => (smul_comm r (op (arms j i)) (x j)).symm
+
+omit [Fintype I] in
+/-- In the marked joint step of Webster v3, Lemma 6.9 after (6.22), a coefficient
+whose exits are marked admits a marked correction modulo the kernel precisely
+when marked joints cover the projected marked relations and those with zero
+projection. The projection may record several coupled arms in one coordinate. -/
+theorem markedJoint_correction_iff_of_projection
+    {W : Type*} [AddCommGroup W] [Module k W]
+    (arms : J → I → T) (markedJoints : Submodule k (J → M))
+    (markedExits : Submodule k (I → M)) (projection : (I → M) →ₗ[k] W)
+    (hmark : markedJoints.map (jointCoefficientMap arms) ≤ markedExits) :
+    let δ := jointCoefficientMap (k := k) (M := M) arms
+    let markedRelations := LinearMap.range δ ⊓ markedExits
+    let markedImage := markedJoints.map δ
+    (∀ g, δ g ∈ markedExits → ∃ c ∈ markedJoints, g - c ∈ LinearMap.ker δ) ↔
+      markedRelations.map projection ≤ markedImage.map projection ∧
+      markedRelations ⊓ LinearMap.ker projection ≤ markedImage := by
+  intro δ markedRelations markedImage
+  have hle : markedImage ≤ markedRelations := by
+    refine le_inf ?_ hmark
+    rintro _ ⟨g, _, rfl⟩
+    exact LinearMap.mem_range_self δ g
+  have hcorrect :
+      (∀ g, δ g ∈ markedExits → ∃ c ∈ markedJoints, g - c ∈ LinearMap.ker δ) ↔
+        markedImage = markedRelations := by
+    constructor
+    · intro h
+      refine le_antisymm hle ?_
+      rintro _ ⟨⟨g, rfl⟩, hg⟩
+      obtain ⟨c, hc, hzero⟩ := h g hg
+      have he : δ g = δ c := sub_eq_zero.mp (by
+        rw [← map_sub]
+        exact LinearMap.mem_ker.mp hzero)
+      exact ⟨c, hc, he.symm⟩
+    · intro he g hg
+      have hm : δ g ∈ markedImage := he.symm ▸ ⟨LinearMap.mem_range_self δ g, hg⟩
+      obtain ⟨c, hc, hrel⟩ := hm
+      exact ⟨c, hc, LinearMap.mem_ker.mpr (by rw [map_sub, hrel, sub_self])⟩
+  rw [hcorrect]
+  constructor
+  · intro h
+    rw [h]
+    exact ⟨le_rfl, inf_le_left⟩
+  · rintro ⟨hcover, hzero⟩
+    refine le_antisymm hle fun x hx => ?_
+    obtain ⟨y, hy, he⟩ := hcover (Submodule.mem_map_of_mem hx)
+    have hdiff : x - y ∈ markedRelations ⊓ LinearMap.ker projection :=
+      ⟨markedRelations.sub_mem hx (hle hy), LinearMap.mem_ker.mpr (by rw [map_sub, he, sub_self])⟩
+    simpa only [sub_add_cancel] using markedImage.add_mem (hzero hdiff) hy
+
+end JointCoefficients
+
 end Categorification.BalancedTensor

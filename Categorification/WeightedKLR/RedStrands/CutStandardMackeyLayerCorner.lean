@@ -39,6 +39,22 @@ local notation "α" => Multiset.map (Sum.map (id : I → I) (Fin.castAdd r)) (st
 local notation "δ" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd a)) (stendhalWeight r β)
 local notation "S" => stendhalQ Q Λ
 
+/-- Each sum of ordered loading idempotents is absorbed by the projector onto all
+ordered loadings. The indexing family may repeat a loading. -/
+theorem cutAffineOrderedSum_absorb {ι : Type*} (u : Finset ι) (l : ι → Seq (α + δ))
+    (hl : ∀ i ∈ u, l i ∈ cutOrderedLoadings (a := a) (r := r) θ β) :
+    let P : KLRAlgebra k S (α + δ) := eSum S (cutOrderedLoadings (a := a) (r := r) θ β)
+    let E : KLRAlgebra k S (α + δ) := ∑ i ∈ u, e (l i)
+    P * E = E ∧ E * P = E := by
+  dsimp only
+  constructor
+  · rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [eSum_mul_e, ite_eq_left (hl i hi)]
+  · rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [e_mul_eSum, ite_eq_left (hl i hi)]
+
 variable {N : Type*} [AddCommGroup N] [Module k N] [Module (cutFactorAlgebra Q Λ θ β) N]
   [IsScalarTower k (cutFactorAlgebra Q Λ θ β) N]
 
@@ -80,6 +96,30 @@ theorem mapQ_e_eq_cutStandardAction (z : KLRAlgebra k S (α + δ))
   refine Submodule.linearMap_qext _ (LinearMap.ext fun y => ?_)
   exact (cutStandardAction_affineToTensor (N := N) Q Λ θ β hQ z y).symm
 
+/-- The ordered-loading quotient identifies the two layer corners of an affine element
+absorbed on both sides by the ordered-loading idempotent. -/
+def cutAffineLayerCornerEquiv {n : ℕ} {z : KLRAlgebra k S (α + δ)}
+    (hz : PreservesMackeyFilt n (Multiset.card α) z) (c : ℕ)
+    (hpz : ∀ y : CutShuffle Q Λ θ β N, cutExcludedIdem Q Λ θ β N (z • y) = z • y)
+    (hzp : ∀ y : CutShuffle Q Λ θ β N, z • cutExcludedIdem Q Λ θ β N y = z • y) :
+    LinearMap.range (indLayerAct (N := N) hz c) ≃ₗ[k]
+      LinearMap.range (cutLayerAct hQ (N := N) hz c) :=
+  (idemLayerCornerEquiv (cutExcludedIdem Q Λ θ β N)
+      (DistribSMul.toLinearMap k (CutShuffle Q Λ θ β N) z)
+      cutExcludedIdem_idem (cutExcludedIdem_mem Q Λ θ β N n c)
+      (cutExcludedIdem_mem_lower Q Λ θ β N n c) _ _ hpz hzp).trans
+    (LinearEquiv.ofEq _ _ (congrArg LinearMap.range (subLayerAct_congr
+      (mapQ_e_eq_cutStandardAction hQ _ _) _ _ _ _)))
+
+theorem cutAffineLayerCornerEquiv_apply {n : ℕ} {z : KLRAlgebra k S (α + δ)}
+    (hz : PreservesMackeyFilt n (Multiset.card α) z) (c : ℕ)
+    (hpz : ∀ y : CutShuffle Q Λ θ β N, cutExcludedIdem Q Λ θ β N (z • y) = z • y)
+    (hzp : ∀ y : CutShuffle Q Λ θ β N, z • cutExcludedIdem Q Λ θ β N y = z • y)
+    (y : LinearMap.range (indLayerAct (N := N) hz c)) :
+    (cutAffineLayerCornerEquiv hQ hz c hpz hzp y : SubLayer _ _) =
+      cutMackeyLayerMap Q Λ θ β N n c (y : SubLayer _ _) :=
+  rfl
+
 /-- **Claim B at an ordered loading** (Webster v3, Lemma 7.19, trace half): the corner
 `e(l) (F_c / F_{c-1})` of the layer of `Ind N` is isomorphic, by the layer map, to the corner
 `e(l) (F_c(𝕊) / F_{c-1}(𝕊))` of the layer of the partial standardization. -/
@@ -89,13 +129,8 @@ def cutLoadingLayerEquiv (l : Seq (α + δ)) (hl : l ∈ cutOrderedLoadings (a :
         (n'' := Multiset.card α) l) c) ≃ₗ[k]
       LinearMap.range (cutLayerAct hQ (N := N) (preservesMackeyFilt_e (Q := S) (n := n)
         (n'' := Multiset.card α) l) c) :=
-  (idemLayerCornerEquiv (cutExcludedIdem Q Λ θ β N)
-      (DistribSMul.toLinearMap k (CutShuffle Q Λ θ β N) (e l : KLRAlgebra k S (α + δ)))
-      cutExcludedIdem_idem (cutExcludedIdem_mem Q Λ θ β N n c)
-      (cutExcludedIdem_mem_lower Q Λ θ β N n c) _ _ (cutExcludedIdem_e_smul l hl)
-      (e_smul_cutExcludedIdem l hl)).trans
-    (LinearEquiv.ofEq _ _ (congrArg LinearMap.range (subLayerAct_congr
-      (mapQ_e_eq_cutStandardAction hQ _ _) _ _ _ _)))
+  cutAffineLayerCornerEquiv hQ (preservesMackeyFilt_e l) c
+    (cutExcludedIdem_e_smul l hl) (e_smul_cutExcludedIdem l hl)
 
 theorem cutLoadingLayerEquiv_apply (l : Seq (α + δ))
     (hl : l ∈ cutOrderedLoadings (a := a) (r := r) θ β) (n c : ℕ)

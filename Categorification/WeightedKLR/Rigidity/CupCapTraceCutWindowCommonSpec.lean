@@ -183,6 +183,9 @@ set_option hygiene false in
 local notation "αC" => Multiset.map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j)))
   (stendhalWeight j θ)
 set_option hygiene false in
+local notation "δC" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd j))
+  (stendhalWeight (ℓ - j) γ)
+set_option hygiene false in
 local notation "Rw" => KLRAlgebra k (stendhalQ Q Λc) (stendhalWeight 2 ν₀)
 
 attribute [local instance] botCornerModuleRight botCornerModuleRight_isScalarTower
@@ -200,6 +203,135 @@ set_option hygiene false in
 local notation "Nₒ" => CutInput Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
 set_option hygiene false in
 local notation "Rx" => PlusRes j hj Q Λ Λc θ γ ν₀ X
+
+section CoefficientProjection
+
+/-- In a fixed window, the outer loading projection on the nested plus unit
+already includes the head and tail projections of the cut coefficient. -/
+theorem windowCommon_innerUnit_projection
+    (a : Seq (stendhalWeight j θ)) (w : Seq (stendhalWeight 2 ν₀))
+    (d : Seq (stendhalWeight (ℓ - j) γ)) (x : X) :
+    let lC := (Seq.map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j))) a).append
+      (Seq.map (Sum.map (id : I → I) (Fin.natAdd j)) d)
+    let m := Seq.map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j))) w
+    let t := Seq.map (Sum.map (id : I → I) (Fin.natAdd 2)) d
+    let lP := (Seq.map (Sum.map (id : I → I) (Fin.castAdd (2 + (ℓ - j)))) a).append
+      (Seq.map (Sum.map (id : I → I) (Fin.natAdd j))
+        (Seq.cast (cutInputWeights_add (a := 2) (r := ℓ - j)
+          (I := I) ν₀ γ) (m.append t)))
+    let U := fun n : X => (show Nₒ from cutStandardUnit Q
+      (blocksTailLabels (plusBlockLabels Λ Λc j hj)) ν₀ γ
+      (BlocksInner Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
+        (PlusInput Q Λ Λc j hj θ ν₀ γ X)) (show _ from n))
+    concatIdem (Q := Sp) lP • U x =
+      concatIdem (Q := Sp) lP • U
+        (show X from (concatIdem (Q := Sc) lC • (show Yc from x))) := by
+  intro lC m t lP U
+  let Λp := plusBlockLabels Λ Λc j hj
+  let H := tensorOfKLR Q (Λ ∘ Fin.castLE hj) θ (e a)
+  let W := tensorOfKLR Q Λc ν₀ (e w)
+  let T := tensorOfKLR Q (plusTailLabels Λ j hj) γ (e d)
+  have htail {b r : ℕ} (L : Fin (b + r) → I →₀ ℕ) (μ : Multiset I)
+      (z : Seq (stendhalWeight r μ)) :
+      cutSuffixProjection (a := b) (r := r) Q L μ
+        (e (Seq.map (Sum.map (id : I → I) (Fin.natAdd b)) z)) =
+        tensorOfKLR Q (L ∘ Fin.natAdd b) μ (e z) := by
+    have he : (e (Seq.map (Sum.map (id : I → I) (Fin.natAdd b)) z) :
+        KLRAlgebra k (stendhalQ Q L) _) =
+        relabelHom (redSubfamilyRelabel Q L (Fin.natAdd b) (Fin.natAdd_injective r b) μ)
+          (e z) := by
+      rw [relabelHom_e]
+      rfl
+    rw [he, redSubfamilyProjection_relabel_apply]
+  let xC : X := (show X from (concatIdem (Q := Sc) lC • (show Yc from x)))
+  have hC : xC =
+      ((H ⊗ₜ ((1 : TensorProductAlgebra k Q Λc ν₀) ⊗ₜ T)) :
+        PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) • x := by
+    dsimp only [xC, lC]
+    rw [concatIdem_append]
+    change (plusOuterIncl j hj Q Λ Λc θ γ ν₀
+      (cutInputMap Q (cutLabels j hj Λ) θ γ (_ ⊗ₜ _)) • x : X) = _
+    rw [cutInputMap, Algebra.TensorProduct.map_tmul, cutPrefixProjection_e_map, htail]
+    exact congrArg (fun z : PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ => z • x)
+      (plusOuterIncl_tmul j hj Q Λ Λc θ γ ν₀ H T)
+  have hcast :
+      Seq.cast (cutInputWeights_add (a := 2) (r := ℓ - j) (I := I) ν₀ γ).symm
+        (Seq.cast (cutInputWeights_add (a := 2) (r := ℓ - j) (I := I) ν₀ γ)
+          (m.append t)) = m.append t := by
+    apply Subtype.ext
+    funext z
+    rw [Seq.cast_apply, Seq.cast_apply]
+    exact congrArg (m.append t).1 (Fin.ext rfl)
+  have hP (n : X) : concatIdem (Q := Sp) lP • U n =
+      U (((H ⊗ₜ (W ⊗ₜ T)) : PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) • n) := by
+    dsimp only [lP]
+    rw [concatIdem_append]
+    change cutInputMap Q Λp θ (ν₀ + γ) (_ ⊗ₜ _) • (show Bp from U n) = _
+    rw [cutInputMap, Algebra.TensorProduct.map_tmul, cutPrefixProjection_e_map,
+      cutSuffixProjection_e_map, hcast, ← concat_e_tmul_e]
+    let Hp : blocksHeadAlgebra Q Λp θ := tensorOfKLR Q (Λp ∘ Fin.castAdd (2 + (ℓ - j))) θ (e a)
+    refine (blocksMid_tmul_affine_concat_unit Λp θ ν₀ γ hQ Hp (e m ⊗ₜ e t)
+      (show PlusInput Q Λ Λc j hj θ ν₀ γ X from n)).trans ?_
+    change U ((plusFactorEquiv Q Λ Λc j hj θ ν₀ γ
+      (Hp ⊗ₜ cutInputMap Q (blocksTailLabels Λp) ν₀ γ (e m ⊗ₜ e t))) • n) = _
+    apply congrArg U
+    dsimp only [Hp]
+    rw [cutInputMap, Algebra.TensorProduct.map_tmul,
+      show cutPrefixProjection Q (blocksTailLabels Λp) ν₀ (e m) =
+        tensorOfKLR Q (blocksTailLabels Λp ∘ Fin.castAdd (ℓ - j)) ν₀ (e w)
+        from cutPrefixProjection_e_map _ _ _ w,
+      show cutSuffixProjection Q (blocksTailLabels Λp) γ (e t) =
+        tensorOfKLR Q (blocksTailLabels Λp ∘ Fin.natAdd 2) γ (e d)
+        from htail _ _ d]
+    simp only [plusFactorEquiv, Algebra.TensorProduct.congr_apply, Algebra.TensorProduct.map_tmul,
+      AlgEquiv.coe_toAlgHom]
+    exact congrArg (fun z : PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ => z • n)
+      (congrArg₂ (fun b c => b ⊗ₜ[k] c)
+        (relabelTensorProductAlgebra_tensorOfKLR_e Q (plusBlockLabels_head Λ Λc j hj) θ a)
+        (congrArg₂ (fun b c => b ⊗ₜ[k] c)
+          (relabelTensorProductAlgebra_tensorOfKLR_e Q (plusBlockLabels_cup Λ Λc j hj) ν₀ w)
+          (relabelTensorProductAlgebra_tensorOfKLR_e Q (plusBlockLabels_tail Λ Λc j hj) γ d)))
+  have hH : H * H = H := by simp only [H, ← map_mul, e_mul_self]
+  have hT : T * T = T := by simp only [T, ← map_mul, e_mul_self]
+  change concatIdem (Q := Sp) lP • U x = concatIdem (Q := Sp) lP • U xC
+  rw [hP x, hP xC, hC, ← mul_smul, Algebra.TensorProduct.tmul_mul_tmul,
+    Algebra.TensorProduct.tmul_mul_tmul, hH, hT, mul_one]
+
+/-- A fixed-window loaded plus word gives the same result on the raw coefficient
+and on its inverse-cut loading component when both inverse loadings have the
+displayed head and tail, with the chosen window inserted on the plus side. -/
+private theorem windowCommon_loadedWord_unit_eq_cutProjection
+    (lC : Seq (αC + δC)) (lP : Seq (αP + δP)) (w : Seq (stendhalWeight 2 ν₀))
+    (a : Seq (stendhalWeight j θ)) (d : Seq (stendhalWeight (ℓ - j) γ))
+    (ρC ρP : List ℕ) (x : X)
+    (hC : (wordProd (αC + δC).card ρC)⁻¹ • lC =
+      (Seq.map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j))) a).append
+        (Seq.map (Sum.map (id : I → I) (Fin.natAdd j)) d))
+    (hP : (wordProd (αP + δP).card ρP)⁻¹ • lP =
+      (Seq.map (Sum.map (id : I → I) (Fin.castAdd (2 + (ℓ - j)))) a).append
+        (Seq.map (Sum.map (id : I → I) (Fin.natAdd j))
+          (Seq.cast (cutInputWeights_add (a := 2) (r := ℓ - j) (I := I) ν₀ γ)
+            ((Seq.map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j))) w).append
+              (Seq.map (Sum.map (id : I → I) (Fin.natAdd 2)) d))))) :
+    let Λp := plusBlockLabels Λ Λc j hj
+    let n := (show X from (concatIdem (Q := Sc)
+      ((wordProd (αC + δC).card ρC)⁻¹ • lC) • (show Yc from x)))
+    let U := fun z : X => (show Bp from cutStandardUnit Q
+      (blocksTailLabels Λp) ν₀ γ
+      (BlocksInner Q Λp θ ν₀ γ (PlusInput Q Λ Λc j hj θ ν₀ γ X)) (show _ from z))
+    let z := affineToTensor Q Λp θ (ν₀ + γ)
+      (e lP * ψw ρP)
+    cutStandardAction Q Λp θ (ν₀ + γ) Bp hQ z
+      (cutStandardUnit Q Λp θ (ν₀ + γ) Bp (U x)) =
+    cutStandardAction Q Λp θ (ν₀ + γ) Bp hQ z
+      (cutStandardUnit Q Λp θ (ν₀ + γ) Bp (U n)) := by
+  intro Λp n U z
+  refine cutStandardAction_loadedWord_unit_eq_of_projection hQ lP ρP (U x) (U n) ?_
+  dsimp only [n]
+  rw [hC, hP]
+  exact windowCommon_innerUnit_projection X hQ a w d x
+
+end CoefficientProjection
 
 /-! ### The window as an affine element -/
 

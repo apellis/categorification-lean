@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowCommonAction
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowCommonCorner
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowTop
 
 /-!
 # The two halves of (T_w) characterized by the layer maps
@@ -19,7 +20,10 @@ map `Φ⋆` (`windowCommonSpanMap_windowCommonPlusEquiv`), and the cut half
 `cutWindowSpanCornerEquiv` by `Ξ_{q₁}` (`cutMackeyLayerMap_cutWindowSpanCornerEquiv`). The
 window `ι_s(g)` acts on the layers of `𝕊(S_+ X)` as `ι_s(g)` in the affine KLR algebra
 (`windowLayerAct_eq_cutLayerAct`), and `Ξ_{q₁}` carries the window conjugate of a general `g`
-to `Ind(g)` (`indMackeyLeftMap_cutWindowConj_general`). No new hypothesis.
+to `Ind(g)` (`indMackeyLeftMap_cutWindowConj_general`). For every layer and red-ordered exterior
+loading, the ordered-loading quotient restricts to an equivalence on the window corner.
+Acting by the window corresponds to applying its affine action and projecting to the corner
+(`windowAffineLayerCornerEquiv_window`). No new hypothesis.
 
 ## Main definitions
 
@@ -219,6 +223,118 @@ theorem windowLayerAct_eq_cutLayerAct (g : Rw) (c : ℕ) :
       cutLayerAct (Λ := plusBlockLabels Λ Λc j hj) hQ (N := Bp)
         (preservesMackeyFilt_windowAffine j hj Q Λ Λc θ γ ν₀ s g (Multiset.card αP)) c :=
   subLayerAct_congr (windowEndAt_eq_cutStandardAction X hQ s g) _ _ _ _
+
+set_option hygiene false in
+local notation "WA" => windowAffine j hj Q Λ Λc θ γ ν₀ s
+set_option hygiene false in
+local notation "WL" => windowLayerAct j hj Q Λ Λc θ γ ν₀ X hQ s
+
+open Classical in
+private theorem windowAffine_redOrdered_eq_sum :
+    WA (redOrderedKLR k Q Λc ν₀) =
+      ∑ w ∈ Finset.univ.filter (fun w : Seq (stendhalWeight 2 ν₀) => IsRedOrdered w),
+        (e (windowLoading j hj θ γ ν₀ s w) : KLRAlgebra k Sp (αP + δP)) := by
+  change windowAffineLinear j hj Q Λ Λc θ γ ν₀ s (redOrderedKLR k Q Λc ν₀) = _
+  rw [redOrderedKLR, map_sum]
+  exact Finset.sum_congr rfl fun w _ => windowAffine_e Q Λ Λc s w
+
+open Classical in
+/-- The affine window projector is absorbed on both sides by the ordered-loading projector
+when the exterior loading is red-ordered (Webster v3, §7.3, Lemma 7.19, trace proof). -/
+theorem windowAffine_redOrdered_absorb (hs : IsRedOrdered s) :
+    let P : KLRAlgebra k Sp (αP + δP) :=
+      eSum Sp (cutOrderedLoadings (a := j) (r := 2 + (ℓ - j)) θ (ν₀ + γ))
+    P * WA (redOrderedKLR k Q Λc ν₀) = WA (redOrderedKLR k Q Λc ν₀) ∧
+      WA (redOrderedKLR k Q Λc ν₀) * P = WA (redOrderedKLR k Q Λc ν₀) := by
+  dsimp only
+  rw [windowAffine_redOrdered_eq_sum s]
+  exact cutAffineOrderedSum_absorb _ _ fun w hw =>
+    windowLoading_mem_cutOrderedLoadings hs (Finset.mem_filter.1 hw).2
+
+set_option hygiene false in
+local notation "nCut" => midPos j s + Multiset.card (stendhalWeight 2 ν₀)
+set_option hygiene false in
+local notation "Aff" => CutShuffle Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+set_option hygiene false in
+local notation "LMap" => cutMackeyLayerMap Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nCut
+
+variable (j hj Q Λ Λc θ γ ν₀) in
+/-- The affine action of a window element on layer `c` before partial standardization. -/
+abbrev windowAffineLayerAct (g : Rw) (c : ℕ) :=
+  indLayerAct (Λ := plusBlockLabels Λ Λc j hj) (N := Bp)
+    (preservesMackeyFilt_windowAffine j hj Q Λ Λc θ γ ν₀ s g (Multiset.card αP)) c
+
+set_option hygiene false in
+local notation "AL" => windowAffineLayerAct j hj Q Λ Λc θ γ ν₀ X hQ s
+set_option hygiene false in
+local notation "Wred" => redOrderedKLR k Q Λc ν₀
+
+/-- The affine window corner maps isomorphically to the standardized window corner in every
+outer Mackey layer (Webster v3, §7.3, Lemma 7.19, trace proof). -/
+def windowAffineLayerCornerEquiv (hs : IsRedOrdered s) (c : ℕ) :
+    LinearMap.range (AL Wred c) ≃ₗ[k] LinearMap.range (WL Wred c) := by
+  have hleft (y : Aff) :
+      cutExcludedIdem Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp (WA Wred • y) =
+        WA Wred • y := by
+    change (_ : KLRAlgebra k Sp (αP + δP)) • (WA Wred • y) = _
+    rw [smul_smul, (windowAffine_redOrdered_absorb s hs).1]
+  have hright (y : Aff) :
+      WA Wred • cutExcludedIdem Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp y =
+        WA Wred • y := by
+    change WA Wred • ((_ : KLRAlgebra k Sp (αP + δP)) • y) = _
+    rw [smul_smul, (windowAffine_redOrdered_absorb s hs).2]
+  exact (cutAffineLayerCornerEquiv hQ
+    (preservesMackeyFilt_windowAffine j hj Q Λ Λc θ γ ν₀ s Wred (Multiset.card αP))
+    c hleft hright).trans (LinearEquiv.ofEq _ _ (congrArg LinearMap.range
+      (windowLayerAct_eq_cutLayerAct X hQ s Wred c).symm))
+
+set_option hygiene false in
+local notation "CE" => windowAffineLayerCornerEquiv (j := j) (hj := hj) (Λ := Λ) (Λc := Λc)
+  (ν₀ := ν₀) X hQ s hs
+
+theorem windowAffineLayerCornerEquiv_apply (hs : IsRedOrdered s) (c : ℕ)
+    (y : LinearMap.range (AL Wred c)) :
+    (CE c y : SubLayer _ _) = LMap c y.1 := rfl
+
+/-- The layer map carries the affine action of the window to its action after partial
+standardization. -/
+theorem cutMackeyLayerMap_windowAffineAct (g : Rw) (c : ℕ)
+    (y : SubLayer (indMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nCut c)
+      (indMackeyFiltLower Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nCut c)) :
+    LMap c (AL g c y) = WL g c (LMap c y) :=
+  (cutMackeyLayerMap_act hQ
+    (preservesMackeyFilt_windowAffine j hj Q Λ Λc θ γ ν₀ s g (Multiset.card αP)) c y).trans
+    (LinearMap.congr_fun (windowLayerAct_eq_cutLayerAct X hQ s g c).symm _)
+
+/-- The window commutes with the red-ordered window idempotent on the layers. -/
+theorem windowLayerAct_redOrdered_comm (g : Rw) (c : ℕ)
+    (y : SubLayer (cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+        (nCut) c)
+      (cutMackeyFiltLower Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp (nCut) c)) :
+    WL (redOrderedKLR k Q Λc ν₀) c (WL g c y) = WL g c (WL (redOrderedKLR k Q Λc ν₀) c y) := by
+  induction y using Submodule.Quotient.induction_on with
+  | H v =>
+  refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
+  exact congrArg (fun F => F (v : PlusStandard Q Λ Λc j hj θ ν₀ γ X hQ))
+    (windowEndAt_comm X hQ s g)
+
+/-- Acting by the window on the affine corner is represented by applying the affine window
+element and projecting back to the corner. The comparison intertwines this action with the
+window action on the layer of partial standardization. -/
+theorem windowAffineLayerCornerEquiv_window (hs : IsRedOrdered s) (g : Rw) (c : ℕ)
+    (y : LinearMap.range (AL Wred c)) :
+    (CE c
+      ⟨AL Wred c (AL g c y.1), LinearMap.mem_range_self _ _⟩ : SubLayer _ _) =
+      WL g c (CE c y : SubLayer _ _) := by
+  have hfix (z : LinearMap.range (WL Wred c)) : WL Wred c z.1 = z.1 := by
+    obtain ⟨_, z, rfl⟩ := z
+    exact (windowLayerAct_mul X hQ s Wred Wred c z).trans
+      (congrArg (fun g => WL g c z) redOrderedKLR_mul_self)
+  have hy : WL Wred c (LMap c y.1) = LMap c y.1 := hfix (CE c y)
+  change LMap c (AL Wred c (AL g c y.1)) = WL g c (LMap c y.1)
+  exact (cutMackeyLayerMap_windowAffineAct X hQ s Wred c _).trans
+    ((congrArg (WL Wred c) (cutMackeyLayerMap_windowAffineAct X hQ s g c y.1)).trans
+      ((windowLayerAct_redOrdered_comm X hQ s g c _).trans (congrArg (WL g c) hy)))
 
 end Window
 

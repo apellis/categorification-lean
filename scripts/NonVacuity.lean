@@ -17806,6 +17806,40 @@ example := cutInputNestedLayerEquiv parameters labels strand strand
   (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
   rfl symmetric 0 0
 
+example := cutInputOrderedWindow_eq_zero_iff parameters labels strand strand
+  (cutFactorAlgebra parameters labels strand strand) ⟨cutBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
+  rfl ((add_zero leftWeight).trans (zero_add leftWeight).symm) ⟨windowBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (windowBlocks.α + windowBlocks.β))))
+  shufOne symmetric
+
+example := cutInputOrderedWindowMap_smul parameters labels strand strand
+  (cutFactorAlgebra parameters labels strand strand) ⟨cutBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
+  rfl symmetric ((add_zero leftWeight).trans (zero_add leftWeight).symm) 0 ⟨windowBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (windowBlocks.α + windowBlocks.β))))
+  shufOne
+
+example := cutInputOrderedWindow_compress parameters labels strand strand
+  (cutFactorAlgebra parameters labels strand strand) ⟨cutBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (cutBlocks.γ + cutBlocks.δ))))
+  rfl symmetric ((add_zero leftWeight).trans (zero_add leftWeight).symm) 0 ⟨windowBlocks, rfl⟩
+  (Classical.choice (inferInstance : Nonempty (Seq (windowBlocks.α + windowBlocks.β))))
+  shufOne
+
+private abbrev windowLabels : Fin 2 → Unit →₀ ℕ := fun _ => Finsupp.single () 1
+private abbrev blackWeight : Multiset (Unit ⊕ Fin 2) := {Sum.inl ()}
+private abbrev redWeight := stendhalWeight 2 (0 : Multiset Unit)
+private theorem blackWeight_isLeft (x : Unit ⊕ Fin 2) (hx : x ∈ blackWeight) : x.isLeft := by
+  have he : x = Sum.inl () := Multiset.mem_singleton.1 hx
+  subst x
+  rfl
+
+/-- One black strand moving through two red strands on the regular parabolic input. -/
+example := indDecomp_redOrdered_smul (ν' := redWeight)
+  (cutStendhalQ_symm (a := 0) (r := 2) parameters windowLabels symmetric)
+  (TensorKLR (stendhalQ parameters windowLabels) blackWeight redWeight) blackWeight_isLeft
+
 end NonVacuity.WebsterMackeyWindowShuffle
 
 end

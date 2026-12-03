@@ -376,6 +376,85 @@ theorem windowCommonLoading_eq_append (w : Seq (stendhalWeight 2 ν₀)) :
     (Seq.prefixWt_add_suffixWt l (midPos j s + cN) hp) _ _).trans
     (Seq.seqCast_append_prefixSeq_suffixSeq l (midPos j s + cN) hp)
 
+/-- For a fixed window, an inverse cut loading with zero window weight
+produces the inverse plus loading by retaining the head, moving the outgoing
+strands across the window, and inserting the chosen window loading. -/
+theorem windowCommon_inverse_suffix_loading (w : Seq (stendhalWeight 2 ν₀))
+    (ρ : List ℕ) (hρ : ValidWord (Seq.suffixWt (cutLoading j hj θ γ s)
+      (midPos j s + 0) (midPos_le_card_cut s)).card ρ)
+    (a : Seq qC.α) (b : Seq qC.β) (g : Seq qC.γ) (d : Seq qC.δ)
+    (hinv : (wordProd _ (shiftWord (midPos j s) ρ))⁻¹ • cutLoading j hj θ γ s =
+      (seqCast qC.h₃ (a.append g)).append (seqCast qC.h₄ (b.append d))) :
+    let f := cutToPlusColour (I := I) j hj
+    let hα := leadingQuad_α_eq_map_of_eq s w hs (windowPrefixWt_eq s w)
+      (windowSuffixWt_eq s w) qP (windowCommonQuad_β s h) qC (cutLeadingQuad_β s h)
+    let hβ := (windowWeight_eq_map j hj ν₀).symm.trans (windowCommonQuad_β s h).symm
+    let hγ := windowCommonQuad_γ (ν₀ := ν₀) s h
+    let hδ := windowCommonQuad_δ (ν₀ := ν₀) s h
+    let ap := seqCast hα (Seq.map f a)
+    let bp := seqCast hβ (Seq.map (Sum.map (id : I → I) (Fin.natAdd j))
+      (Seq.map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j))) w))
+    let gp := seqCast hγ (Seq.map f g)
+    let dp := seqCast hδ (Seq.map f d)
+    (wordProd (αP + δP).card
+      (shiftWord nP ρ ++ blockPassWord qP.α.card qP.γ.card qP.β.card))⁻¹ •
+      windowLoading j hj θ γ ν₀ s w =
+      (seqCast qP.h₃ (ap.append gp)).append (seqCast qP.h₄ (bp.append dp)) := by
+  intro f hα hβ hγ hδ ap bp gp dp
+  let lC := cutLoading j hj θ γ s
+  let lP := windowLoading j hj θ γ ν₀ s w
+  let p := midPos j s
+  let iC := Seq.prefixSeq lC (p + 0) (midPos_le_card_cut s)
+  let jC := Seq.suffixSeq lC (p + 0) (midPos_le_card_cut s)
+  let iP := seqCast (windowPrefixWt_eq (hj := hj) s w).symm
+    (Seq.prefixSeq lP (p + cN) (midPos_add_le_card (hj := hj) s))
+  let jP := seqCast (windowSuffixWt_eq (hj := hj) s w).symm
+    (Seq.suffixSeq lP (p + cN) (midPos_add_le_card (hj := hj) s))
+  let hC := (Seq.prefixWt_add_suffixWt lC (p + 0) (midPos_le_card_cut s)).symm
+  have hloadC : seqCast hC.symm (iC.append jC) = lC :=
+    Seq.seqCast_append_prefixSeq_suffixSeq lC (p + 0) (midPos_le_card_cut s)
+  have hp : (Seq.prefixWt lC (p + 0) (midPos_le_card_cut s)).card = p := by
+    rw [Seq.card_prefixWt, Nat.add_zero]
+  obtain ⟨hiC, hjC⟩ := suffixShuffle_top_pieces_of_inverse_loading hC qC
+    (cutLeadingQuad_β s h) a b g d ρ hρ iC jC (by rw [hloadC, hp]; exact hinv)
+  let hαC := leadingQuad'_α_eq s qC (cutLeadingQuad_β s h)
+  have ha : seqCast hαC iC = a := by
+    rw [hiC, seqCast_seqCast_eq qC.h₁ hαC (qC.h₁.trans hαC)]
+    calc
+      _ = Seq.cast (add_zero qC.α) (a.append b) := by
+        apply Subtype.ext
+        funext x
+        rw [seqCast_apply, Seq.cast_apply]
+      _ = a := Seq.append_nil a b
+  have hiP : iP = seqCast qP.h₁ (ap.append bp) := by
+    have he := seqCast_append_map_prefixSeq_cutLoading s w hαC hα hβ
+      (qP.h₁.trans (windowPrefixWt_eq s w))
+    change seqCast _ ((seqCast hα (Seq.map f (seqCast hαC iC))).append bp) = _ at he
+    rw [ha] at he
+    change seqCast _ (ap.append bp) = _ at he
+    unfold iP
+    rw [← he, seqCast_seqCast_eq (qP.h₁.trans (windowPrefixWt_eq s w))
+      (windowPrefixWt_eq s w).symm qP.h₁]
+  let hγδ := map_add_eq_of_map_eq j hj hγ hδ
+  have hcards : (qC.γ + qC.δ).card = (qP.γ + qP.δ).card :=
+    (Multiset.card_map f _).symm.trans (congrArg Multiset.card hγδ)
+  have hrs : (Seq.suffixWt lC (p + 0) (midPos_le_card_cut s)).card =
+      (windowSuffixWt j hj s).card :=
+    ((congrArg Multiset.card qC.h₂).symm.trans hcards).trans (congrArg Multiset.card qP.h₂)
+  have hjP : jP = wordProd (windowSuffixWt j hj s).card ρ • seqCast qP.h₂ (gp.append dp) := by
+    have he := seqCast_map_suffixSeq_cutLoading s w qC.h₂.symm hγδ
+      (qP.h₂.trans (windowSuffixWt_eq s w))
+    change seqCast _ (seqCast hγδ (Seq.map f (seqCast qC.h₂.symm jC))) = _ at he
+    rw [hjC, seqCast_wordProd_smul, seqCast_seqCast_eq qC.h₂ qC.h₂.symm rfl,
+      show seqCast rfl (g.append d) = g.append d from rfl,
+      seqCast_map_wordProd_smul, Seq.seqCast_map_append hγ hδ hγδ] at he
+    change seqCast _ (wordProd _ ρ • (gp.append dp)) = _ at he
+    unfold jP
+    rw [← he, seqCast_seqCast_eq (qP.h₂.trans (windowSuffixWt_eq s w))
+      (windowSuffixWt_eq s w).symm qP.h₂, seqCast_wordProd_smul]
+  exact wordProd_suffix_blockPass_inv_smul (windowPrefixWt_add_windowSuffixWt s)
+    qP ap bp gp dp ρ (hrs ▸ hρ) iP jP lP (windowCommonLoading_eq_append s w) hiP hjP
+
 /-- On the window component of a cut suffix tensor, the common span map has
 the actual loaded top tensor on the plus side. The bottom coefficient is
 transported by the bottom-corner equivalence. -/

@@ -894,19 +894,18 @@ private theorem windowTopCut_fullPrefix_unit_proj (s : Seq (stendhalWeight ℓ (
     (fun z => (windowCommonCornerEquivOfBlock Xw hQ s hs h hsc hsp w.1 hsr w.2 z).1)
     (show p = p' from Subtype.ext hwindow)
   refine hproj.trans ((congrArg (fun φ => (φ p).1) hEq).trans (hcoord.trans (hblock.trans ?_)))
-  change WindowProj s w.1 (bc (Submodule.Quotient.mk ⟨uc, hc⟩)) = _
-  rw [hcut]
   let cl := cutLayerAct (Λ := cutLabels j hj Λ) hQ (N := Rx)
     (preservesMackeyFilt_e (Q := stendhalQ Q (cutLabels j hj Λ)) (n := midPos j s)
       (n'' := Multiset.card FirstWeight) (cutLoading j hj θ γ s)) 0
-  have hcp : cl (Submodule.Quotient.mk ⟨uc, hc'⟩) = CutProj ⟨s, hsr⟩ uc := by
-    change _ = cutLoadingProj Xw hQ s hsr uc
-    exact (cutLoadingProj_apply Xw hQ s hsr uc).symm
+  have hcp : cl (Submodule.Quotient.mk ⟨uc, hc'⟩) = CutProj ⟨s, hsr⟩ uc :=
+    (cutLoadingProj_apply Xw hQ s hsr uc).symm
   let act := plusMidEnd (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
     (θ := θ) (γ := γ) (ν₀ := ν₀) Xw (tensorOfKLR Q Λc ν₀ (e w.1))
-  change cutStandardLayerMap act (midPos j s) 0 (cl (Submodule.Quotient.mk ⟨uc, hc'⟩)) =
-    cutStandardLayerMap act (midPos j s) 0 (cl (CutProj ⟨s, hsr⟩ uc))
-  exact congrArg _ (hcp.trans (cutResProj_fixed Xw hQ ⟨s, hsr⟩ uc).symm)
+  have hW (z) : WindowProj s w.1 z = cutStandardLayerMap act (midPos j s) 0 (cl z) := rfl
+  have hfin : cutStandardLayerMap act (midPos j s) 0 (cl (Submodule.Quotient.mk ⟨uc, hc'⟩)) =
+      cutStandardLayerMap act (midPos j s) 0 (cl (CutProj ⟨s, hsr⟩ uc)) :=
+    congrArg _ (hcp.trans (cutResProj_fixed Xw hQ ⟨s, hsr⟩ uc).symm)
+  exact (congrArg (WindowProj s w.1) hcut).trans ((hW _).trans (hfin.trans (hW _).symm))
 
 /-- At a full prefix, the trace Hom square commutes on the unit generator in the
 identity-shuffle coordinate. This is the crossing-free generator in Webster v3,

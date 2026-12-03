@@ -236,6 +236,36 @@ local notation "nP" => Multiset.card (windowPrefixWt j hj ν₀ s)
 set_option hygiene false in
 local notation "cN" => Multiset.card (stendhalWeight 2 ν₀)
 
+
+set_option hygiene false in
+local notation "qC" => (cutLeadingQuad j hj θ γ s h).1
+set_option hygiene false in
+local notation "qP" => (windowCommonQuad j hj θ γ ν₀ s h).1
+
+/-- The common leading span map takes a pure cut tensor to the corresponding
+pure affine Mackey representative on the plus side. -/
+theorem windowCommonSpanMap_topOne_tmul (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
+    (b : IndBimod Sc qC.γ qC.δ) (n : botCorner Sc qC Yc) :
+    let hγ := windowCommonQuad_γ (ν₀ := ν₀) s h
+    let hδ := windowCommonQuad_δ (ν₀ := ν₀) s h
+    let bP := relabelIndBimod (cutPlusRelabel j hj Q Λ Λc hγ)
+      (cutPlusRelabel j hj Q Λ Λc hδ)
+      (cutPlusRelabel j hj Q Λ Λc (map_add_eq_of_map_eq j hj hγ hδ))
+      (cutPlusRelabel_append j hj Q Λ Λc hγ hδ _) b
+    let xP := (plusBotCornerEquivOf X hQ qP rfl qC (windowCommonQuad_mem X hQ s hs h)).symm n
+    windowCommonSpanMap X hQ s hs h hsc hsp
+        (topOneCornerEquiv qC Yc (stendhalQ_symm Q (cutLabels j hj Λ) hQ)
+          (BalancedTensor.tmul b n)) =
+      indMackeyLeftMap (Q := Sp) (windowPrefixWt_add_windowSuffixWt s) Nₒ
+        qP (windowCommonQuad j hj θ γ ν₀ s h).2
+        (((1 : KLRAlgebra k Sp (windowPrefixWt j hj ν₀ s)) ⊗ₜ
+          castAlg Sp qP.h₂ (bP : KLRAlgebra k Sp (qP.γ + qP.δ))) •
+          BalancedTensor.tmul (mackeyTopOne qP)
+            (BalancedTensor.tmul (mackeyBotOne Sp qP) (xP : Nₒ))) := by
+  intro hγ hδ bP xP
+  rw [windowCommonSpanMap, leadingSpanLayerMapOf_apply, leadingTopOneOf,
+    leadingTopOneGen_tmul, topOneCornerEquiv_tmul]
+
 /-- **The plus half of (T_w) by the layer map** (Webster v3, Lemma 7.19, trace half, step L5):
 `Φ⋆(windowCommonPlusEquiv x)` is the class of any `u` in the corner of `e(l⁺_w)` in the induced
 layer at the cut `|windowPrefixWt s|` with `cutMackeyLayerMap u = x`. -/

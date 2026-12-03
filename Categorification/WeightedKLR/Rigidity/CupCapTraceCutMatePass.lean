@@ -367,6 +367,34 @@ theorem capHomPlusCut_mateTheta_suffix_firstRed (g : G)
   apply congrArg Submodule.Quotient.mk
   exact EndCornerPart.ext (hx.trans hw.symm)
 
+/-- With no outgoing strands and the identity suffix word, the normalized passage
+in the trace mate of Webster v3, Lemma 7.19 is the red-ordered window idempotent. -/
+theorem normPass_identity (s : Seq (stendhalWeight ℓ (θ + γ))) (p : ℕ) (i : Fin 0 → I) :
+    normPass s [] p 0 i = windowHomAt j hj Q Λ Λc θ γ ν₀ s (redOrderedKLR k Q Λc ν₀) := by
+  rw [windowHomAt_apply]
+  change _ = mkp (botp (insertMap (j := j) (hj := hj) Q Λ Λc s (midPos j s)
+    (midPos_le j s) (redOrderedKLR k Q Λc ν₀)))
+  rw [botMap_insertMap_redOrderedKLR]
+  simp only [Fin.prod_univ_zero, List.map_nil, List.range'_zero, blockPassWord,
+    List.flatMap_nil, ψw_nil, mul_one, one_smul]
+
+/-- The identity suffix in the trace mate sends the unit coefficient to its
+red-ordered window projection before applying the top-window comparison. -/
+theorem capHomPlusCut_mateTheta_identity (g : G)
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (hsr : IsRedOrdered s) (y : Dc) (v : L') :
+    let e := windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (redOrderedKLR k Q Λc ν₀)
+    let u := plusStandardUnit (N := Xw) hQ (coef g y v)
+    Πp (Θ (DG.TensorProductOver.tmul Dc (SC (top (ψw [])) y) g)) ⟨s, hsr⟩
+        (toWindowCoef v) =
+      (WTop s hsr) (Submodule.Quotient.mk
+        (EndCornerPart.mk (e u) (windowEndAt_redOrdered_idem Xw hQ s u))) := by
+  intro e u
+  have h := (capHomPlusCut_mateTheta_suffix_firstRed hQ L' hR hP hPL hκ X g
+    s hsr [] 0 (midPos j s) rfl (by simp) Fin.elim0 (fun a => Fin.elim0 a)
+    (fun a => Fin.elim0 a) y v).2
+  simpa only [List.range'_zero, List.nil_append, normPass_identity, ← windowEndAt_eq,
+    windowEndAt_redOrdered_idem, e, u] using h
+
 /-- Webster v3, Lemma 7.19, trace half. The normalized Hom square on a generator
 is equivalent to comparing two explicit classes in the cut Mackey layer, with
 coefficient `g(y ⊠ v)` on both sides. The left class is the window quotient of the

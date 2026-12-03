@@ -90,6 +90,24 @@ def plusBotCornerEquivOf (q : MackeyQuad ν ν' αP δP)
       rw [Submodule.mem_map_equiv]
       exact (hmem _).trans Iff.rfl))
 
+/-- The cut bottom coefficient is included as an inner standardization unit in the
+plus bottom corner. The underlying element of the input module is the same. -/
+theorem plusBotCornerEquivOf_symm_apply (q : MackeyQuad ν ν' αP δP)
+    (hq : q.β = (stendhalWeight 2 ν₀).map (windowColour j hj)) (q' : MackeyQuad μ μ' αC δC)
+    (hmem : ∀ x : Inner,
+      x ∈ botBlocksCorner Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
+        (PlusInput Q Λ Λc j hj θ ν₀ γ X) q ↔
+      innerToRes j hj Q Λ Λc θ γ ν₀ X x ∈ botCorner Sc q' Yc)
+    (n : botCorner Sc q' Yc) :
+    ((plusBotCornerEquivOf X hQ q hq q' hmem).symm n : Nₒ) =
+      cutStandardUnit Q (blocksTailLabels (plusBlockLabels Λ Λc j hj)) ν₀ γ
+        (BlocksInner Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ (PlusInput Q Λ Λc j hj θ ν₀ γ X))
+        ((innerToRes j hj Q Λ Λc θ γ ν₀ X).symm (n : Yc)) := by
+  unfold plusBotCornerEquivOf
+  rw [LinearEquiv.symm_trans_apply]
+  exact botCornerBlocksEquiv_symm_apply Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
+    (PlusInput Q Λ Λc j hj θ ν₀ γ X) hQ (hq.trans (windowWeight_eq_map j hj ν₀)) _
+
 variable (s : Seq (stendhalWeight ℓ (θ + γ))) (w : Seq (stendhalWeight 2 ν₀))
 
 theorem plusBotCornerEquivOf_eq

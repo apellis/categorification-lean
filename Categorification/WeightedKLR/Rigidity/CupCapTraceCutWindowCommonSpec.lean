@@ -236,7 +236,7 @@ private theorem windowAffine_redOrdered_eq_sum :
         (e (windowLoading j hj θ γ ν₀ s w) : KLRAlgebra k Sp (αP + δP)) := by
   change windowAffineLinear j hj Q Λ Λc θ γ ν₀ s (redOrderedKLR k Q Λc ν₀) = _
   rw [redOrderedKLR, map_sum]
-  exact Finset.sum_congr rfl fun w _ => windowAffine_e s w
+  exact Finset.sum_congr rfl fun w _ => windowAffine_e Q Λ Λc s w
 
 open Classical in
 /-- The affine window projector is absorbed on both sides by the ordered-loading projector
@@ -269,7 +269,7 @@ local notation "AL" => windowAffineLayerAct j hj Q Λ Λc θ γ ν₀ X hQ s
 set_option hygiene false in
 local notation "Wred" => redOrderedKLR k Q Λc ν₀
 
-/-- The affine window corner maps isomorphically to the actual window corner in every
+/-- The affine window corner maps isomorphically to the standardized window corner in every
 outer Mackey layer (Webster v3, §7.3, Lemma 7.19, trace proof). -/
 def windowAffineLayerCornerEquiv (hs : IsRedOrdered s) (c : ℕ) :
     LinearMap.range (AL Wred c) ≃ₗ[k] LinearMap.range (WL Wred c) := by
@@ -288,9 +288,13 @@ def windowAffineLayerCornerEquiv (hs : IsRedOrdered s) (c : ℕ) :
     c hleft hright).trans (LinearEquiv.ofEq _ _ (congrArg LinearMap.range
       (windowLayerAct_eq_cutLayerAct X hQ s Wred c).symm))
 
+set_option hygiene false in
+local notation "CE" => windowAffineLayerCornerEquiv (j := j) (hj := hj) (Λ := Λ) (Λc := Λc)
+  (ν₀ := ν₀) X hQ s hs
+
 theorem windowAffineLayerCornerEquiv_apply (hs : IsRedOrdered s) (c : ℕ)
     (y : LinearMap.range (AL Wred c)) :
-    (windowAffineLayerCornerEquiv X hQ s hs c y : SubLayer _ _) = LMap c y.1 := rfl
+    (CE c y : SubLayer _ _) = LMap c y.1 := rfl
 
 /-- The layer map carries the affine action of the window to its action after partial
 standardization. -/
@@ -319,12 +323,12 @@ element and projecting back to the corner. The comparison intertwines this actio
 window action on the layer of partial standardization. -/
 theorem windowAffineLayerCornerEquiv_window (hs : IsRedOrdered s) (g : Rw) (c : ℕ)
     (y : LinearMap.range (AL Wred c)) :
-    (windowAffineLayerCornerEquiv X hQ s hs c
+    (CE c
       ⟨AL Wred c (AL g c y.1), LinearMap.mem_range_self _ _⟩ : SubLayer _ _) =
-      WL g c (windowAffineLayerCornerEquiv X hQ s hs c y : SubLayer _ _) := by
-  have hy : WL Wred c (windowAffineLayerCornerEquiv X hQ s hs c y).1 =
-      (windowAffineLayerCornerEquiv X hQ s hs c y).1 := by
-    obtain ⟨z, hz⟩ := (windowAffineLayerCornerEquiv X hQ s hs c y).2
+      WL g c (CE c y : SubLayer _ _) := by
+  have hy : WL Wred c (CE c y).1 =
+      (CE c y).1 := by
+    obtain ⟨z, hz⟩ := (CE c y).2
     rw [← hz, windowLayerAct_mul, redOrderedKLR_mul_self]
   rw [windowAffineLayerCornerEquiv_apply] at hy
   rw [windowAffineLayerCornerEquiv_apply, cutMackeyLayerMap_windowAffineAct,

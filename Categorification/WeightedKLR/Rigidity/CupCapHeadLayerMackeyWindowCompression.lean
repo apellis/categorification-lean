@@ -62,6 +62,7 @@ local notation "J" => Ind S r.val.γ r.val.δ C
 set_option hygiene false in
 local notation "Tw" => cutInputOrderedWindowLoadings θ β q t h h₁ r s
 
+include hQ in
 /-- The kernel of the explicit compatible-window projector is stable under every window diagram. -/
 theorem cutInputOrderedWindow_ker_smul (d : KLRAlgebra k S (r.val.γ + r.val.δ)) (v : J)
     (hv : eSum S Tw • v = 0) : eSum S Tw • (d • v) = 0 := by
@@ -70,6 +71,7 @@ theorem cutInputOrderedWindow_ker_smul (d : KLRAlgebra k S (r.val.γ + r.val.δ)
     ((congrArg (A₂ (castAlg S r.val.h₁ (e s) ⊗ₜ castAlg S r.val.h₂ d : TensorKLR S p W))
       ((he v).2 hv)).trans (map_zero _)))
 
+include hQ in
 /-- Compression before a window diagram gives the same result after projection as
 the full diagram. This applies even when the diagram changes the window loading. -/
 theorem cutInputOrderedWindow_compress (d : KLRAlgebra k S (r.val.γ + r.val.δ)) (v : J) :

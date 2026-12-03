@@ -115,6 +115,43 @@ theorem tmul_smul_blocksMid (p : Seq αo) (t : Seq (αi + δi)) (z : BlocksMid Q
     Algebra.TensorProduct.lift_tmul, cutSuffixProjection_e_tailSeqEquiv]
   rfl
 
+/-- A split loading on a pure outer shuffle selects one row of the three-block
+standardization. In that row the exterior loading projectors act on each inner
+coordinate by the corresponding head and inner loading projectors. -/
+theorem blocksStandardShuffleEquiv_pure_split_loading
+    (s : Seq (αo + δo)) (hs : s ∈ cutOrderedLoadings (a := a) (r := m + r) θ (β + γ))
+    (u d : ShO) (v : ShI) (z : BlocksMid Q Λ θ β γ N hQ)
+    (p : Seq αo) (t : Seq (αi + δi))
+    (hp : u.1 • s = p.append (tailSeqEquiv a Q Λ β γ t)) :
+    (blocksStandardShuffleEquiv Q Λ θ β γ N hQ
+      (Submodule.mkQ _ ((e s : KLRAlgebra k (stendhalQ Q Λ) (αo + δo)) •
+        (BalancedTensor.tmul (hatWRevSub u) (show Mid from z) :
+          CutShuffle Q Λ θ (β + γ) (BlocksMid Q Λ θ β γ N hQ)))) :
+      ShO → ShI → Inner) d v =
+      if d = u then blocksHeadEnd Q Λ θ β γ N (cutPrefixProjection Q Λ θ (e p))
+        (concatIdem (Q := stendhalQ Q (blocksTailLabels Λ)) (v.1 • t) •
+          (blocksMidShuffleEquiv Q Λ θ β γ N hQ z : ShI → Inner) v) else 0 := by
+  rw [blocksStandardShuffleEquiv_apply, cutStandardShuffleEquiv_pure_split_loading
+    Q Λ θ (β + γ) (BlocksMid Q Λ θ β γ N hQ) hQ s hs u (show Mid from z) p
+    (tailSeqEquiv a Q Λ β γ t) hp]
+  by_cases hd : d = u
+  · subst d
+    rw [ite_eq_left rfl, Pi.single_eq_same]
+    change (blocksMidShuffleEquiv Q Λ θ β γ N hQ
+        (midSmul Q Λ θ β γ N hQ (e p ⊗ₜ e (tailSeqEquiv a Q Λ β γ t)) z) :
+        ShI → Inner) v = _
+    rw [tmul_smul_blocksMid]
+    let z' : BlocksMid Q Λ θ β γ N hQ :=
+      cutStandardAction Q (blocksTailLabels Λ) β γ (BlocksInner Q Λ θ β γ N) hQ
+        (affineToTensor Q (blocksTailLabels Λ) β γ (e t)) z
+    let p' := cutPrefixProjection Q Λ θ (e p)
+    exact (blocksMidShuffleEquiv_head Q Λ θ β γ N hQ p' z' v).trans
+      (congrArg (blocksHeadEnd Q Λ θ β γ N p')
+        (blocksMidShuffleEquiv_tail_e Q Λ θ β γ N hQ t z v))
+  · rw [ite_eq_right hd, Pi.single_eq_of_ne hd]
+    exact congrArg (fun w : cutShuffleCoords Q (blocksTailLabels Λ) β γ
+      (BlocksInner Q Λ θ β γ N) => w.val v) ((blocksMidShuffleEquiv Q Λ θ β γ N hQ).map_zero)
+
 /-- The image of `ε_{u_out}` in the inner coordinate `u_in`, an element of the block algebra
 `T^A(θ) ⊗ (T^M(β) ⊗ T^R(γ))`. -/
 def blocksRowIdem (u : ShO) (v : ShI) : blocksFactorAlgebra Q Λ θ β γ :=

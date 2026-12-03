@@ -151,6 +151,33 @@ variable {I : Type} {k : Type} {Y : Type*} [DecidableEq I] [Field k] [AddCommGro
 proof of Proposition 6.20, from Lemma 6.11): under the class-map hypotheses of Lemma 6.11, the
 cut `e(t) V e_{wλ}` has a filtration by the loading standards of red order `w`, with labels the
 bottoms `W⁻¹ t` of the eligible indices of the braid column, in reverse order. -/
+theorem exists_hasFiltration_violCorner_braidColumnWith (w : Equiv.Perm (Fin ℓ))
+    (f : TensorSpace wt →ₗ[𝕂] TensorSpace (wt ∘ w))
+    (hf : VOneCongr f (tensorPermute wt w).toLinearMap)
+    (hcls : braidClass C hQ hR Λ wt hwt w = (formDual hR (wt ∘ w)).comp f)
+    {ν : Multiset I} (t : Seq (stendhalWeight ℓ ν)) (ht : IsRedOrdered t)
+    (order : BraidColumnOrdering t w) :
+    ∃ l : List {s : Seq (stendhalWeight ℓ ν) //
+        redWord s = (List.finRange ℓ).map w ∧ ¬ IsViolated s},
+      l.map Subtype.val = order.indices.reverse.map (fun W => W⁻¹ • t) ∧
+      HasFiltration (fun s => ModuleCat.of (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ)
+          (ν := ν) ((List.finRange ℓ).map w))ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q)
+            (Λ := Λ) s.1 ((List.finRange ℓ).map w))) l
+        (ModuleCat.of (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ) (ν := ν)
+          ((List.finRange ℓ).map w))ᵐᵒᵖ (violCorner k Q Λ ν t ((List.finRange ℓ).map w))) := by
+  obtain ⟨l, hl1, hl2⟩ := exists_hasFiltration_braidRightSequenceCutWith C hQ hR Λ wt hwt w f hf hcls
+    t ht order
+  obtain ⟨l', h1, h2⟩ := exists_hasFiltration_of_cornerRelabel_labels w
+    (braidRightSequenceCutEquiv (isReducedChoice_canChoice ν) hQ.klrSymm hQ w t ht) l hl2
+  refine ⟨l', ?_, h2⟩
+  rw [h1, show (fun s : {s : Seq (stendhalWeight ℓ ν) // redWord s = List.finRange ℓ ∧
+      ¬ IsViolated s} => Seq.redPerm w s.1) = Seq.redPerm w ∘ Subtype.val from rfl,
+    ← List.map_map, hl1, List.map_map]
+  refine List.map_congr_left fun W _ => ?_
+  simp only [Function.comp_apply]
+  rw [Seq.redPerm_redPerm, mul_inv_cancel, Seq.redPerm_one]
+
+/-- The ambient column filtration using the default ordering of its eligible indices. -/
 theorem exists_hasFiltration_violCorner_braidColumn (w : Equiv.Perm (Fin ℓ))
     (f : TensorSpace wt →ₗ[𝕂] TensorSpace (wt ∘ w))
     (hf : VOneCongr f (tensorPermute wt w).toLinearMap)
@@ -163,18 +190,88 @@ theorem exists_hasFiltration_violCorner_braidColumn (w : Equiv.Perm (Fin ℓ))
           (ν := ν) ((List.finRange ℓ).map w))ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q)
             (Λ := Λ) s.1 ((List.finRange ℓ).map w))) l
         (ModuleCat.of (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ) (ν := ν)
-          ((List.finRange ℓ).map w))ᵐᵒᵖ (violCorner k Q Λ ν t ((List.finRange ℓ).map w))) := by
-  obtain ⟨l, hl1, hl2⟩ := exists_hasFiltration_braidRightSequenceCut C hQ hR Λ wt hwt w f hf hcls
-    t ht
-  obtain ⟨l', h1, h2⟩ := exists_hasFiltration_of_cornerRelabel_labels w
-    (braidRightSequenceCutEquiv (isReducedChoice_canChoice ν) hQ.klrSymm hQ w t ht) l hl2
-  refine ⟨l', ?_, h2⟩
-  rw [h1, show (fun s : {s : Seq (stendhalWeight ℓ ν) // redWord s = List.finRange ℓ ∧
-      ¬ IsViolated s} => Seq.redPerm w s.1) = Seq.redPerm w ∘ Subtype.val from rfl,
-    ← List.map_map, hl1, List.map_map]
-  refine List.map_congr_left fun W _ => ?_
-  simp only [Function.comp_apply]
-  rw [Seq.redPerm_redPerm, mul_inv_cancel, Seq.redPerm_one]
+          ((List.finRange ℓ).map w))ᵐᵒᵖ (violCorner k Q Λ ν t ((List.finRange ℓ).map w))) :=
+  exists_hasFiltration_violCorner_braidColumnWith C hQ hR Λ wt hwt w f hf hcls t ht
+    (defaultBraidColumnOrdering t w)
+
+/-- The first braid column in Webster v3, proof of Lemma 7.19, with its loading standards
+in ambient red labels. Under the class-map hypotheses of the column dimension argument, the
+filtration splits into a prefix with no strictly higher retained roots and a tail with
+strictly higher retained roots. -/
+theorem exists_hasFiltration_violCorner_retainedRoot (w : Equiv.Perm (Fin ℓ))
+    (f : TensorSpace wt →ₗ[𝕂] TensorSpace (wt ∘ w))
+    (hf : VOneCongr f (tensorPermute wt w).toLinearMap)
+    (hcls : braidClass C hQ hR Λ wt hwt w = (formDual hR (wt ∘ w)).comp f)
+    {ν : Multiset I} (t : Seq (stendhalWeight ℓ ν)) (ht : IsRedOrdered t)
+    (a b : Fin ℓ) {L M : List (Fin ℓ)}
+    (hw : (List.finRange ℓ).map w = L ++ a :: b :: M) :
+    ∃ m n : List {s : Seq (stendhalWeight ℓ ν) // redWord s = (List.finRange ℓ).map w},
+      (∀ s ∈ m, ¬ adjacentBlockRoot a b t < adjacentBlockRoot a b s.1) ∧
+      (∀ s ∈ n, adjacentBlockRoot a b t < adjacentBlockRoot a b s.1) ∧
+      HasFiltration (fun s => ModuleCat.of (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ)
+        (ν := ν) ((List.finRange ℓ).map w))ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ)
+          s.1 ((List.finRange ℓ).map w))) (m ++ n)
+      (ModuleCat.of (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ) (ν := ν)
+        ((List.finRange ℓ).map w))ᵐᵒᵖ (violCorner k Q Λ ν t ((List.finRange ℓ).map w))) := by
+  let α := adjacentBlockRoot a b t
+  let order := retainedRootBraidColumnOrdering t w a b hw α
+  obtain ⟨labels, hlabels, hfilt⟩ :=
+    exists_hasFiltration_violCorner_braidColumnWith C hQ hR Λ wt hwt w f hf hcls t ht order
+  let label (s : {s : Seq (stendhalWeight ℓ ν) //
+      redWord s = (List.finRange ℓ).map w ∧ ¬ IsViolated s}) :
+      {s : Seq (stendhalWeight ℓ ν) // redWord s = (List.finRange ℓ).map w} := ⟨s.1, s.2.1⟩
+  let m := labels.map label
+  have hmfilt : HasFiltration (fun s => ModuleCat.of (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ)
+      (ν := ν) ((List.finRange ℓ).map w))ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ)
+        s.1 ((List.finRange ℓ).map w))) m
+    (ModuleCat.of (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ) (ν := ν)
+      ((List.finRange ℓ).map w))ᵐᵒᵖ (violCorner k Q Λ ν t ((List.finRange ℓ).map w))) := by
+    change HasFiltration _ (labels.map label) _
+    rw [List.map_eq_flatMap]
+    exact hfilt.bind (M := fun s => [label s]) fun s =>
+      HasFiltration.single (c := label s) (LinearEquiv.refl _ _)
+  obtain ⟨initial, tail, hsplit, hlow, hhigh⟩ :=
+    retainedRootBraidColumnOrdering_reverse_split t w a b hw α
+  let bottom := fun W : Perm (Fin (Multiset.card (stendhalWeight ℓ ν))) => W⁻¹ • t
+  have hsplitLabels : m.map Subtype.val = initial.map bottom ++ tail.map bottom :=
+    List.map_map.trans (hlabels.trans ((congrArg (List.map bottom) hsplit).trans List.map_append))
+  have htake : (m.take initial.length).map Subtype.val = initial.map bottom := by
+    rw [List.map_take, hsplitLabels]
+    exact List.take_left' (List.length_map _)
+  have hdrop : (m.drop initial.length).map Subtype.val = tail.map bottom := by
+    rw [List.map_drop, hsplitLabels]
+    exact List.drop_left' (List.length_map _)
+  refine ⟨m.take initial.length, m.drop initial.length, ?_, ?_, ?_⟩
+  · intro s hs
+    obtain ⟨W, hW, heq⟩ := List.mem_map.1 (htake ▸ List.mem_map_of_mem (f := Subtype.val) hs)
+    exact heq ▸ hlow W hW
+  · intro s hs
+    obtain ⟨W, hW, heq⟩ := List.mem_map.1 (hdrop ▸ List.mem_map_of_mem (f := Subtype.val) hs)
+    exact heq ▸ hhigh W hW
+  · rw [List.take_append_drop]
+    exact hmfilt
+
+/-- In the trace half of Webster v3, Lemma 7.19, the standard filtration of the
+first braid column gives a standard filtration of its higher-cut submodule. The layers are
+the strictly higher retained-root labels of the column. -/
+theorem exists_hasFiltration_braidCutUpper_of_class (w : Equiv.Perm (Fin ℓ))
+    (f : TensorSpace wt →ₗ[𝕂] TensorSpace (wt ∘ w))
+    (hf : VOneCongr f (tensorPermute wt w).toLinearMap)
+    (hcls : braidClass C hQ hR Λ wt hwt w = (formDual hR (wt ∘ w)).comp f)
+    {ν : Multiset I} (t : Seq (stendhalWeight ℓ ν)) (ht : IsRedOrdered t)
+    (a b : Fin ℓ) {L M : List (Fin ℓ)}
+    (hw : (List.finRange ℓ).map w = L ++ a :: b :: M) :
+    ∃ n : List {s : Seq (stendhalWeight ℓ ν) // redWord s = (List.finRange ℓ).map w},
+      (∀ s ∈ n, adjacentBlockRoot a b t < adjacentBlockRoot a b s.1) ∧
+      HasFiltration (fun s => ModuleCat.of (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ)
+        (ν := ν) ((List.finRange ℓ).map w))ᵐᵒᵖ (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ)
+          s.1 ((List.finRange ℓ).map w))) n
+      (ModuleCat.of (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ) (ν := ν)
+        ((List.finRange ℓ).map w))ᵐᵒᵖ (braidCutUpper Q Λ t a b ((List.finRange ℓ).map w))) := by
+  obtain ⟨m, n, hm, hn, h⟩ :=
+    exists_hasFiltration_violCorner_retainedRoot C hQ hR Λ wt hwt w f hf hcls t ht a b hw
+  exact ⟨n, hn, braidCutUpper_hasRetainedRootFiltration
+    (isReducedChoice_canChoice ν) hQ.klrSymm w t a b hw h hm hn⟩
 
 end FirstWeight
 

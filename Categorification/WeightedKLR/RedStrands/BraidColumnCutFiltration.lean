@@ -254,17 +254,18 @@ each piece a quotient of a loading standard; the class map gives the dimension o
 (`finrank_braidF_rightSequence`), which bounds the total dimension of these standards
 (`sum_finrank_braidColumn_le`), so every quotient map is an isomorphism. The labels are the
 relabelled bottoms `w⁻¹ (W⁻¹ t)` of the eligible indices `W`, in reverse order. -/
-theorem exists_hasFiltration_braidRightSequenceCut (w : Equiv.Perm (Fin ℓ))
+theorem exists_hasFiltration_braidRightSequenceCutWith (w : Equiv.Perm (Fin ℓ))
     (f : TensorSpace wt →ₗ[𝕂] TensorSpace (wt ∘ w))
     (hf : VOneCongr f (tensorPermute wt w).toLinearMap)
     (hcls : braidClass C hQ hR Λ wt hwt w = (formDual hR (wt ∘ w)).comp f)
-    {ν : Multiset I} (t : Seq (stendhalWeight ℓ ν)) (ht : IsRedOrdered t) :
+    {ν : Multiset I} (t : Seq (stendhalWeight ℓ ν)) (ht : IsRedOrdered t)
+    (order : BraidColumnOrdering t w) :
     HasLabelledCutFiltration C hQ Λ w t ht
-      ((braidColumnIndexList t w).reverse.map (fun W => Seq.redPerm w⁻¹ (W⁻¹ • t))) := by
+      (order.indices.reverse.map (fun W => Seq.redPerm w⁻¹ (W⁻¹ • t))) := by
   set N := braidF C hQ Λ w ν (rightSequenceProj (stendhalGradingDatum Λ hQ.gradingDatum
     (fun i => C.dot i i / 2) (dotDegree C hQ)) t ht).toGFin
-  set L := braidColumnIndexList t w
-  obtain ⟨hfilt, hsurj⟩ := hasFiltration_braidColumn (k := k) (Q := Q) (Λ := Λ) t ht w
+  set L := order.indices
+  obtain ⟨hfilt, hsurj⟩ := hasFiltration_braidColumnWith (k := k) (Q := Q) (Λ := Λ) t ht w order
     (canChoice ℓ ν) (isReducedChoice_canChoice ν)
   have hp : ∀ i ∈ (List.range L.length).reverse, i < L.length := fun i hi => by
     simpa using hi
@@ -280,13 +281,14 @@ theorem exists_hasFiltration_braidRightSequenceCut (w : Equiv.Perm (Fin ℓ))
     (List.finRange ℓ))ᵐᵒᵖ (braidRightSequenceCut (k := k) (Q := Q) (Λ := Λ) (ν := ν)
       (isReducedChoice_canChoice ν) hQ.klrSymm hQ w t ht)
   let sP : ℕ → Seq (stendhalWeight ℓ ν) := fun i =>
-    Seq.redPerm w⁻¹ ((braidColumnIndexAt t w i)⁻¹ • t)
+    Seq.redPerm w⁻¹ ((braidColumnIndexAtWith order i)⁻¹ • t)
   have hrow (i : {i // i < L.length}) : ∃ (u : Fin ℓ → List I) (hν : blockContent u = ν),
       sP i.1 = (rowSeq u hν).1 ∧ Module.finrank k (rightRowStandard C hQ (Λ ∘ w) u).carrier =
         Module.finrank k (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ ∘ w) (sP i.1)
           (List.finRange ℓ)) := by
     obtain ⟨n, hn, φ, -, -, -, hν, heq⟩ :=
-      exists_rowSeq_of_mem_braidColumnIndexList C wt w ht (braidColumnIndexAt_mem i.2)
+      exists_rowSeq_of_mem_braidColumnIndexList C wt w ht (mem_braidColumnIndexList.2
+        ((order.mem_iff _).1 (braidColumnIndexAt_memWith order i.2)))
     exact ⟨_, hν, heq, (finrank_rowSeq C hQ (Λ ∘ w) _ hν).symm.trans (congrArg (fun s =>
       Module.finrank k (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ ∘ w) s
         (List.finRange ℓ))) heq).symm⟩
@@ -302,15 +304,15 @@ theorem exists_hasFiltration_braidRightSequenceCut (w : Equiv.Perm (Fin ℓ))
       (Λ := Λ ∘ w) (ν := ν) (List.finRange ℓ))ᵐᵒᵖ] (ModuleCat.restrictScalars (g.symm :
         (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ ∘ w) (ν := ν) (List.finRange ℓ))ᵐᵒᵖ →+*
           (ViolOrderCorner (k := k) (Q := Q) (Λ := Λ) (ν := ν) ((List.finRange ℓ).map w))ᵐᵒᵖ)).obj
-        (ModuleCat.of _ (diagramPiece (diagramColumnMaps (k := k) (Q := Q) (Λ := Λ) t w
+        (ModuleCat.of _ (diagramPiece (diagramColumnMapsWith (k := k) (Q := Q) (Λ := Λ) order
           (canChoice ℓ ν) (isReducedChoice_canChoice ν)) i.1)), Function.Surjective d' := by
     intro i
     obtain ⟨d, hd⟩ := hsurj i.1 i.2
     exact exists_surjective_loadingStandard_relabel w
-      (b := (braidColumnIndexAt t w i.1)⁻¹ • t) (s' := sP i.1)
+      (b := (braidColumnIndexAtWith order i.1)⁻¹ • t) (s' := sP i.1)
       (by simp only [sP]; rw [Seq.redPerm_redPerm, mul_inv_cancel, Seq.redPerm_one])
-      (sel i).2.1 (P := ModuleCat.of _ (diagramPiece (diagramColumnMaps (k := k) (Q := Q)
-        (Λ := Λ) t w (canChoice ℓ ν) (isReducedChoice_canChoice ν)) i.1)) d hd
+      (sel i).2.1 (P := ModuleCat.of _ (diagramPiece (diagramColumnMapsWith (k := k) (Q := Q)
+        (Λ := Λ) order (canChoice ℓ ν) (isReducedChoice_canChoice ν)) i.1)) d hd
   choose d hd using hd
   have hN : ∀ (c : k) (x : braidRightSequenceCut (k := k) (Q := Q) (Λ := Λ) (ν := ν)
       (isReducedChoice_canChoice ν) hQ.klrSymm hQ w t ht),
@@ -334,7 +336,11 @@ theorem exists_hasFiltration_braidRightSequenceCut (w : Equiv.Perm (Fin ℓ))
     rw [finrank_algebraModule (Y := X) (AddEquiv.refl _) hN]
     change _ ≤ Module.finrank k N.carrier
     rw [finrank_braidF_rightSequence C hQ hR Λ wt hwt w f hf hcls t ht]
-    refine le_trans (le_of_eq ?_) (sum_finrank_braidColumn_le C hQ Λ wt w ht)
+    have hperm : order.indices.Perm (braidColumnIndexList t w) :=
+      (List.perm_ext_iff_of_nodup order.nodup (nodup_braidColumnIndexList t w)).2 fun W =>
+        (order.mem_iff W).trans mem_braidColumnIndexList.symm
+    refine le_trans (le_of_eq ?_) (le_trans (le_of_eq ((hperm.map _).sum_eq))
+      (sum_finrank_braidColumn_le C hQ Λ wt w ht))
     rw [List.map_pmap]
     refine (congrArg List.sum ((List.pmap_congr_left _ (g := fun a _ =>
       Module.finrank k (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ ∘ w) (sP a)
@@ -358,6 +364,17 @@ theorem exists_hasFiltration_braidRightSequenceCut (w : Equiv.Perm (Fin ℓ))
       (fun i => HasFiltration.single (c := sel i) (LinearEquiv.refl _ (S i))) h2
   exact ⟨_, map_val_flatMap_pmap_range L 1 (fun W => Seq.redPerm w⁻¹ (W⁻¹ • t)) sel
     (fun _ => rfl) hp, h3⟩
+
+/-- The standard filtration using the default ordering of the eligible indices. -/
+theorem exists_hasFiltration_braidRightSequenceCut (w : Equiv.Perm (Fin ℓ))
+    (f : TensorSpace wt →ₗ[𝕂] TensorSpace (wt ∘ w))
+    (hf : VOneCongr f (tensorPermute wt w).toLinearMap)
+    (hcls : braidClass C hQ hR Λ wt hwt w = (formDual hR (wt ∘ w)).comp f)
+    {ν : Multiset I} (t : Seq (stendhalWeight ℓ ν)) (ht : IsRedOrdered t) :
+    HasLabelledCutFiltration C hQ Λ w t ht
+      ((braidColumnIndexList t w).reverse.map (fun W => Seq.redPerm w⁻¹ (W⁻¹ • t))) :=
+  exists_hasFiltration_braidRightSequenceCutWith C hQ hR Λ wt hwt w f hf hcls t ht
+    (defaultBraidColumnOrdering t w)
 
 /-- **`f_n` from the class map** (Webster, arXiv:1309.3796v2, proof of Lemma 6.11, step
 `p_n → f_n`), in the form of `HasCornerStandardFiltration`. -/

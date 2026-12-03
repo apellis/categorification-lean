@@ -81,4 +81,32 @@ theorem ker_blockStandardCover (hs : ¬ Violated row s) :
   change (J).ringCon.mk' x.1.1 = 0 ↔ _
   rw [← TwoSidedIdeal.mem_ker, TwoSidedIdeal.ker_ringCon_mk']
 
+/-- The quotient of the ambient loading projective by its retained-boundary relations
+identifies with the loading summand of the exterior block column. This is the input
+comparison before applying the first braid in the presentation used by Webster v3,
+proof of Lemma 7.19, as in the loading presentation of Lemma 6.9. -/
+def blockStandardCoverQuotientEquiv (hs : ¬ Violated row s) :
+    (P ⧸ (blockLoadingKernel Q Λ t (f 0) (f 1)).restrictScalars k) ≃ₗ[k] S :=
+  (Submodule.quotEquivOfEq _ _ (ker_blockStandardCover Q Λ L M f β h s ho hs).symm).trans
+    (LinearMap.quotKerEquivOfSurjective (blockStandardCover Q Λ L M f β h s ho)
+      (blockStandardCover_surjective Q Λ L M f β h s ho))
+
+/-- The comparison sends the class of a diagram to its image under the loading cover. -/
+theorem blockStandardCoverQuotientEquiv_mk (hs : ¬ Violated row s) (x : P) :
+    blockStandardCoverQuotientEquiv Q Λ L M f β h s ho hs (Submodule.Quotient.mk x) =
+      blockStandardCover Q Λ L M f β h s ho x := by
+  simp only [blockStandardCoverQuotientEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk,
+    LinearMap.quotKerEquivOfSurjective_apply_mk]
+
+/-- Right multiplication in the ambient quotient agrees with multiplication at the bottom
+of the exterior block diagrams. -/
+theorem blockStandardCoverQuotientEquiv_right (hs : ¬ Violated row s) (x : P)
+    (d : (isIdempotentElem_violMk_redProj k Q Λ ν (redWord t)).Corner) :
+    (blockStandardCoverQuotientEquiv Q Λ L M f β h s ho hs
+      (Submodule.Quotient.mk (MulOpposite.op d • x))).1 =
+      (blockStandardCoverQuotientEquiv Q Λ L M f β h s ho hs (Submodule.Quotient.mk x)).1 *
+        q d.1 := by
+  simp only [blockStandardCoverQuotientEquiv_mk]
+  exact blockStandardCover_right Q Λ L M f β h s ho x d
+
 end Categorification.Stendhal.RedBlock

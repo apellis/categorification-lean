@@ -17916,6 +17916,8 @@ example :=
 
 example := TraceExterior.midSpectRegularDualBundledIso ℚ ℚ ℚ ℚ
 
+example := TraceExterior.midSpectRegularDualObjIso ℚ ℚ DualNumbers ℚ outerRegular
+
 end NonVacuityWebsterTraceExteriorExt
 
 namespace NonVacuityWebsterExtTor

@@ -161,6 +161,26 @@ theorem cutLeadingQuad_β (s : Seq (stendhalWeight ℓ (θ + γ)))
     (h : PrefixInFirstBlock j hj θ s) : (cutLeadingQuad j hj θ γ s h).1.β = 0 := rfl
 
 omit [DecidableEq I] in
+private theorem card_cutWeights (h : j ≤ ℓ) : Multiset.card
+    ((stendhalWeight j θ).map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j))) +
+      (stendhalWeight (ℓ - j) γ).map (Sum.map (id : I → I) (Fin.natAdd j))) =
+    Multiset.card (stendhalWeight ℓ (θ + γ)) := by
+  rw [cutInputWeights_add]
+  simp [stendhalWeight, Nat.add_sub_of_le h]
+
+/-- At the right endpoint the output suffix is empty, so the leading datum has no
+outgoing weight in the trace cut of Webster v3, §7.3, proof of Lemma 7.19. -/
+theorem cutLeadingQuad_outgoing_eq_zero_at_end (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (h : PrefixInFirstBlock j hj θ s) (hjℓ : j = ℓ) :
+    (cutLeadingQuad j hj θ γ s h).1.γ = 0 := by
+  let q := (cutLeadingQuad j hj θ γ s h).1
+  have hmid := midPos_of_not_lt j s (by omega)
+  have hsuffix := congrArg Multiset.card q.h₂
+  rw [Multiset.card_add, Seq.card_suffixWt, card_cutWeights hj] at hsuffix
+  change q.γ = 0
+  exact Multiset.card_eq_zero.mp (by omega)
+
+omit [DecidableEq I] in
 private theorem cutQuad_outgoing_isLeft (s : Seq (stendhalWeight ℓ (θ + γ)))
     (hs : IsRedOrdered s) {P T : Multiset (I ⊕ Fin (j + (ℓ - j)))}
     (q : MackeyQuad P
@@ -171,12 +191,7 @@ private theorem cutQuad_outgoing_isLeft (s : Seq (stendhalWeight ℓ (θ + γ)))
   have hsuffix := Multiset.mem_of_le (le_of_le_of_eq (Multiset.le_add_right _ _) q.h₂) hx
   rw [Seq.suffixWt] at hsuffix
   obtain ⟨a, _, ha⟩ := Multiset.mem_map.1 hsuffix
-  have hcard : Multiset.card
-      ((stendhalWeight j θ).map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j))) +
-        (stendhalWeight (ℓ - j) γ).map (Sum.map (id : I → I) (Fin.natAdd j))) =
-      Multiset.card (stendhalWeight ℓ (θ + γ)) := by
-    rw [cutInputWeights_add]
-    simp [stendhalWeight, Nat.add_sub_of_le hj]
+  have hcard := card_cutWeights (θ := θ) (γ := γ) hj
   let y : Fin (Multiset.card (stendhalWeight ℓ (θ + γ))) :=
     ⟨midPos j s + 0 + a.val, by have ha := a.isLt; omega⟩
   have hy : midPos j s ≤ y.val := by simp [y]

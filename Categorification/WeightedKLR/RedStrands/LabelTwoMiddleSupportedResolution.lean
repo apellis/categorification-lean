@@ -165,6 +165,19 @@ def actualAmbientMiddleToRelativeTorIso (h₂ : (2 : k) ≠ 0) (n : ℕ) :
     ambientMiddleSumHomology k (-(n : ℤ)) ≅ relativeMiddleTor k n :=
   ambientMiddleToRelativeTorIso k (middleAmbientAcyclic k) h₂ n
 
+/-- In characteristic two, the ambient middle term in the proof of Webster,
+arXiv:1309.3796v3, Proposition 8.4, is the two-dimensional dual-number module in every
+homological degree. This identifies the individual middle Tor groups appearing
+in the proof on pp. 85–86. -/
+def ambientMiddleSumHomology_of_two_eq_zero (h₂ : (2 : k) = 0) (n : ℕ) :
+    ambientMiddleSumHomology k (-(n : ℤ)) ≅ ModuleCat.of k (DualNumber k) := by
+  cases n with
+  | zero => exact ambientMiddleSumHomologyZero k
+  | succ n =>
+    have he : -(↑(n + 1) : ℤ) = Int.negSucc n := by omega
+    rw [he]
+    exact (ambientMiddlePositiveHomology_of_two_eq_zero k (middleAmbientAcyclic k) h₂ n).1
+
 end GroundField
 
 end OrdinaryDerived

@@ -11489,6 +11489,45 @@ noncomputable example := postTensorHomologyPositiveEven (k := ℚ) 1
 
 end NonVacuity.WebsterLabelTwoUnknot
 
+namespace NonVacuity.WebsterLabelTwoMiddleSeries
+
+open Categorification.Webster.LabelTwo
+
+noncomputable example := internalHomology_zero_scalar (k := ℚ)
+
+noncomputable example := internalHomology_zero_epsilon (k := ℚ)
+
+noncomputable example := internalHomology_odd (k := ℚ) 2 ⟨1, by decide⟩ (by decide)
+
+noncomputable example := internalHomology_positiveEven (k := ℚ) 1 (by decide) (by decide)
+
+example := internalHomology_off_support (k := ℚ) 3 (-8) (by decide) (by simp [InternalSupport])
+
+example : PowerSeries.coeff 3 signedMiddleSeries = -LaurentPolynomial.T (-6) :=
+  signedMiddleSeries_coeff_of_support 2 (-6) (by simp [InternalSupport])
+
+example : PowerSeries.coeff 2 signedMiddleSeries = LaurentPolynomial.T (-6) :=
+  signedMiddleSeries_coeff_of_support 1 (-6) (by simp [InternalSupport])
+
+example := signedMiddleSeries_coeff_eq_finrank (k := ℚ) (by decide) 3 (-6)
+
+example : IsUnit middleDenominator := middleDenominator_isUnit
+
+example := shiftedDecompositionSeries_polynomial_representation
+
+noncomputable example := internalHomology_scalar_of_two_eq_zero (k := ZMod 2) (by decide) 2
+
+noncomputable example := internalHomology_epsilon_of_two_eq_zero (k := ZMod 2) (by decide) 3
+
+example := internalHomology_off_support_of_two_eq_zero (k := ZMod 2) (by decide) 3 (-4)
+  (by decide) (by decide)
+
+example := signedMiddleSeriesCharacteristicTwo_coeff_eq_finrank (k := ZMod 2) (by decide) 3 (-8)
+
+example := signedMiddleSeriesCharacteristicTwo_relation
+
+end NonVacuity.WebsterLabelTwoMiddleSeries
+
 namespace NonVacuity.WebsterLabelTwoPolynomialPresentation
 
 open Categorification.Webster.LabelTwo
@@ -11685,6 +11724,13 @@ noncomputable example (n : ℕ) :=
   letI := DG.HasDerivedCategory.standard
     (TensorProductAlgebra ℚ (parameter ℚ) weights (({()} : Multiset Unit) + {()}))
   actualAmbientMiddleToRelativeTorIso ℚ (by decide) n
+
+open scoped DG.DegreeZero in
+noncomputable example (n : ℕ) :=
+  letI := DG.HasDerivedCategory.standard (ZMod 2)
+  letI := DG.HasDerivedCategory.standard
+    (TensorProductAlgebra (ZMod 2) (parameter (ZMod 2)) weights (({()} : Multiset Unit) + {()}))
+  ambientMiddleSumHomology_of_two_eq_zero (ZMod 2) (by decide) n
 
 section
 
@@ -12721,6 +12767,16 @@ example := incomingLiftTensorMap_nonzero ℚ
 example := incomingLiftShortComplex_shortExact ℚ
 
 example := outgoingCokernelShortComplex_shortExact ℚ
+
+example := exteriorCoevaluationHead_coefficients ℚ
+
+local instance incomingCokernelDerivedCategory : HasDerivedCategory.{0,0}
+    (TensorProductAlgebra ℚ (parameter ℚ) weights (({()} : Multiset Unit) + {()})) :=
+  HasDerivedCategory.small _
+
+example := incomingCokernelTorOne_map_nonzero ℚ
+
+example := labelTwoSimpleAmbientTorThree_isZero ℚ
 
 example := labelTwoIncomingExterior_simple ℚ
 
@@ -17510,6 +17566,22 @@ end NonVacuityVacuumDimBlock
 
 noncomputable section
 
+namespace NonVacuity.WebsterFundamentalBlock
+
+open Stendhal Stendhal.FundamentalCorner
+open scoped IsSimpleOrder
+
+local notation "T" => TensorProductAlgebra ℚ Q wt ({()} : Multiset Unit)
+
+/-- The middle head is a nonzero finite-length module in the block of Proposition 8.3. -/
+example : HasProjectiveDimensionLE (ModuleCat.of Tᵐᵒᵖ (rIdeal middleIdem ⧸ middleCutTrace)) 2 := by
+  have : IsSimpleModule Tᵐᵒᵖ (rIdeal middleIdem ⧸ middleCutTrace) :=
+    (middleCutTrace_eq_iff_simpleQuotient _).mp rfl
+  exact hasProjectiveDimensionLE_two_of_finiteLength _
+    (isFiniteLength_iff_isNoetherian_isArtinian.mpr ⟨inferInstance, inferInstance⟩)
+
+end NonVacuity.WebsterFundamentalBlock
+
 namespace NonVacuity.WebsterTensorProductCategorificationSl2
 
 open Categorification Categorification.Stendhal Categorification.TensorProductCategorification
@@ -17526,6 +17598,47 @@ private theorem tpcRouquier : IsRouquierQ (CartanDatum.ofGraph (⊥ : SimpleGrap
   unit_coeff i j hij := (hij (Subsingleton.elim i j)).elim
 
 private theorem tpcSymm : KLRSymm tpcQ := fun _ _ _ => rfl
+
+open CategoryTheory.Limits
+
+private theorem head_isIso_of_projective_simple {C : Type*} [Category* C] [Abelian C]
+    {P D L : C} [Simple L] [Projective L] (p : P ⟶ L) (hp : IsProjectiveCover p)
+    (g : P ⟶ D) [Epi g] (q : D ⟶ L) [Epi q] : IsIso q := by
+  have := hp.epi
+  let i := Projective.factorThru (𝟙 L) p
+  have hip : i ≫ p = 𝟙 L := Projective.factorThru_comp _ _
+  have hi : Epi (i ≫ p) := by rw [hip]; infer_instance
+  have := hp.essential i hi
+  have hpi : p ≫ i = 𝟙 P := (cancel_epi i).mp (by
+    rw [← Category.assoc, hip, Category.id_comp, Category.comp_id])
+  have : Simple P := Simple.of_iso (⟨p, i, hpi, hip⟩ : P ≅ L)
+  have hgq : g ≫ q ≠ 0 := by
+    intro h
+    have : Epi (0 : P ⟶ L) := h ▸ inferInstanceAs (Epi (g ≫ q))
+    exact Simple.not_isZero L (IsZero.of_epi_zero P L)
+  have := isIso_of_hom_simple hgq
+  have := mono_of_mono g q
+  have := isIso_of_mono_of_epi g
+  exact IsIso.of_isIso_comp_left g q
+
+/-- The vacuum block for one fundamental red strand is the ground field. Its regular
+module exercises the bound of Proposition 8.3, including the lower filtration hypothesis. -/
+example :
+    let A := TensorProductAlgebra ℚ tpcQ tpcΛ (0 : Multiset Unit)
+    HasProjectiveDimensionLE (ModuleCat.of A A) (2 * Nat.card (SimpleLabel A)) := by
+  let A := TensorProductAlgebra ℚ tpcQ tpcΛ (0 : Multiset Unit)
+  have : IsSemisimpleRing A := (tensorProductAlgebraZeroEquiv tpcQ tpcΛ).symm.toRingEquiv.isSemisimpleRing
+  refine webster_hasProjectiveDimensionLE_of_lowerHeadFiltrations (ν := 0) tpcQ tpcΛ
+    tpcRouquier tpcSymm ?_ A
+  intro l
+  have : Module.Projective A l.simple := Module.projective_of_isSemisimpleRing _ _
+  have : Projective l.simple := (IsProjective.iff_projective _).mp ‹Module.Projective A l.simple›
+  obtain ⟨g, hg⟩ := exists_epi_websterProj (ν := 0) tpcQ tpcΛ tpcRouquier l
+  have := epi_websterStandardHead (ν := 0) tpcQ tpcΛ tpcRouquier l
+  have := head_isIso_of_projective_simple (websterProjCover (ν := 0) tpcQ tpcΛ tpcRouquier l)
+    (isProjectiveCover_websterProjCover (ν := 0) tpcQ tpcΛ tpcRouquier l) g
+    (websterStandardHead (ν := 0) tpcQ tpcΛ tpcRouquier l)
+  exact .zero (isZero_kernel_of_mono _)
 
 private theorem tpcRegular : (CycKLR.projectiveRootDatum sl2RootDatum).IsXRegular := by
   change LinearIndependent ℤ (CycKLR.projectiveRootDatum sl2RootDatum).root
@@ -17567,5 +17680,159 @@ example :
     (P := tpcPres) (fun r => r.elim) (fun r => r.elim) rfl tpcRegular
 
 end NonVacuity.WebsterTensorProductCategorificationSl2
+
+namespace NonVacuity.WebsterMackeyWindowShuffle
+
+open KLR KLRAlgebra
+
+private abbrev strand : Multiset Unit := {()}
+private abbrev pair := strand + strand
+private def blocks : MackeyQuad pair pair pair pair :=
+  ⟨strand, strand, strand, strand, rfl, rfl, rfl, rfl⟩
+private abbrev parameters (_ _ : Unit) : MvPolynomial (Fin 2) ℚ := 0
+
+private theorem symmetric : KLRSymm parameters := fun i j h => (h (Subsingleton.elim i j)).elim
+
+/-- Both prefix and window induction shuffle two single strands with the regular input. -/
+example := mackeyWindowShuffleEquiv (Q := parameters) blocks (TensorKLR parameters pair pair)
+  symmetric
+
+example := mackeyWindowShuffleMap_fixed_iff (Q := parameters) blocks (TensorKLR parameters pair pair)
+  symmetric (Classical.choice (inferInstance : Nonempty (Seq pair))) shufOne
+
+end NonVacuity.WebsterMackeyWindowShuffle
+
+end
+
+noncomputable section
+
+namespace NonVacuityWebsterLinkPoincare
+open CategoryTheory CategoryTheory.Limits
+open Categorification.Stendhal
+open scoped DirectSum ZeroObject
+
+private def vacuumTerm (j : ℤ) : ModuleCat ℚ :=
+  if j = 0 then ModuleCat.of ℚ ℚ else 0
+
+private def vacuum : GradedCochainComplex ℚ := fun j =>
+  (HomologicalComplex.single (ModuleCat ℚ) (ComplexShape.up ℤ) 0).obj (vacuumTerm j)
+
+private theorem vacuum_isZero (i j : ℤ) (h : i ≠ 0 ∨ j ≠ 0) :
+    IsZero ((vacuum j).X i) := by
+  by_cases hi : i = 0
+  · subst i
+    rw [vacuum, HomologicalComplex.single_obj_X_self, vacuumTerm, ite_eq_right (h.resolve_left (by simp))]
+    exact isZero_zero _
+  · exact HomologicalComplex.isZero_single_obj_X _ _ _ _ hi
+
+private theorem vacuum_bounds : GradedCochainComplex.IsUpwardBounded vacuum where
+  finitePiece i j := by
+    by_cases h : i ≠ 0 ∨ j ≠ 0
+    · have := ModuleCat.subsingleton_of_isZero (vacuum_isZero i j h)
+      infer_instance
+    · push Not at h
+      obtain ⟨rfl, rfl⟩ := h
+      rw [vacuum, HomologicalComplex.single_obj_X_self, vacuumTerm, ite_eq_left rfl]
+      infer_instance
+  finiteWeights i := (Set.finite_singleton (0 : ℤ)).subset fun j hj =>
+    Set.mem_singleton_iff.2 <| by
+      by_contra h
+      exact hj (vacuum_isZero i j (Or.inr h))
+  upperBound := ⟨0, fun i j hi => vacuum_isZero i j (Or.inl (by omega))⟩
+  diagonalBound := ⟨0, fun i j hij => vacuum_isZero i j (by omega)⟩
+
+example :
+    (∀ i, Module.Finite ℚ (⨁ j, (vacuum j).homology i)) ∧
+      (∀ j, Module.Finite ℚ (⨁ i, (vacuum j).homology i)) :=
+  vacuum_bounds.finiteHomology
+
+example : (vacuum_bounds.signedPoincareSeries.coeff 0).coeff 0 = 1 := by
+  rw [GradedCochainComplex.IsUpwardBounded.signedPoincareSeries_coeff]
+  simp only [zpow_zero, Units.val_one, one_zsmul, neg_zero,
+    GradedCochainComplex.IsUpwardBounded.homologyDimension_coeff]
+  have e :=
+    HomologicalComplex.singleObjHomologySelfIso (ComplexShape.up ℤ) 0 (vacuumTerm 0)
+  change (Module.finrank ℚ (((HomologicalComplex.single (ModuleCat ℚ)
+    (ComplexShape.up ℤ) 0).obj (vacuumTerm 0)).homology 0) : ℤ) = 1
+  rw [LinearEquiv.finrank_eq e.toLinearEquiv,
+    show vacuumTerm 0 = ModuleCat.of ℚ ℚ from ite_eq_left rfl]
+  simp
+
+open Categorification DG
+open scoped DG.DegreeZero
+
+local instance : InternalGrading ℚ := scalarInternalGrading ℚ
+local instance : BigradedDGRing ℚ := scalarBigradedDGRing ℚ
+
+private abbrev scalarVacuum := CatModule.representable (⟨0⟩ : WeightCategory ℚ)
+
+private abbrev scalarVacuumComplex := GradedCochainComplex.ofScalarWeightModule scalarVacuum
+
+private def scalarVacuumCoordinate (i j : ℤ) : (scalarVacuumComplex j).X i →ₗ[ℚ] ℚ where
+  toFun x := x.val.val
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+private theorem scalarVacuumCoordinate_injective (i j : ℤ) :
+    Function.Injective (scalarVacuumCoordinate i j) :=
+  fun _ _ h => Subtype.ext (WeightCategory.hom_ext h)
+
+private theorem scalarVacuum_isZero (i j : ℤ) (h : i ≠ 0 ∨ j ≠ 0) :
+    IsZero ((scalarVacuumComplex j).X i) := by
+  apply ModuleCat.isZero_iff_subsingleton.mpr
+  suffices ∀ x, scalarVacuumCoordinate i j x = 0 from
+    ⟨fun x y => scalarVacuumCoordinate_injective i j ((this x).trans (this y).symm)⟩
+  intro x
+  rcases h with hi | hj
+  · have hx : x.val ∈ DG.grading i := x.property
+    exact (InDegreeZero.ring_mem_grading_iff.mp (WeightCategory.mem_grading_iff.mp hx)).resolve_left hi
+  · have hx := WeightCategory.mem_wgrading x.val
+    change x.val.val ∈ DG.grading (M := ℚ) (j - 0) at hx
+    exact (InDegreeZero.ring_mem_grading_iff.mp hx).resolve_left (by omega)
+
+private theorem scalarVacuum_bounds : GradedCochainComplex.IsUpwardBounded scalarVacuumComplex :=
+  GradedCochainComplex.IsUpwardBounded.ofScaledDiagonal 2 (by decide)
+    (fun i j => FiniteDimensional.of_injective _ (scalarVacuumCoordinate_injective i j))
+    (fun i => (Set.finite_singleton (0 : ℤ)).subset fun j hj =>
+      Set.mem_singleton_iff.2 <| by
+        by_contra hn
+        exact hj (scalarVacuum_isZero i j (Or.inr hn)))
+    ⟨0, fun i j hi => scalarVacuum_isZero i j (Or.inl (by omega))⟩
+    ⟨0, fun i j hij => scalarVacuum_isZero i j (by omega)⟩
+
+example :
+    (∀ i, Module.Finite ℚ (⨁ j, (scalarVacuumComplex j).homology i)) ∧
+      (∀ j, Module.Finite ℚ (⨁ i, (scalarVacuumComplex j).homology i)) :=
+  scalarVacuum_bounds.finiteHomology
+
+example := GradedCochainComplex.signedPoincareSeries_eq_of_quasiIso
+  scalarVacuum_bounds scalarVacuum_bounds (𝟙 scalarVacuum) (CatModule.isQuasiIso_id scalarVacuum)
+
+end NonVacuityWebsterLinkPoincare
+
+namespace NonVacuityWebsterExtTor
+
+open CategoryTheory.Limits DG.DegreeZero DG.DerivedCategory
+
+local instance : DG.HasDerivedCategory.{0, 0} ℚ := DG.HasDerivedCategory.small ℚ
+local instance : DG.HasDerivedCategory.{0, 0} ℤ := DG.HasDerivedCategory.small ℤ
+
+example : IsZero ((homologyFunctor ℤ (-1 : ℤ)).obj ((derivedTensor.{0} ℤ ℚ
+    (ModuleCat.of ℚᵐᵒᵖ ℚ)).obj
+      (Q.obj ((Categorification.degreeZeroModuleFunctor ℚ).obj (ModuleCat.of ℚ ℚ))))) :=
+  (isZero_derivedTensorHomology_iff_subsingleton_ext_rightDual (k := ℚ) ℚ
+    (ModuleCat.of ℚ ℚ) 1).2
+      (Abelian.Ext.subsingleton_of_projective (ModuleCat.of ℚ ℚ) (ModuleCat.of ℚ (RightDual ℚ ℚ)) 0)
+
+example : TorVanishesOffZero ℚ ℚ ℚ ℚ := by
+  apply torVanishesOffZero_of_subsingleton_ext_rightDual (k := ℚ)
+  intro n hn
+  cases n with
+  | zero => omega
+  | succ n =>
+    exact Abelian.Ext.subsingleton_of_projective
+      (ModuleCat.of ℚ ℚ) (ModuleCat.of ℚ (RightDual ℚ ℚ)) n
+
+end NonVacuityWebsterExtTor
 
 end

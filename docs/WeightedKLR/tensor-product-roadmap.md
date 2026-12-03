@@ -4,6 +4,32 @@ Targets 4 and 6 of issue #289 concern cyclotomic and red-strand algebras. The
 braided Hopf algebra for the weighted induction algebra is a separate result,
 recorded in [the Theorem 2.19 roadmap](thm-2-19-roadmap.md).
 
+## Current Webster priorities
+
+Finish the trace half of v3 Lemma 7.19 before extending the §8 calculations. The affine
+Mackey layers now have a comparison with the cut coefficient. The next steps are the
+ordered-loading quotient, the leading Hom-square identity on admissible loadings, and the
+ambient trace acyclicity argument. The latter uses the double-braid projective presentation
+and singleton spectator tests in the printed proof. [Webster v3, §7.3](https://arxiv.org/pdf/1309.3796v3#page=82)
+
+The counts below are distinct numbered results whose current proof routes use the input.
+Other inputs of those results are held fixed.
+
+| Route input | Results affected | Count |
+| --- | --- | --- |
+| Balanced kernel injectivity, legacy `(6.8-inj)` in v3 Lemma 6.9 | Lemma 6.9, Proposition 6.10, Corollary 6.11, Lemmas 6.12 and 6.13, Theorems 6.14 and 6.15, Corollaries 6.17 and 6.19, Proposition 6.20 | 10 |
+| Pull-off and its mirror at the cap coefficient | Lemmas 7.16, 7.17 and 7.19, Propositions 7.20 and 7.22 | 5 |
+| Derived trace exchange | Lemma 7.19, Propositions 7.20 and 7.22 | 3 |
+| Mixed-colour one-red cyclotomic inputs for the graded up-resolution | Theorem 5.28 and the general completed trace in Proposition 7.20 | 2 |
+| Coproduct preservation for the S-move | Proposition 7.22 | 1 |
+
+For the first row, the one-interior-black case is proved for symmetric Rouquier parameters
+over a field through `interleaved_markedColumn_injective_standard`. The next general case
+requires a presentation of relations among several exits modulo the higher-loading ideal.
+The interval sweep and paired crossing relation cancel the extreme leg
+(`RedBlock.mem_blockUpperIdeal_of_interval_right_leg`).
+Identify the marked joint witness modulo `ker δ_P`.
+
 ## Quotient bases and dimensions
 
 * For the ordinary monomial cyclotomic algebra the dimension of a homogeneous
@@ -1612,10 +1638,12 @@ functor is not a derived tensor product for non-minuscule labels. Removal item: 
 
 ### Phase F: §8, knot invariants
 
-Tangle functors and decategorification (Prop 8.1); finiteness for links (Thm 8.2) and
-minuscule tangles (Prop 8.3); the unknot for `sl₂` (Prop 8.4); independence of the
-projection (Thm 8.6, Lemma 8.7); ribbon elements (Prop 8.8); minuscule duality
-(Thm 8.11). All open.
+The printed targets are tangle functors and decategorification (Proposition 8.1), finiteness
+for links (Theorem 8.2) and minuscule tangles (Proposition 8.3), the `sl₂` unknot
+(Proposition 8.4), independence of the projection (Theorem 8.6 and Lemma 8.7), ribbon elements
+(Proposition 8.8), and minuscule duality (Theorem 8.11). These targets remain open in their
+stated generality. The [README](../../README.md) records the completed supporting calculations.
+Further supporting calculations are parked pending the trace proof.
 
 ### Phase G (optional): §9 comparisons and their inputs
 

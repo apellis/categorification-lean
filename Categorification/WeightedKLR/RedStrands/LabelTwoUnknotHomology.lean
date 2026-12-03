@@ -13,7 +13,7 @@ import Mathlib.LinearAlgebra.Isomorphisms
 /-!
 # The specialized label-two unknot complex
 
-Webster, arXiv:1309.3796v2, §8.2, printed page 81, proof of Proposition 8.4.
+Webster, arXiv:1309.3796v3, §8.2, pp. 84–85, proof of Proposition 8.4.
 Tensoring the periodic middle resolution with the quotient by the plus
 differential alternates zero with multiplication by twice epsilon. This
 module computes the ungraded homology of that complex over a field where
@@ -254,6 +254,14 @@ private theorem tensorDifferential_square (n : ℕ) :
 removed so that `degree n+1 → degree n` vanishes for even `n`. -/
 noncomputable abbrev postTensorComplex : ChainComplex (ModuleCat.{u} k) ℕ :=
   ChainComplex.of (fun _ => V) tensorDifferential tensorDifferential_square
+
+/-- The differential from degree `n+1` to degree `n` in the specialized complex. -/
+theorem postTensorComplex_d_succ (n : ℕ) :
+    ((postTensorComplex (k := k)).d (n + 1) n).hom =
+      if Even n then 0 else twiceEps := by
+  change (ChainComplex.of.d (fun _ => V) tensorDifferential (n + 1) n).hom = _
+  rw [ChainComplex.of_d]
+  by_cases h : Even n <;> simp [tensorDifferential, h]
 
 local notation "T" => postTensorComplex (k := k)
 local notation "shape" => ComplexShape.down ℕ

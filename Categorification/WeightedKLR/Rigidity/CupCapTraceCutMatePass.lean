@@ -663,6 +663,38 @@ theorem mateTheta_leading_suffix_firstRed_pure_iff (g : G)
   exact (mateTheta_leading_suffix_firstRed_iff hQ L' hR hP hPL hκ X g s hsr ρ d p rfl
     hρ i hb hi y v).trans (iff_eq_smul_congr _ c hc')
 
+/-- `mateTheta_leading_suffix_firstRed_pure_iff` with the local suffix word, the
+crossing diagram and the scalar given as variables with defining equations. -/
+theorem mateTheta_leading_suffix_firstRed_pure_iff_of_eq (g : G)
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (hsr : IsRedOrdered s)
+    (hs : PrefixInFirstBlock j hj θ s) (ρ : List ℕ) (d : ℕ)
+    (hρ : ∀ q ∈ ρ, midPos j s < q ∧ q + 1 < m)
+    (i : Fin d → I) (hb : ∀ a : Fin d, midPos j s + 1 + a.val < m)
+    (hi : ∀ a : Fin d,
+      (wordProd m ρ.reverse • s).lbl ⟨midPos j s + 1 + a.val, hb a⟩ = .inl (i a))
+    (w : List ℕ) (hlw : firstRedSuffix s ρ d = w)
+    (hw : ValidWord (Seq.suffixWt (cutLoading j hj θ γ s)
+      (midPos j s) (midPos_le_card_cut (j := j) s)).card w)
+    (u : Shuffle (Seq.card_add' cutHeadWeight cutTailWeight))
+    (hu : u.1 = (wordProd (cutHeadWeight + cutTailWeight).card
+      (ρ ++ List.range' (midPos j s) d))⁻¹)
+    (a : TensorProductAlgebra k Q Λ (θ + γ))
+    (ha : top (ψw (ρ ++ List.range' (midPos j s) d)) = a)
+    (c : k) (hc : ∏ b, Ring.inverse (cupScalar Q ν₀ (i b)) = c) (y : Dc) (v : L') :
+    let t := DG.TensorProductOver.tmul Dc (SC a y) g
+    let e := windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (redOrderedKLR k Q Λc ν₀)
+    let z := plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ (normPass s ρ (midPos j s) d i)
+      (plusStandardUnit (N := Xw) hQ (coef g y v))
+    ((Πp (Θ t) ⟨s, hsr⟩ (toWindowCoef v)).val = c • (Πc (Δ t) ⟨s, hsr⟩ (toWindowCoef v)).val ↔
+      ((WTop s hsr) (Submodule.Quotient.mk
+        (EndCornerPart.mk (e z) (windowEndAt_redOrdered_idem Xw hQ s z)))).val =
+      c • cutResSuffixLayerValue (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+        (θ := θ) (γ := γ) (ν₀ := ν₀) Xw ⟨s, hsr⟩ hs w u
+        (show Rx from coef g y v)) := by
+  subst hlw ha hc
+  exact mateTheta_leading_suffix_firstRed_pure_iff hQ L' hR hP hPL hκ X g s hsr hs ρ d hρ i hb
+    hi hw u hu y v
+
 /-- For the supported cut shuffle in Webster v3, §7.3, proof of Lemma 7.19,
 the normalized Hom square is equivalent to the comparison of the plus passage
 with the pure cut Mackey class. The normalization scalar is the field value
@@ -702,11 +734,11 @@ theorem mateTheta_leading_supportedShuffle_iff (g : G)
   have hn : (cutHeadWeight + cutTailWeight).card = m := by
     rw [cutInputWeights_add]
     simp [stendhalWeight, Nat.add_sub_of_le hj]
-  obtain ⟨ρ, _, hred, hρ, _, hu, hKLR⟩ :=
-    cutLoading_supportedShuffle_firstRedFactor Xw s hs hr hδ u x hx
-  obtain ⟨i, hb, hi, hp⟩ :=
-    cutLoading_supportedShuffle_firstRedColours Xw s hsr hs hδ ρ hred.validWord u hu x hx
-      (fun b => Ring.inverse (cupScalar Q ν₀ b))
+  have H1 := cutLoading_supportedShuffle_firstRedFactor Xw s hs hr hδ u x hx
+  obtain ⟨ρ, _h0, hred, hρ, _hb0, hu, hKLR⟩ := H1
+  have H2 := cutLoading_supportedShuffle_firstRedColours Xw s hsr hs hδ ρ hred.validWord u hu
+    x hx (fun b => Ring.inverse (cupScalar Q ν₀ b))
+  obtain ⟨i, hb, hi, hp⟩ := H2
   have hc : (∏ b, Ring.inverse (cupScalar Q ν₀ (i b))) = c :=
     hp.trans (leadingTraceRescale_val hκ s hs).symm
   have hρ' (b : ℕ) (hb' : b ∈ shiftWord p ρ) : p < b ∧ b + 1 < m := by
@@ -726,16 +758,9 @@ theorem mateTheta_leading_supportedShuffle_iff (g : G)
     rw [← castCut_affine_ψw (Λ := Λ) (hj := hj) (θ := θ) (γ := γ) (shufWord u).reverse,
       hKLR, hshift, castCut_affine_ψw]
   refine ⟨ρ, i, hred, hu, hc, ?_⟩
-  have hw : ValidWord (Seq.suffixWt (cutLoading j hj θ γ s)
-      (midPos j s) (midPos_le_card_cut (j := j) s)).card (firstRedSuffix s (shiftWord p ρ) d) := by
-    rw [hlocal]
-    exact hred.validWord
-  have h := mateTheta_leading_suffix_firstRed_pure_iff hQ L' hR hP hPL hκ X g s hsr hs
-    (shiftWord p ρ) d hρ' i hb hi hw u hu' y v
-  dsimp only at h
-  rw [← ha, hlocal] at h
-  rw [← hc]
-  exact h
+  exact mateTheta_leading_suffix_firstRed_pure_iff_of_eq hQ L' hR hP hPL hκ X g s hsr hs
+    (shiftWord p ρ) d hρ' i hb hi (ρ ++ List.range' 0 d) hlocal hred.validWord u hu' a ha.symm
+    c hc y v
 
 /-- Webster v3, §7.3, proof of Lemma 7.19. If the prefix cannot come from the
 first block, the leading cut corner vanishes. The normalized Hom square then

@@ -33,7 +33,8 @@ Webster's proof does not spell this out. No new hypothesis.
 ## Main definitions
 
 * `Stendhal.CupCap.headLayer`,
-  `Stendhal.CupCap.headLayerCutMackeyCornerEquiv`, `Stendhal.CupCap.headLayerStendhalModule`.
+  `Stendhal.CupCap.HeadLayerMackeyCorner`, `Stendhal.CupCap.headLayerCutMackeyCornerEquiv`,
+  `Stendhal.CupCap.headLayerStendhalModule`.
 
 ## Main results
 
@@ -181,17 +182,30 @@ set_option hygiene false in
 local notation "Bp" => BlocksMid Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
   (PlusInput Q Λ Λc j hj θ ν₀ γ X) hQ
 
+variable (j hj Q Λ Λc θ γ ν₀) in
+/-- The window corner of the outer Mackey layer `N - m`. -/
+def HeadLayerMackeyCorner (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) : Type :=
+  LayerCorner (WE s)
+    (G := cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp (midPos j s + N) (N - m))
+    (F := cutMackeyFiltLower Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+      (midPos j s + N) (N - m))
+    (fun g _ hv => plusMackeyFilt_insertMap j hj Q Λ Λc θ γ ν₀ hQ X s g hv)
+    (fun g v hv => windowEndAt_mem_lower X hQ s (N - m) g v hv)
+    (redOrderedKLR k Q Λc ν₀) (windowEndAt_comm X hQ s) (windowEndAt_one_mul X hQ s)
+
+instance (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
+    AddCommGroup (HeadLayerMackeyCorner j hj Q Λ Λc θ γ ν₀ X hQ s m) :=
+  instAddCommGroupLayerCorner _ _ _ _ _ _
+
+instance (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
+    Module Rc (HeadLayerMackeyCorner j hj Q Λ Λc θ γ ν₀ X hQ s m) :=
+  instModuleLayerCorner _ _ _ _ _ _
+
 /-- A head-strand layer is the window corner of the corresponding outer
 Mackey layer, with the window algebra acting on both sides. -/
 def headLayerCutMackeyCornerEquiv (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) (hm : m ≤ N) :
     headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m ≃ₗ[Rc]
-      LayerCorner (WE s)
-        (G := cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp (midPos j s + N) (N - m))
-        (F := cutMackeyFiltLower Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
-          (midPos j s + N) (N - m))
-        (fun g _ hv => plusMackeyFilt_insertMap j hj Q Λ Λc θ γ ν₀ hQ X s g hv)
-        (fun g v hv => windowEndAt_mem_lower X hQ s (N - m) g v hv)
-        (redOrderedKLR k Q Λc ν₀) (windowEndAt_comm X hQ s) (windowEndAt_one_mul X hQ s) :=
+      HeadLayerMackeyCorner j hj Q Λ Λc θ γ ν₀ X hQ s m :=
   (endCornerLayerEquiv (WE s) (plusHeadFilt_action X hQ s m)
     (plusHeadFilt_action X hQ s (m + 1)) (redOrderedKLR k Q Λc ν₀)
     redOrderedKLR_mul_self (windowEndAt_comm X hQ s) (windowEndAt_one_mul X hQ s)).trans

@@ -11730,7 +11730,7 @@ noncomputable example (n : ℕ) :=
   letI := DG.HasDerivedCategory.standard (ZMod 2)
   letI := DG.HasDerivedCategory.standard
     (TensorProductAlgebra (ZMod 2) (parameter (ZMod 2)) weights (({()} : Multiset Unit) + {()}))
-  actualAmbientMiddleSumHomology_of_two_eq_zero (ZMod 2) (by decide) n
+  ambientMiddleSumHomology_of_two_eq_zero (ZMod 2) (by decide) n
 
 section
 

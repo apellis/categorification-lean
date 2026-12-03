@@ -2,6 +2,7 @@ import Categorification
 import Mathlib.Algebra.Homology.Single
 import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
 import Mathlib.Algebra.Category.Grp.Zero
+import Mathlib.Algebra.TrivSqZeroExt.Basic
 import Mathlib.Analysis.Real.Sqrt
 import LieLean.Algebra.QuantumGroup.Sl2.SimpleModule
 
@@ -17882,6 +17883,38 @@ example := GradedCochainComplex.signedPoincareSeries_eq_of_quasiIso
   scalarVacuum_bounds scalarVacuum_bounds (𝟙 scalarVacuum) (CatModule.isQuasiIso_id scalarVacuum)
 
 end NonVacuityWebsterLinkPoincare
+
+namespace NonVacuityWebsterTraceExteriorExt
+
+open scoped TensorProduct
+
+private abbrev DualNumbers := TrivSqZeroExt ℚ ℚ
+
+private abbrev simpleMiddle : ModuleCat DualNumbers :=
+  (ModuleCat.restrictScalars (TrivSqZeroExt.fstHom ℚ ℚ ℚ).toRingHom).obj (ModuleCat.of ℚ ℚ)
+
+private abbrev outerRegular : ModuleCat (ℚ ⊗[ℚ] ℚ) :=
+  ModuleCat.of (ℚ ⊗[ℚ] ℚ) (ℚ ⊗[ℚ] ℚ)
+
+local instance : Module ℚ outerRegular := Module.compHom _ (algebraMap ℚ (ℚ ⊗[ℚ] ℚ))
+
+local instance : FiniteDimensional ℚ outerRegular := by
+  let e := Algebra.TensorProduct.lid ℚ ℚ
+  let f : outerRegular →ₗ[ℚ] ℚ :=
+    { toFun := e
+      map_add' := e.map_add
+      map_smul' := fun c x => by
+        change e ((algebraMap ℚ (ℚ ⊗[ℚ] ℚ) c) * x) = c * e x
+        calc
+          _ = e (algebraMap ℚ (ℚ ⊗[ℚ] ℚ) c) * e x := map_mul e _ _
+          _ = c * e x := congrArg (fun y => y * e x) (e.commutes c) }
+  exact FiniteDimensional.of_injective f e.injective
+
+example :=
+  TraceExterior.subsingleton_ext_midSpect_regularRightDual ℚ ℚ DualNumbers ℚ
+    outerRegular outerRegular simpleMiddle 1 (by decide)
+
+end NonVacuityWebsterTraceExteriorExt
 
 namespace NonVacuityWebsterExtTor
 

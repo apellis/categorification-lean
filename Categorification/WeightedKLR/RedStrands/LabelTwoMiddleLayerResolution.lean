@@ -68,11 +68,11 @@ private def relativeAugmentation : S →ₗ[B] Qmod where
     obtain ⟨a, rfl⟩ := (Higher).ringCon.mk'_surjective b
     exact (LinearMap.range (diagramPlus k)).mkQ.map_smul a z
 
-private abbrev actualRelativeDifferential (n : ℕ) : ModuleCat.of B S ⟶ ModuleCat.of B S :=
+private abbrev relativeDifferential (n : ℕ) : ModuleCat.of B S ⟶ ModuleCat.of B S :=
   ModuleCat.ofHom (relativeLinear k (if Even n then diagramPlus k else diagramMinus k))
 
 private theorem relativeSquare (n : ℕ) :
-    actualRelativeDifferential k (n + 1) ≫ actualRelativeDifferential k n = 0 := by
+    relativeDifferential k (n + 1) ≫ relativeDifferential k n = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
@@ -88,11 +88,11 @@ private theorem relativeSquare (n : ℕ) :
 
 /-- The alternating diagrammatic dot complex over the middle layer. -/
 def relativeMiddleComplex : ChainComplex (ModuleCat B) ℕ :=
-  ChainComplex.of (fun _ => ModuleCat.of B S) (actualRelativeDifferential k) (relativeSquare k)
+  ChainComplex.of (fun _ => ModuleCat.of B S) (relativeDifferential k) (relativeSquare k)
 
 private theorem relativeMiddle_d (n : ℕ) :
-    (relativeMiddleComplex k).d (n + 1) n = actualRelativeDifferential k n :=
-  ChainComplex.of_d (fun _ : ℕ => ModuleCat.of B S) (actualRelativeDifferential k) n
+    (relativeMiddleComplex k).d (n + 1) n = relativeDifferential k n :=
+  ChainComplex.of_d (fun _ : ℕ => ModuleCat.of B S) (relativeDifferential k) n
 
 private theorem relativeMiddleExactAt (n : ℕ) : (relativeMiddleComplex k).ExactAt (n + 1) := by
   rw [HomologicalComplex.exactAt_iff' _ (n + 2) (n + 1) n
@@ -100,7 +100,7 @@ private theorem relativeMiddleExactAt (n : ℕ) : (relativeMiddleComplex k).Exac
     ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
   change Function.Exact ((relativeMiddleComplex k).d (n + 2) (n + 1))
     ((relativeMiddleComplex k).d (n + 1) n)
-  have h₁ : (relativeMiddleComplex k).d (n + 2) (n + 1) = actualRelativeDifferential k (n + 1) :=
+  have h₁ : (relativeMiddleComplex k).d (n + 2) (n + 1) = relativeDifferential k (n + 1) :=
     relativeMiddle_d k (n + 1)
   rw [h₁, relativeMiddle_d k n]
   change Function.Exact
@@ -116,7 +116,7 @@ local notation "M" => ModuleCat.of B Qmod
 local notation "C" => relativeMiddleComplex k
 local notation "shape" => ComplexShape.down ℕ
 
-private theorem relativeZeroAug : actualRelativeDifferential k 0 ≫
+private theorem relativeZeroAug : relativeDifferential k 0 ≫
     ModuleCat.ofHom (relativeAugmentation k) = 0 := by
   apply ModuleCat.hom_ext
   apply LinearMap.ext

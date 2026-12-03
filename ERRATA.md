@@ -384,7 +384,7 @@ individual middle groups over the diagrammatic ambient algebra, by the two
 connecting isomorphisms and the higher-supported resolution.
 
 **Declarations.** `Categorification.Stendhal.LabelTwo.ambientMiddlePositiveHomology`
-and `Categorification.Stendhal.LabelTwo.actualAmbientMiddleSumHomology_of_two_eq_zero`.
+and `Categorification.Stendhal.LabelTwo.ambientMiddleSumHomology_of_two_eq_zero`.
 
 **Roadmap.** The comparison of the entire unknot with the exterior and middle
 terms, and the resulting signed series in characteristic two, remain open.

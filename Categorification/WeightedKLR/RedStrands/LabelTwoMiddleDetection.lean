@@ -74,7 +74,7 @@ private theorem cutTensor_proj :
     parabolicLastCyclotomic_e q₀ wt₂ oneBlack u, prefixIdem, e_single, map_one,
     ← Algebra.TensorProduct.one_def]
 
-private theorem cutTensor_actual :
+private theorem affineElement_cutTensor :
     affineElement k (concat P α δ (cutTensor k)) = E := by
   unfold affineElement cutTensor
   rw [concat_e_tmul_e, castKLR_e]
@@ -127,7 +127,7 @@ private theorem unit_fixed (n : D) : E • (U n) = U n := by
   change ρ (affineElement k (concat P α δ (cutTensor k))) (U n) = _ at h
   have hr : parabolicInputMap q₀ wt₂ oneBlack oneBlack (cutTensor k) • n = n :=
     (congrArg (fun a : D => a • n) (cutTensor_proj k)).trans (one_smul D n)
-  have hl := congrArg (fun a : A => ρ a (U n)) (cutTensor_actual k)
+  have hl := congrArg (fun a : A => ρ a (U n)) (affineElement_cutTensor k)
   exact hl.symm.trans (h.trans (congrArg U hr))
 
 /-- The cyclic map from the actual middle standard to the induced
@@ -151,7 +151,7 @@ private def testFixed : fixSub k S E →ₗ[k] LinearMap.range U where
     have q := parabolicStandardAction_concat_mem_range q₀ wt₂ oneBlack oneBlack D (parameterSymm k)
       (cutTensor k) (testModuleMap k x.val)
     change ρ (affineElement k (concat P α δ (cutTensor k))) _ ∈ LinearMap.range U at q
-    rw [cutTensor_actual] at q
+    rw [affineElement_cutTensor] at q
     change E • (testModuleMap k x.val) ∈ LinearMap.range U at q
     rwa [h] at q⟩
   map_add' x y := Subtype.ext ((testModuleMap k).map_add x.val y.val)

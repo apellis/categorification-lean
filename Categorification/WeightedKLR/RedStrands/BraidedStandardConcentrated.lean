@@ -177,7 +177,7 @@ theorem isZero_doubleBraidingFunctor_loadingProjective_homology
         (DG.DerivedCategory.Q.obj (DGModuleCat.of (C (List.finRange ℓ))ᵐᵒᵖ
           (InDegreeZero ↥(rIdeal (violLoadingIdem (k := k) (Q := Q) (Λ := Λ) hs))))))) := by
   let F := braidingFunctor.{w} k Q Λ ν κ (List.finRange ℓ)
-  let e := braidingFunctorObjLoadingProjectiveIso (k := k) (Q := Q) (Λ := Λ) (κ := κ) hs
+  let e := braidingFunctorObjLoadingProjectiveIso.{w} (k := k) (Q := Q) (Λ := Λ) («κ» := κ) hs
   have hz := isZero_braidingFunctor_homology_of_standardFiltration hρ hQ σ D hf hX n hn
   exact hz.of_iso ((homologyFunctor (A := (C (List.finRange ℓ))ᵐᵒᵖ) ℤ n).mapIso (F.mapIso e))
 
@@ -251,10 +251,9 @@ theorem returnBraidCutMk_ker_hasStandardFiltration
     (hQuot : IsZero ((homologyFunctor ℤ (-1)).obj ((braidingFunctor.{w} k Q Λ ν κ (redWord t)).obj
       (DG.DerivedCategory.Q.obj ((degreeZeroModuleFunctor (C κ)ᵐᵒᵖ).obj
         (ModuleCat.of (C κ)ᵐᵒᵖ (BraidCutQuotient Q Λ t a b κ))))))) :
-    HasFiltration (fun s => ModuleCat.of (C (redWord t))ᵐᵒᵖ
-      (TensorProductOver (C κ)ᵐᵒᵖ (OpBimodule (C κ) (B κ (redWord t)))
-        (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) s.val κ))) n
-      (ModuleCat.of (C (redWord t))ᵐᵒᵖ (LinearMap.ker (returnBraidCutMk Q Λ t a b κ))) :=
+    HasFiltration (fun s => returnBraidTensorModule Q Λ t κ (ModuleCat.of (C κ)ᵐᵒᵖ
+      (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) s.val κ))) n
+      (returnBraidCutKernelModule Q Λ t a b κ) :=
   returnBraidCutMk_ker_hasFiltration Q Λ t a b κ h
     (fun s _ => isZero_braidingFunctor_homology_loadingStandard hρ hQ σ D hf s.2 (-1) (by decide))
     hQuot
@@ -283,10 +282,9 @@ theorem returnBraidCutMk_ker_hasRetainedRootFiltration
       (m ++ n) (ModuleCat.of (C κ)ᵐᵒᵖ (violCorner k Q Λ ν t κ)))
     (hm : ∀ u ∈ m, ¬ adjacentBlockRoot a b t < adjacentBlockRoot a b u.1)
     (hn : ∀ u ∈ n, adjacentBlockRoot a b t < adjacentBlockRoot a b u.1) :
-    HasFiltration (fun s => ModuleCat.of (C (redWord t))ᵐᵒᵖ
-      (TensorProductOver (C κ)ᵐᵒᵖ (OpBimodule (C κ) (B κ (redWord t)))
-        (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) s.val κ))) n
-      (ModuleCat.of (C (redWord t))ᵐᵒᵖ (LinearMap.ker (returnBraidCutMk Q Λ t a b κ))) := by
+    HasFiltration (fun s => returnBraidTensorModule Q Λ t κ (ModuleCat.of (C κ)ᵐᵒᵖ
+      (ViolLoadingStandard (k := k) (Q := Q) (Λ := Λ) s.val κ))) n
+      (returnBraidCutKernelModule Q Λ t a b κ) := by
   have hUpper := braidCutUpper_hasRetainedRootFiltration hρ hQ σ t a b hκ h hm hn
   have hQuot := braidCutQuotient_hasStandardFiltration Q Λ t a b κ h
     (fun u hu => braidCutHigher_kills_loadingStandard hρ hQ σ t a b hκ u.2 (hm u hu)) hn

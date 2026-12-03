@@ -300,6 +300,14 @@ theorem returnBraidCutMk_exact :
       (Upper).subtype (braidCutMk Q Λ t a b κ)
       (LinearMap.exact_subtype_mkQ Upper) (braidCutMk_surjective Q Λ t a b κ)
 
+/-- The ordinary return braid on a module at the intermediate order. -/
+def returnBraidTensorModule (X : ModuleCat Uᵐᵒᵖ) : ModuleCat Tᵐᵒᵖ :=
+  ModuleCat.of Tᵐᵒᵖ (RT X)
+
+/-- The kernel of the ordinary return-braid quotient map as a module at the returning order. -/
+def returnBraidCutKernelModule : ModuleCat Tᵐᵒᵖ :=
+  ModuleCat.of Tᵐᵒᵖ (LinearMap.ker (returnBraidCutMk Q Λ t a b κ))
+
 universe w
 
 /-- If the return braid has no `Tor₁` on the retained-boundary quotient or on the
@@ -316,8 +324,8 @@ theorem returnBraidCutMk_ker_hasFiltration
     (hQuot : CategoryTheory.Limits.IsZero ((DG.DerivedCategory.homologyFunctor (A := Tᵐᵒᵖ) ℤ (-1)).obj
       ((derivedTensor.{w} Tᵐᵒᵖ Uᵐᵒᵖ Rev).obj (DG.DerivedCategory.Q.obj
         ((degreeZeroModuleFunctor Uᵐᵒᵖ).obj (ModuleCat.of Uᵐᵒᵖ CutQuot)))))) :
-    ModuleFiltration.HasFiltration (fun c => ModuleCat.of Tᵐᵒᵖ (RT (L c))) n
-      (ModuleCat.of Tᵐᵒᵖ (LinearMap.ker (returnBraidCutMk Q Λ t a b κ))) :=
+    ModuleFiltration.HasFiltration (fun c => returnBraidTensorModule Q Λ t κ (L c)) n
+      (returnBraidCutKernelModule Q Λ t a b κ) :=
   h.ordinaryTensorKer (A := Tᵐᵒᵖ) (B := Uᵐᵒᵖ) (M := Rev)
     (Y := ModuleCat.of Uᵐᵒᵖ Column) (Z := ModuleCat.of Uᵐᵒᵖ CutQuot)
     (Upper).subtype (braidCutMk Q Λ t a b κ)

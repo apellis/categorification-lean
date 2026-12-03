@@ -129,8 +129,8 @@ theorem braidCutUpper_eq_idempotentTrace :
             _ = (((pt * z) * (E κ * load u)) * E κ) * (w * E κ) := by
               rw [hel, mul_assoc (pt * z) (load u) (E κ), her]
             _ = _ := by simp only [mul_assoc]
-        rw [hcut]
-        exact G.smul_mem _ (Submodule.subset_span ⟨e, he, cut z, rfl⟩)
+        change cut (z * load u * w) ∈ G
+        exact hcut.symm ▸ G.smul_mem _ (Submodule.subset_span ⟨e, he, cut z, rfl⟩)
       | zero => intro z w; simpa only [mul_zero, zero_mul, map_zero] using G.zero_mem
       | add x y _ _ hx hy =>
         intro z w
@@ -286,8 +286,11 @@ theorem returnBraidCutMk_surjective : Function.Surjective (returnBraidCutMk Q Λ
 This is the ordinary tensor sequence at the return crossing in the double-braid
 presentation of Webster v3, Lemma 7.19. -/
 theorem returnBraidCutMk_exact :
-    Function.Exact (returnBraidCutHigherMap Q Λ t a b κ) (returnBraidCutMk Q Λ t a b κ) :=
-  TensorProductOver.exact_map_id_of_surjective (M := Rev) (Upper).subtype
+    Function.Exact (returnBraidCutHigherMap Q Λ t a b κ) (returnBraidCutMk Q Λ t a b κ) := by
+  change Function.Exact
+    (TensorProductOver.map (LinearMap.id : Rev →ₗ[Uᵐᵒᵖᵐᵒᵖ] Rev) (Upper).subtype)
+    (TensorProductOver.map (LinearMap.id : Rev →ₗ[Uᵐᵒᵖᵐᵒᵖ] Rev) (braidCutMk Q Λ t a b κ))
+  exact TensorProductOver.exact_map_id_of_surjective (M := Rev) (Upper).subtype
     (braidCutMk Q Λ t a b κ) (LinearMap.exact_subtype_mkQ Upper) (braidCutMk_surjective Q Λ t a b κ)
 
 universe w
@@ -300,15 +303,15 @@ theorem returnBraidCutMk_ker_hasFiltration
     [HasDerivedCategory.{w} Uᵐᵒᵖ] [HasDerivedCategory.{w} Tᵐᵒᵖ]
     {ι : Type*} {L : ι → ModuleCat Uᵐᵒᵖ} {n : List ι}
     (h : ModuleFiltration.HasFiltration L n (ModuleCat.of Uᵐᵒᵖ (↥Upper)))
-    (hL : ∀ c ∈ n, CategoryTheory.Limits.IsZero ((DerivedCategory.homologyFunctor ℤ (-1)).obj
-      ((derivedTensor Tᵐᵒᵖ Uᵐᵒᵖ Rev).obj (DerivedCategory.Q.obj
+    (hL : ∀ c ∈ n, CategoryTheory.Limits.IsZero ((DG.DerivedCategory.homologyFunctor (A := Tᵐᵒᵖ) ℤ (-1)).obj
+      ((derivedTensor.{w} Tᵐᵒᵖ Uᵐᵒᵖ Rev).obj (DG.DerivedCategory.Q.obj
         ((degreeZeroModuleFunctor Uᵐᵒᵖ).obj (L c))))))
-    (hQuot : CategoryTheory.Limits.IsZero ((DerivedCategory.homologyFunctor ℤ (-1)).obj
-      ((derivedTensor Tᵐᵒᵖ Uᵐᵒᵖ Rev).obj (DerivedCategory.Q.obj
+    (hQuot : CategoryTheory.Limits.IsZero ((DG.DerivedCategory.homologyFunctor (A := Tᵐᵒᵖ) ℤ (-1)).obj
+      ((derivedTensor.{w} Tᵐᵒᵖ Uᵐᵒᵖ Rev).obj (DG.DerivedCategory.Q.obj
         ((degreeZeroModuleFunctor Uᵐᵒᵖ).obj (ModuleCat.of Uᵐᵒᵖ CutQuot)))))) :
     ModuleFiltration.HasFiltration (fun c => ModuleCat.of Tᵐᵒᵖ (RT (L c))) n
       (ModuleCat.of Tᵐᵒᵖ (LinearMap.ker (returnBraidCutMk Q Λ t a b κ))) :=
-  h.ordinaryTensorKer (A := Tᵐᵒᵖ) (M := Rev)
+  h.ordinaryTensorKer (A := Tᵐᵒᵖ) (B := Uᵐᵒᵖ) (M := Rev)
     (Y := ModuleCat.of Uᵐᵒᵖ Column) (Z := ModuleCat.of Uᵐᵒᵖ CutQuot)
     (Upper).subtype (braidCutMk Q Λ t a b κ)
     Subtype.val_injective (LinearMap.exact_subtype_mkQ Upper)

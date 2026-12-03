@@ -133,6 +133,45 @@ private theorem cutLayer_cast_eq_indexCast {I k : Type*} [DecidableEq I] [CommRi
   subst n'
   rfl
 
+/-- The cut suffix class as an index cast of the cut Mackey layer map. -/
+private theorem cutMackeySuffixLayerValue_eq_indexCast {I k : Type*} [DecidableEq I] [CommRing k]
+    {a r : ℕ} {Q : I → I → MvPolynomial (Fin 2) k}
+    {Λ : Fin (a + r) → I →₀ ℕ} {θ β : Multiset I}
+    {N : Type*} [AddCommGroup N] [Module k N] [Module (cutFactorAlgebra Q Λ θ β) N]
+    [IsScalarTower k (cutFactorAlgebra Q Λ θ β) N]
+    (l : Seq (Multiset.map (Sum.map (id : I → I) (Fin.castAdd r)) (stendhalWeight a θ) +
+      Multiset.map (Sum.map (id : I → I) (Fin.natAdd a)) (stendhalWeight r β))) (p : ℕ)
+    (hp : p ≤ (Multiset.map (Sum.map (id : I → I) (Fin.castAdd r)) (stendhalWeight a θ) +
+      Multiset.map (Sum.map (id : I → I) (Fin.natAdd a)) (stendhalWeight r β)).card)
+    (q : MackeyQuad (Seq.prefixWt l p hp) (Seq.suffixWt l p hp)
+      (Multiset.map (Sum.map (id : I → I) (Fin.castAdd r)) (stendhalWeight a θ))
+      (Multiset.map (Sum.map (id : I → I) (Fin.natAdd a)) (stendhalWeight r β)))
+    (h₀ : q.β.card = 0) (w : List ℕ)
+    (u : Shuffle (Seq.card_add' (Multiset.map (Sum.map (id : I → I) (Fin.castAdd r))
+      (stendhalWeight a θ)) (Multiset.map (Sum.map (id : I → I) (Fin.natAdd a))
+      (stendhalWeight r β)))) (x : N) :
+    cutMackeySuffixLayerValue (Q := Q) (Λ := Λ) (θ := θ) (β := β) (N := N) l p hp q h₀ w u x =
+      cutLayerIndexCast Q Λ θ β N (Seq.card_prefixWt l p hp) 0
+        (cutMackeyLayerMap Q Λ θ β N (Seq.prefixWt l p hp).card 0
+          (indMackeyLeftMap (Q := stendhalQ Q Λ) (Seq.prefixWt_add_suffixWt l p hp).symm
+            (CutInput Q Λ θ β N) q h₀
+            (mackeySuffixTensor (Q := stendhalQ Q Λ) q (Seq.prefixSeq l p hp)
+              (Seq.suffixSeq l p hp) w
+              (concatIdem (Q := stendhalQ Q Λ) (u.1 • l) • (show CutInput Q Λ θ β N from x))))) := by
+  unfold cutMackeySuffixLayerValue
+  exact cutLayer_cast_eq_indexCast _ _
+
+private theorem cutMackeyLayerMap_indLayerCastEquiv {I k : Type*} [DecidableEq I] [CommRing k]
+    {a r : ℕ} {Q : I → I → MvPolynomial (Fin 2) k}
+    {Λ : Fin (a + r) → I →₀ ℕ} {θ β : Multiset I}
+    {N : Type*} [AddCommGroup N] [Module k N] [Module (cutFactorAlgebra Q Λ θ β) N]
+    [IsScalarTower k (cutFactorAlgebra Q Λ θ β) N] (n c : ℕ)
+    (y : SubLayer (indMackeyFilt Q Λ θ β N n c) (indMackeyFiltLower Q Λ θ β N n c)) :
+    cutMackeyLayerMap Q Λ θ β N n c (indLayerCastEquiv Q Λ θ β N n c y) =
+      cutMackeyLayerMap Q Λ θ β N n c y := by
+  obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective _ y
+  rfl
+
 private theorem indLayerCastEquiv_symm_apply_eq' {I k : Type*} [DecidableEq I] [CommRing k]
     {a r : ℕ} {Q : I → I → MvPolynomial (Fin 2) k}
     {Λ : Fin (a + r) → I →₀ ℕ} {θ β : Multiset I}
@@ -259,24 +298,39 @@ theorem cutWindowCorner_suffix_topOne (w : Seq (stendhalWeight 2 ν₀)) (hsr : 
     ((congrArg Ξc hT).trans hE).trans
       ((congrArg (indMackeyLayerAct Yc (e l) hzl 0) (aC.apply_symm_apply (Ξc y))).symm.trans
         (indLayerCastEquiv_act hzl 0 V).symm)
-  have hR : cutResSuffixLayerValue X ⟨s, hsr⟩ h ρ u (show Rx from x) =
-      bC (πC (Ξc (mackeySuffixTensor (Q := Sc) q₁ preC sufC ρ
-        (concatIdem (Q := Sc) (u.1 • l) • (show Yc from x))))) :=
-    (cutResSuffixLayerValue_eq X ⟨s, hsr⟩ h ρ u (show Rx from x)).trans
-      (cutLayer_cast_eq_indexCast hC _)
+  have hR1 := cutResSuffixLayerValue_eq X ⟨s, hsr⟩ h ρ u (show Rx from x)
+  have hb : cutMackeySuffixLayerValue (k := k) (Q := Q) (Λ := cutLabels j hj Λ) (N := Rx)
+        (cutLoading j hj θ γ s) (midPos j s) (midPos_le_card_cut (j := j) s)
+        (cutLeadingQuad j hj θ γ s h).1 (cutLeadingQuad j hj θ γ s h).2 ρ u x =
+      cutMackeySuffixLayerValue (k := k) (Q := Q) (Λ := cutLabels j hj Λ) (N := Rx)
+        (cutLoading j hj θ γ s) (midPos j s + 0) (midPos_le_card_cut (j := j) s)
+        (cutLeadingQuad j hj θ γ s h).1 (cutLeadingQuad j hj θ γ s h).2 ρ u x := rfl
+  have hR2 := cutMackeySuffixLayerValue_eq_indexCast (k := k) (Q := Q) (Λ := cutLabels j hj Λ)
+    (N := Rx) (cutLoading j hj θ γ s) (midPos j s + 0) (midPos_le_card_cut (j := j) s)
+    (cutLeadingQuad j hj θ γ s h).1 (cutLeadingQuad j hj θ γ s h).2 ρ u x
+  have hR := hR1.trans (hb.trans hR2)
+  have h1 : bC (πC (Ξc (mackeySuffixTensor (Q := Sc) q₁ preC sufC ρ
+        (concatIdem (Q := Sc) (u.1 • l) • (show Yc from x))))) =
+      bC (πC (Ξc (mackeySuffixTensor (Q := Sc) q₁ preC sufC ρ (n : Yc)))) :=
+    congrArg (fun t => bC (πC (Ξc (mackeySuffixTensor (Q := Sc) q₁ preC sufC ρ t)))) hn.symm
+  have h2 : bC (πC (Ξc (mackeySuffixTensor (Q := Sc) q₁ preC sufC ρ (n : Yc)))) =
+      bC (πC (aC (indLayerAct (N := Rx) hzl 0 V))) :=
+    congrArg (fun t => bC (πC t)) hA
+  have h3 : bC (πC (aC (indLayerAct (N := Rx) hzl 0 V))) =
+      bC (πC (indLayerAct (N := Rx) hzl 0 V)) :=
+    congrArg bC (cutMackeyLayerMap_indLayerCastEquiv nC 0 _)
+  have h4 := congrArg bC (cutMackeyLayerMap_act hQ hzl 0 V)
+  have h5 := cutLayerIndexCast_act hQ hC hzl hz' 0 (πC V)
   have hR' : cutResSuffixLayerValue X ⟨s, hsr⟩ h ρ u (show Rx from x) =
-      Cl (bC (πC V)) := by
-    refine hR.trans ?_
-    rw [← hn, hA, ← indLayerCastEquiv_symm_apply_eq' nC 0 (aC (indLayerAct (N := Rx) hzl 0 V))]
-    change bC (πC (aC.symm (aC _))) = _
-    rw [aC.symm_apply_apply, cutMackeyLayerMap_act hQ hzl 0 V]
-    exact cutLayerIndexCast_act hQ hC hzl hz' 0 _
+      Cl (bC (πC V)) :=
+    hR.trans (h1.trans (h2.trans (h3.trans (h4.trans h5))))
   have hidem : CW (tensorOfKLR Q Λc ν₀ (e w)) (Cl (bC (πC V))) =
       CW (tensorOfKLR Q Λc ν₀ (e w)) (bC (πC V)) :=
-    congrArg (cutStandardLayerMap _ (midPos j s) 0)
+    LinearMap.congr_arg (f := cutStandardLayerMap (plusMidEnd (Q := Q) (Λ := Λ) (Λc := Λc)
+      (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) X (tensorOfKLR Q Λc ν₀ (e w)))
+      (midPos j s) 0)
       (cutLayerAct_e_idem (hQ := hQ) (c := 0) (l := l) (y := bC (πC V)))
-  rw [hR']
-  exact hidem.symm
+  exact hidem.symm.trans (congrArg (fun z => CW (tensorOfKLR Q Λc ν₀ (e w)) z) hR'.symm)
 
 include hs in
 /-- The plus suffix generator does not change when its coefficient is replaced by the
@@ -457,8 +511,15 @@ theorem windowCommonCornerEquivOfBlock_suffix (hsc : KLRSymm Sc) (hsp : KLRSymm 
   have hρ' : ValidWord (windowSuffixWt j hj s).card ρ := hrs ▸ hρ
   have HS := windowCommonSpanMap_cutWindowSpanEnd_suffix_unit X hQ s hs h hsc hsp w ip jp hl
     ρ hρ' n
-  have hun := HS.fst
-  have hS := HS.snd
+  have hun : plusGen w ρ (show X from (n : Yc)) ∈
+      cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN := HS.fst
+  have hS : cutMackeyLayerMap Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN
+      ((indLayerCastEquiv Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN).symm
+        (windowCommonSpanMap (ν₀ := ν₀) X hQ s hs h hsc hsp
+          (cutWindowSpanEnd (Λ := Λ) (Λc := Λc) X hQ s w (cutLeadingQuad j hj θ γ s h)
+            (cutLeadingQuad_β s h)
+            (T' (BalancedTensor.tmul (topSecondProj (q := q₁) (ψw ρ)) n))))) =
+      Submodule.Quotient.mk ⟨_, hun⟩ := HS.snd
   have hgen : plusGen w ρ x = plusGen w ρ (show X from (n : Yc)) :=
     plusGen_eq_of_cutProjection X hQ s hs h w ρ hρ u hu x hx
   have hN := card_windowPrefixWt (ν₀ := ν₀) (hj := hj) s
@@ -491,13 +552,12 @@ theorem windowCommonCornerEquivOfBlock_suffix (hsc : KLRSymm Sc) (hsp : KLRSymm 
       Submodule.Quotient.mk ⟨plusGen w ρ x, hup⟩ :=
     (LinearMap.congr_fun (windowLayerAct_e X hQ s w cN) _).trans
       (congrArg Submodule.Quotient.mk (Subtype.ext hact))
-  let y : mackeyTopOneSpan (Q := Sc) q₁ Yc :=
-    T' (BalancedTensor.tmul (topSecondProj (q := q₁) (ψw ρ)) n)
   have hpuW : cutMackeyLayerMap Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN
       ((indLayerCastEquiv Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN).symm
         (windowCommonSpanMap (ν₀ := ν₀) X hQ s hs h hsc hsp
           (cutWindowSpanEnd (Λ := Λ) (Λc := Λc) X hQ s w (cutLeadingQuad j hj θ γ s h)
-            (cutLeadingQuad_β s h) y))) =
+            (cutLeadingQuad_β s h)
+            (T' (BalancedTensor.tmul (topSecondProj (q := q₁) (ψw ρ)) n))))) =
       cutLayerIndexCast Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp hN cN
         (WL (e w) cN (Submodule.Quotient.mk ⟨plusGen w ρ x, hup⟩)) := by
     refine hS.trans ?_
@@ -505,7 +565,8 @@ theorem windowCommonCornerEquivOfBlock_suffix (hsc : KLRSymm Sc) (hsp : KLRSymm 
     refine (cutLayerIndexCast_mk' hN _ hup hun').symm.trans ?_
     exact congrArg (cutLayerIndexCast Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp hN cN)
       hWL.symm
-  have key := windowCommonCornerEquivOfBlock_of_span_window X hQ s hs h hsc hsp hsr w hwr y
+  have key := windowCommonCornerEquivOfBlock_of_span_window X hQ s hs h hsc hsp hsr w hwr
+    (T' (BalancedTensor.tmul (topSecondProj (q := q₁) (ψw ρ)) n))
     (Submodule.Quotient.mk ⟨plusGen w ρ x, hup⟩) _ hpuW rfl
   exact key.trans (cutWindowCorner_suffix_topOne X hQ s h w hsr ρ u x n rfl)
 

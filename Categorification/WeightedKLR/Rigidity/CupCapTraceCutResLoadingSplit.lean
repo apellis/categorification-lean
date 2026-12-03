@@ -632,6 +632,7 @@ def cutResSuffixLayerValue (s : RO) (hs : PrefixInFirstBlock j hj θ s.1)
   cutResSuffixLayerValueOfQuad X s (cutLeadingQuad j hj θ γ s.1 hs).1
     (cutLeadingQuad j hj θ γ s.1 hs).2 w u x
 
+omit [IsScalarTower k (PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) X] in
 /-- `cutResSuffixLayerValue` is the cut Mackey suffix class of the leading datum. -/
 theorem cutResSuffixLayerValue_eq (s : RO) (hs : PrefixInFirstBlock j hj θ s.1)
     (w : List ℕ) (u : Shuffle (Seq.card_add' αC δC)) (x : Rx) :

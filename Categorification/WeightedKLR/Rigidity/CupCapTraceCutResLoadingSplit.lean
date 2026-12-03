@@ -3,6 +3,7 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomSplit
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutFirstRed
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutSuffixSupport
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutShuffle
 
@@ -481,6 +482,57 @@ theorem cutLoading_supportedShuffle_suffixWord (s : Seq (stendhalWeight ℓ (θ 
   refine ⟨w, hsuffix.symm ▸ hw, ?_, ?_⟩
   · rw [hprod, inv_inv]
   · exact ψw_shufWord_reverse_eq_shiftWord_of_blockPerm u hm hblock
+
+omit [Module k X] [IsScalarTower k (PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) X] in
+/-- The supported suffix shuffle at the leading cut consists of the first-red
+range and a reduced residual word strictly to its right. The range has the
+outgoing cardinality of the cut Mackey datum. -/
+theorem cutLoading_supportedShuffle_firstRedFactor (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hs : PrefixInFirstBlock j hj θ s) (hr : j < ℓ) (hδ : 0 < Multiset.card δC)
+    (u : Shuffle (Seq.card_add' αC δC)) (x : CutInput Q (cutLabels j hj Λ) θ γ Rx)
+    (hx : concatIdem (Q := Sc) (u.1 • cutLoading j hj θ γ s) • x ≠ 0) :
+    let p := midPos j s
+    let d := (cutLeadingQuad j hj θ γ s hs).1.γ.card
+    ∃ ρ : List ℕ, 0 ∉ ρ ∧ IsReduced (RSuffix s).card (ρ ++ List.range' 0 d) ∧
+      (∀ b ∈ shiftWord p ρ, p < b ∧ b + 1 < (αC + δC).card) ∧
+      (∀ a : Fin d, p + 1 + a.val < (αC + δC).card) ∧
+      u.1 = (wordProd (αC + δC).card (shiftWord p (ρ ++ List.range' 0 d)))⁻¹ ∧
+      (ψw (shufWord u).reverse : KLRAlgebra k Sc (αC + δC)) =
+        ψw (shiftWord p (ρ ++ List.range' 0 d)) := by
+  intro p d
+  have hfirst := cutLoading_supportedShuffle_firstRight X s hr hδ u x hx
+  obtain ⟨hle, v, hv, hblock, hred⟩ := u.2.factor_of_firstRight (Seq.card_add' αC δC) hδ hfirst
+  let d' := Multiset.card αC - p
+  let n := d' + Multiset.card δC
+  have hn : p + n = (αC + δC).card := by
+    dsimp only [n, d']
+    rw [Multiset.card_add]
+    omega
+  have hμ : n = (RSuffix s).card := by
+    rw [Seq.card_suffixWt, ← hn, Nat.add_sub_cancel_left]
+  have hd' : d' < n := Nat.lt_add_of_pos_right hδ
+  have hred' : (v⁻¹ ⟨d', hd'⟩).val = 0 := by
+    have hindex : blockEquiv (rfl : d' + Multiset.card δC = n) (.inr ⟨0, hδ⟩) =
+        ⟨d', hd'⟩ := Fin.ext (by simp)
+    rw [← hindex]
+    exact hred
+  obtain ⟨ρ, hzero, hloc, hperm, hKLR⟩ :=
+    ψw_shufWord_reverse_eq_firstRed_of_blockPerm (Q := Sc) u hn hμ rfl v hv hblock hd' hred'
+  have hdc : d = d' := cutLeadingQuad_outgoing_card s hs
+  refine ⟨ρ, hzero, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa only [hdc] using hloc
+  · intro b hb
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hb
+    have ha' : 0 < a := Nat.pos_of_ne_zero (fun h => hzero (h ▸ ha))
+    have hvρ := (validWord_append.1 hloc.validWord).1
+    have hpμ : p + (RSuffix s).card = (αC + δC).card :=
+      (congrArg (p + ·) hμ).symm.trans hn
+    exact ⟨by omega, hvρ.shiftWord hpμ _ (List.mem_map_of_mem ha)⟩
+  · intro a
+    have ha := a.isLt
+    omega
+  · rw [hdc, hperm, inv_inv]
+  · simpa only [hdc] using hKLR
 
 private def cutResSuffixLayerValueOfQuad (s : RO)
     (q : MackeyQuad (RPrefix s.1) (RSuffix s.1) αC δC) (h₀ : q.β.card = 0)

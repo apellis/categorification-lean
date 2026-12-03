@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutFirstRed
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutMackeyPass
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutResTensorHom
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowCommonLinear
 
 /-!
 # The trace mate on the suffix of a leading Mackey generator
@@ -27,6 +28,19 @@ open scoped TensorProduct DG.TensorProductOver.RightAction
 
 attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
 attribute [local instance] moduleCatScalars moduleCatScalars_isScalarTower
+
+private theorem cutLayerIndexCast_mk {I k : Type*} [DecidableEq I] [CommRing k]
+    {a r : ℕ} {Q : I → I → MvPolynomial (Fin 2) k}
+    {Λ : Fin (a + r) → I →₀ ℕ} {θ β : Multiset I}
+    {N : Type*} [AddCommGroup N] [Module k N] [Module (cutFactorAlgebra Q Λ θ β) N]
+    [IsScalarTower k (cutFactorAlgebra Q Λ θ β) N]
+    {n n' c : ℕ} (hn : n = n') (x : CutStandard Q Λ θ β N)
+    (hx : x ∈ cutMackeyFilt Q Λ θ β N n c)
+    (hx' : x ∈ cutMackeyFilt Q Λ θ β N n' c) :
+    cutLayerIndexCast Q Λ θ β N hn c (Submodule.Quotient.mk ⟨x, hx⟩) =
+      Submodule.Quotient.mk ⟨x, hx'⟩ := by
+  subst n'
+  rfl
 
 variable {I k : Type} [DecidableEq I] [Field k] {ℓ j : ℕ} {hj : j ≤ ℓ}
   {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin ℓ → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ}
@@ -528,6 +542,147 @@ theorem mateTheta_leading_of_not_prefixInFirstBlock (t : DG.TensorProductOver Dc
   have hp := hz (Πp (Θ t) s v)
   have hc := hz (Πc (Δ t) s v)
   exact hp.trans (((congrArg (fun z => c • z) hc).trans (smul_zero c)).symm)
+
+set_option hygiene false in
+local notation "CutCorner" s:max => CutWindowLayerCorner (Q := Q) (Λ := Λ) (Λc := Λc)
+  (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s
+set_option hygiene false in
+local notation "CutProj" s:max => cutResProj (Q := Q) (Λ := Λ) (Λc := Λc)
+  (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s
+set_option hygiene false in
+local notation "WindowProj" s:max w:max => cutWindowCorner Λ Λc (Q := Q)
+  (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s (tensorOfKLR Q Λc ν₀ (e w))
+set_option hygiene false in
+local notation "FirstWeight" => (stendhalWeight j θ).map
+  (Sum.map (id : I → I) (Fin.castAdd (ℓ - j)))
+set_option hygiene false in
+local notation "CutUnit" x:max => kCutUnit j hj Q Λ θ γ Rx hQ (show Rx from x)
+
+open Classical in
+private theorem cutCorner_val_eq_of_windowProj (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (x y : CutCorner s)
+    (h : ∀ w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w},
+      WindowProj s w.1 x.val = WindowProj s w.1 y.val) :
+    x.val = y.val := by
+  let P (w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w}) := WindowProj s w.1
+  have hsum (z : CutCorner s) : (∑ w, P w) z.val = z.val := by
+    change (∑ w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w},
+      WindowProj s w.1) z.val = z.val
+    rw [← cutWindowCorner_sum (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ)
+      (γ := γ) (ν₀ := ν₀) Xw hQ s,
+      cutWindowCorner_redOrdered (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ)
+        (γ := γ) (ν₀ := ν₀) Xw hQ s]
+    exact z.prop
+  calc
+    x.val = (∑ w, P w) x.val := (hsum x).symm
+    _ = (∑ w, P w) y.val := by
+      simp only [LinearMap.sum_apply]
+      exact Finset.sum_congr rfl fun w _ => h w
+    _ = y.val := hsum y
+
+set_option hygiene false in
+local notation "PlusBlocks" => BlocksMid Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
+  (PlusInput Q Λ Λc j hj θ ν₀ γ Xw) hQ
+set_option hygiene false in
+local notation "WE" s:max => windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s
+set_option hygiene false in
+local notation "WL" s:max g:max => windowLayerAct j hj Q Λ Λc θ γ ν₀ Xw hQ s g windowWidth
+
+private theorem windowTopCut_fullPrefix_unit_proj (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hsr : IsRedOrdered s) (h : PrefixInFirstBlock j hj θ s)
+    (hfull : midPos j s = Multiset.card FirstWeight)
+    (w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w}) (x : X) :
+    let u := plusStandardUnit (N := Xw) hQ x
+    let er := WE s (redOrderedKLR k Q Λc ν₀)
+    WindowProj s w.1 ((WTop s hsr) (Submodule.Quotient.mk
+        (EndCornerPart.mk (er u) (windowEndAt_redOrdered_idem Xw hQ s u)))).val =
+      WindowProj s w.1 (CutProj ⟨s, hsr⟩ (CutUnit x)) := by
+  classical
+  intro up er
+  let hs : ∀ a : Fin m, a.val < midPos j s → ∀ u : Fin ℓ, s.lbl a = .inr u → u.val < j :=
+    fun _ ha _ hu => red_lt_of_lt_midPos hsr hu ha
+  let hsc := stendhalQ_symm Q (cutLabels j hj Λ) hQ
+  let hsp := stendhalQ_symm Q (plusBlockLabels Λ Λc j hj) hQ
+  obtain ⟨hp, hc, hblock⟩ := windowCommonCornerEquivOfBlock_fullPrefix_unit
+    Xw hQ s hs h hsc hsp hfull hsr w.1 w.2 (show Xw from x)
+  let ep : EndCornerPart (WE s) er (windowEndAt_comm Xw hQ s)
+      (windowEndAt_one_mul Xw hQ s) :=
+    EndCornerPart.mk (er up) (windowEndAt_redOrdered_idem Xw hQ s up)
+  have hproj := plusWindowTopCutEquiv_mk_proj Xw hQ s hs hsc hsp hsr w ep
+  dsimp only at hproj hblock
+  rw [windowCommonCornerEquiv_of_prefixInFirstBlock Xw hQ s hs h hsc hsp w.1 hsr w.2] at hproj
+  have hN := card_windowPrefixWt (ν₀ := ν₀) (hj := hj) s
+  have hC := Seq.card_prefixWt (cutLoading j hj θ γ s) (midPos j s + 0) (midPos_le_card_cut s)
+  let uc := CutUnit x
+  have hp' : up ∈ cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+      (midPos j s + windowWidth) windowWidth := by
+    rw [hN]
+    exact hp
+  have hc' : uc ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx (midPos j s) 0 := by
+    change uc ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx (midPos j s + 0) 0
+    rw [← hC]
+    exact hc
+  let bp := cutLayerIndexCast Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) PlusBlocks hN windowWidth
+  let bc := cutLayerIndexCast Q (cutLabels j hj Λ) θ γ Rx hC 0
+  have hplus : bp.symm (Submodule.Quotient.mk ⟨up, hp⟩) = Submodule.Quotient.mk ⟨up, hp'⟩ := by
+    apply bp.injective
+    rw [LinearEquiv.apply_symm_apply]
+    exact (cutLayerIndexCast_mk hN up hp' hp).symm
+  have hcut : bc (Submodule.Quotient.mk ⟨uc, hc⟩) = Submodule.Quotient.mk ⟨uc, hc'⟩ :=
+    cutLayerIndexCast_mk hC uc hc hc'
+  have hred : (e w.1 : KLRAlgebra k (stendhalQ Q Λc) (stendhalWeight 2 ν₀)) *
+      redOrderedKLR k Q Λc ν₀ = e w.1 := by
+    change (e w.1 : KLRAlgebra k (stendhalQ Q Λc) _) * KLRAlgebra.eSum _
+      (Finset.univ.filter fun z => IsRedOrdered z) = _
+    rw [e_mul_eSum, if_pos (Finset.mem_filter.mpr ⟨Finset.mem_univ _, w.2⟩)]
+  have hclass : Submodule.Quotient.mk ⟨ep.val, plusWindowCornerFilt_top Xw hQ hsp s hs ep⟩ =
+      WL s (redOrderedKLR k Q Λc ν₀) (bp.symm (Submodule.Quotient.mk ⟨up, hp⟩)) := by
+    rw [hplus] <;> rfl
+  have hwindow : WL s (e w.1)
+      (Submodule.Quotient.mk ⟨ep.val, plusWindowCornerFilt_top Xw hQ hsp s hs ep⟩) =
+      WL s (e w.1) (bp.symm (Submodule.Quotient.mk ⟨up, hp⟩)) := by
+    rw [hclass, windowLayerAct_mul, hred]
+  let p : LinearMap.range (WL s (e w.1)) :=
+    ⟨_, LinearMap.mem_range_self _
+      (Submodule.Quotient.mk ⟨ep.val, plusWindowCornerFilt_top Xw hQ hsp s hs ep⟩)⟩
+  let p' : LinearMap.range (WL s (e w.1)) :=
+    ⟨_, LinearMap.mem_range_self _ (bp.symm (Submodule.Quotient.mk ⟨up, hp⟩))⟩
+  have hcoord := congrArg
+    (fun z => (windowCommonCornerEquivOfBlock Xw hQ s hs h hsc hsp w.1 hsr w.2 z).1)
+    (show p = p' from Subtype.ext hwindow)
+  refine hproj.trans (hcoord.trans (hblock.trans ?_))
+  change WindowProj s w.1 (bc (Submodule.Quotient.mk ⟨uc, hc⟩)) = _
+  rw [hcut]
+  let cl := cutLayerAct (Λ := cutLabels j hj Λ) hQ (N := Rx)
+    (preservesMackeyFilt_e (Q := stendhalQ Q (cutLabels j hj Λ)) (n := midPos j s)
+      (n'' := Multiset.card FirstWeight) (cutLoading j hj θ γ s)) 0
+  have hcp : cl (Submodule.Quotient.mk ⟨uc, hc'⟩) = CutProj ⟨s, hsr⟩ uc := by
+    change _ = cutLoadingProj Xw hQ s hsr uc
+    exact (cutLoadingProj_apply Xw hQ s hsr uc).symm
+  let act := plusMidEnd (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) Xw (tensorOfKLR Q Λc ν₀ (e w.1))
+  change cutStandardLayerMap act (midPos j s) 0 (cl (Submodule.Quotient.mk ⟨uc, hc'⟩)) =
+    cutStandardLayerMap act (midPos j s) 0 (cl (CutProj ⟨s, hsr⟩ uc))
+  exact congrArg _ (hcp.trans (cutResProj_fixed Xw hQ ⟨s, hsr⟩ uc).symm)
+
+/-- At a full prefix, the trace Hom square commutes on the unit generator in the
+identity-shuffle coordinate. This is the crossing-free generator in Webster v3,
+§7.3, proof of Lemma 7.19. -/
+theorem mateTheta_leading_identity_fullPrefix (g : G)
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (hsr : IsRedOrdered s)
+    (h : PrefixInFirstBlock j hj θ s) (hfull : midPos j s = Multiset.card FirstWeight)
+    (y : Dc) (v : L') :
+    let t := DG.TensorProductOver.tmul Dc (SC (top (ψw [])) y) g
+    (Πp (Θ t) ⟨s, hsr⟩ (toWindowCoef v)).val =
+      (Πc (Δ t) ⟨s, hsr⟩ (toWindowCoef v)).val := by
+  intro t
+  have hp := capHomPlusCut_mateTheta_identity hQ L' hR hP hPL hκ X g s hsr y v
+  have hc := cutResLoadingHomEquiv_tmul_unit hQ L' X g (top (ψw [])) y v ⟨s, hsr⟩
+  simp only [ψw_nil, map_one, one_smul] at hc
+  refine cutCorner_val_eq_of_windowProj hQ X s _ _ fun w => ?_
+  exact (congrArg (fun z : CutCorner s => WindowProj s w.1 z.val) hp).trans
+    ((windowTopCut_fullPrefix_unit_proj hQ X s hsr h hfull w (coef g y v)).trans
+      (congrArg (WindowProj s w.1) hc.symm))
 
 end LeadingGenerators
 

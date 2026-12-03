@@ -326,14 +326,15 @@ theorem windowAffineLayerCornerEquiv_window (hs : IsRedOrdered s) (g : Rw) (c : 
     (CE c
       ⟨AL Wred c (AL g c y.1), LinearMap.mem_range_self _ _⟩ : SubLayer _ _) =
       WL g c (CE c y : SubLayer _ _) := by
-  have hy : WL Wred c (CE c y).1 =
-      (CE c y).1 := by
-    obtain ⟨z, hz⟩ := (CE c y).2
-    rw [← hz, windowLayerAct_mul, redOrderedKLR_mul_self]
-  rw [windowAffineLayerCornerEquiv_apply] at hy
-  rw [windowAffineLayerCornerEquiv_apply, cutMackeyLayerMap_windowAffineAct,
-    cutMackeyLayerMap_windowAffineAct, windowLayerAct_redOrdered_comm, hy,
-    windowAffineLayerCornerEquiv_apply]
+  have hfix (z : LinearMap.range (WL Wred c)) : WL Wred c z.1 = z.1 := by
+    obtain ⟨_, z, rfl⟩ := z
+    exact (windowLayerAct_mul X hQ s Wred Wred c z).trans
+      (congrArg (fun g => WL g c z) redOrderedKLR_mul_self)
+  have hy : WL Wred c (LMap c y.1) = LMap c y.1 := hfix (CE c y)
+  change LMap c (AL Wred c (AL g c y.1)) = WL g c (LMap c y.1)
+  exact (cutMackeyLayerMap_windowAffineAct X hQ s Wred c _).trans
+    ((congrArg (WL Wred c) (cutMackeyLayerMap_windowAffineAct X hQ s g c y.1)).trans
+      ((windowLayerAct_redOrdered_comm X hQ s g c _).trans (congrArg (WL g c) hy)))
 
 end Window
 

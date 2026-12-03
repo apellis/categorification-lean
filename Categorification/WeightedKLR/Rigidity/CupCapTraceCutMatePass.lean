@@ -3,6 +3,7 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutFirstRed
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutMackeyPass
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutResTensorHom
 
 /-!
@@ -394,6 +395,84 @@ theorem capHomPlusCut_mateTheta_identity (g : G)
     (fun a => Fin.elim0 a) y v).2
   simpa only [List.range'_zero, List.nil_append, normPass_identity, ← windowEndAt_eq,
     windowEndAt_redOrdered_idem, e, u] using h
+
+
+set_option hygiene false in
+local notation "Bp" => BlocksMid Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
+  (PlusInput Q Λ Λc j hj θ ν₀ γ Xw) hQ
+
+/-- Reading an affine diagram in the three plus blocks gives the same action
+as its image in the original Stendhal algebra. -/
+private theorem plusActionCast_affineCast (z : Rp) :
+    plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ (mkp (botp z)) =
+      cutStandardAction Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp hQ
+        (affineToTensor Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ)
+          (windowAffineCast j hj Q Λ Λc θ γ ν₀ z)) := by
+  let z' := windowAffineCast j hj Q Λ Λc θ γ ν₀ z
+  have h0 : castLabelsTensorProductAlgebra Q (plusBlock_card j hj) (plusLabels Λ Λc j hj)
+      (θ + (ν₀ + γ)) (affineToTensor Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) z') =
+      (castTensorProductAlgebra Q (plusLabels Λ Λc j hj) (plusWeight_eq θ γ ν₀)).symm
+        (tensorOfKLR Q (plusLabels Λ Λc j hj) ((θ + γ) + ν₀) z) := by
+    rw [castTensorProductAlgebra_symm_apply, castTensorProductAlgebra_mk]
+    change castLabelsTensorProductAlgebra Q (plusBlock_card j hj) (plusLabels Λ Λc j hj)
+        (θ + (ν₀ + γ)) (tensorOfKLR Q (plusBlockLabels Λ Λc j hj) (θ + (ν₀ + γ))
+          (castKLR _ (cutInputWeights_add θ (ν₀ + γ)) z')) = _
+    refine (castLabelsTensorProductAlgebra_tensorOfKLR Q (plusBlock_card j hj)
+      (plusLabels Λ Λc j hj) _ _).trans ?_
+    exact congrArg (tensorOfKLR Q (plusLabels Λ Λc j hj) (θ + (ν₀ + γ)))
+      ((congrArg (castLabelsKLR Q (plusBlock_card j hj) (plusLabels Λ Λc j hj) (θ + (ν₀ + γ)))
+        (AlgEquiv.apply_symm_apply _ _)).trans (AlgEquiv.apply_symm_apply _ _))
+  have he := AlgEquiv.symm_apply_apply (castLabelsTensorProductAlgebra Q (plusBlock_card j hj)
+    (plusLabels Λ Λc j hj) (θ + (ν₀ + γ))) (affineToTensor Q (plusBlockLabels Λ Λc j hj) θ
+      (ν₀ + γ) z')
+  exact (congrArg (plusStandardAction Q Λ Λc j hj θ ν₀ γ Xw hQ) h0.symm).trans
+    (congrArg (blocksStandardAction Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
+      (PlusInput Q Λ Λc j hj θ ν₀ γ Xw) hQ) he)
+
+/-- A fixed window component of the normalized trace passage is the loaded
+suffix word followed by the rectangular Mackey passage, with the original
+normalization scalar. Here `ρ` is the residual word in suffix coordinates. -/
+theorem normPass_at_windowLoading (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (w : Seq (stendhalWeight 2 ν₀)) (ρ : List ℕ) (d : ℕ) (i : Fin d → I)
+    (u : PlusStandard Q Λ Λc j hj θ ν₀ γ Xw hQ) :
+    let p := midPos j s
+    let c := ∏ a, Ring.inverse (cupScalar Q ν₀ (i a))
+    windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (e w)
+      (plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ (normPass s (shiftWord p ρ) p d i) u) =
+      c • cutStandardAction Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp hQ
+        (affineToTensor Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ)
+          (e (windowLoading j hj θ γ ν₀ s w) *
+            ψw (shiftWord (p + windowWidth) (ρ ++ List.range' 0 d)) *
+            ψw (blockPassWord p d windowWidth))) u := by
+  intro p c
+  let P := plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ
+  let l := insertSeq (j := j) (hj := hj) s p (midPos_le j s) (Seq.map (cupColour j hj) w)
+  let σ := shiftWord (p + windowWidth) (ρ ++ List.range' 0 d)
+  let τ := blockPassWord p d windowWidth
+  have hE : (e l : Rp) * E s = e l := by
+    rw [e_mul_eSum]
+    exact ite_eq_left (Finset.mem_image_of_mem _ (Finset.mem_univ _))
+  have hWord : (ψw (List.map (· + windowWidth) (shiftWord p ρ)) : Rp) *
+      (ψw (List.range' (p + windowWidth) d) * ψw τ) = ψw σ * ψw τ := by
+    rw [← mul_assoc, ← ψw_append, shiftWord_suffix_firstRed]
+  have hScale : (P (normPass s (shiftWord p ρ) p d i)) u =
+      c • P (mkp (botp (E s * (ψw σ * ψw τ)))) u := by
+    change P (mkp (botp (c • (E s * _)))) u = _
+    rw [hWord, map_smul, map_smul, map_smul, LinearMap.smul_apply]
+  rw [hScale, map_smul, windowEndAt_eq, windowHomAt_apply, insertMap_e]
+  congr 1
+  change P (mkp (botp (e l))) (P (mkp (botp (E s * (ψw σ * ψw τ)))) u) = _
+  rw [← Module.End.mul_apply, ← map_mul P, ← map_mul mkp, ← map_mul botp, ← mul_assoc, hE]
+  have hc_e : windowAffineCast j hj Q Λ Λc θ γ ν₀ (e l) = e (windowLoading j hj θ γ ν₀ s w) := by
+    rw [← windowAffine_e (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) s w, windowAffine_eq_cast, insertMap_e]
+  have hc_word (L : List ℕ) :
+      windowAffineCast j hj Q Λ Λc θ γ ν₀ (ψw L) = ψw L := by
+    induction L with
+    | nil => rw [ψw_nil, map_one]
+    | cons q L ih => rw [ψw_cons, map_mul, windowAffineCast_ψ, ih, ψw_cons]
+  rw [plusActionCast_affineCast, map_mul (windowAffineCast j hj Q Λ Λc θ γ ν₀),
+    map_mul (windowAffineCast j hj Q Λ Λc θ γ ν₀), hc_e, hc_word, hc_word, mul_assoc]
 
 /-- Webster v3, Lemma 7.19, trace half. The normalized Hom square on a generator
 is equivalent to comparing two explicit classes in the cut Mackey layer, with

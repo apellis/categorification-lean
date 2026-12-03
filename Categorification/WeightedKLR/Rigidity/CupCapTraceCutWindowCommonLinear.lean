@@ -278,9 +278,9 @@ L5): if `y₂ = e(l) · ε_{g̃'} y` for `g' = e(w') g`, then `cutWindowSpanCorn
 theorem cutWindowSpanCornerEquiv_window (hsc : KLRSymm Sc) (g : Rw)
     (w w' : Seq (stendhalWeight 2 ν₀)) (hsr : IsRedOrdered s)
     (y : LinearMap.range (cutWindowSpanEnd (Λ := Λ) (Λc := Λc) X hQ s w
-        (cutLeadingQuad j hj θ γ s h) rfl))
+        (cutLeadingQuad j hj θ γ s h) (cutLeadingQuad_β s h)))
     (y₂ : LinearMap.range (cutWindowSpanEnd (Λ := Λ) (Λc := Λc) X hQ s w'
-        (cutLeadingQuad j hj θ γ s h) rfl))
+        (cutLeadingQuad j hj θ γ s h) (cutLeadingQuad_β s h)))
     (hy₂ : ((y₂ : mackeyTopOneSpan (Q := Sc) q₁ Yc) : MackeyLeftInd Sc Yc q₁) =
       (((e preC : KLRAlgebra k Sc _) ⊗ₜ (e sufC : KLRAlgebra k Sc _) : TensorKLR Sc _ _) •
         (T' (BalancedTensor.mapRight
@@ -330,6 +330,97 @@ theorem cutWindowSpanCornerEquiv_window (hsc : KLRSymm Sc) (g : Rw)
   exact hc₂.symm.trans (hcast.trans ((congrArg (fun z => Cl (cutStandardLayerMap
     (PM (tensorOfKLR Q Λc ν₀ (e w' * g))) (midPos j s) 0 z)) hcw).trans
     (cutWindowCorner_layerMap X hQ s g w' _).symm))
+
+/-- For a full prefix the window comparison identifies the corresponding loaded
+units. Both are obtained by projecting the same identity-shuffle span element
+with the chosen red-ordered window loading. -/
+theorem windowCommonCornerEquivOfBlock_fullPrefix_unit (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
+    (hfull : midPos j s = (αC).card) (hsr : IsRedOrdered s)
+    (w : Seq (stendhalWeight 2 ν₀)) (hwr : IsRedOrdered w) (x : X) :
+    let up := plusStandardUnit (N := X) hQ x
+    let uc := cutStandardUnit Q (cutLabels j hj Λ) θ γ Rx (show Rx from x)
+    ∃ (hp : up ∈ cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN)
+      (hc : uc ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx nC 0),
+      let uP := (cutLayerIndexCast Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+        (card_windowPrefixWt (ν₀ := ν₀) (hj := hj) s) cN).symm
+        (Submodule.Quotient.mk ⟨up, hp⟩)
+      let uC := cutLayerIndexCast Q (cutLabels j hj Λ) θ γ Rx hC 0
+        (Submodule.Quotient.mk ⟨uc, hc⟩)
+      (windowCommonCornerEquivOfBlock X hQ s hs h hsc hsp w hsr hwr
+        ⟨WL (e w) cN uP, LinearMap.mem_range_self _ _⟩).1 =
+        CW (tensorOfKLR Q Λc ν₀ (e w)) uC := by
+  intro up uc
+  have HH := windowCommonSpanMap_fullPrefix_unit (ν₀ := ν₀) X hQ s hs h hsc hsp hfull x
+  obtain ⟨y, hp, hc, hpu, hcu⟩ := HH
+  refine ⟨hp, hc, ?_⟩
+  let πP := cutMackeyLayerMap Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN
+  let πC := cutMackeyLayerMap Q (cutLabels j hj Λ) θ γ Rx nC 0
+  let aP := indLayerCastEquiv Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN
+  let aC := indLayerCastEquiv Q (cutLabels j hj Λ) θ γ Rx nC 0
+  let bP := cutLayerIndexCast Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+    (card_windowPrefixWt (ν₀ := ν₀) (hj := hj) s) cN
+  let bC := cutLayerIndexCast Q (cutLabels j hj Λ) θ γ Rx hC 0
+  let Φ := windowCommonSpanMap (ν₀ := ν₀) X hQ s hs h hsc hsp
+  let uP := bP.symm (Submodule.Quotient.mk ⟨up, hp⟩)
+  let uC := bC (Submodule.Quotient.mk ⟨uc, hc⟩)
+  let z := cutWindowSpanEnd (Λ := Λ) (Λc := Λc) X hQ s w (cutLeadingQuad j hj θ γ s h) (cutLeadingQuad_β s h) y
+  let z' : LinearMap.range (cutWindowSpanEnd (Λ := Λ) (Λc := Λc) X hQ s w
+      (cutLeadingQuad j hj θ γ s h) (cutLeadingQuad_β s h)) := ⟨z, LinearMap.mem_range_self _ _⟩
+  let xw := (⟨WL (e w) cN uP, LinearMap.mem_range_self _ _⟩ :
+    LinearMap.range (WL (e w) cN))
+  have hzP := preservesMackeyFilt_e (Q := Sp) (n := nP) (n'' := (αP).card)
+    (windowLoading j hj θ γ ν₀ s w)
+  let p := indLayerAct (N := Bp) hzP cN (aP.symm (Φ y))
+  have hvalP : aP p = Φ z := by
+    have hpact := windowCommonSpanMap_window_smul X hQ s hs h hsc hsp (e w) y z (by
+      simp only [windowBlockElement_e]
+      exact cutWindowSpanEnd_coe X hQ s w (cutLeadingQuad j hj θ γ s h) (cutLeadingQuad_β s h) y)
+    have he := indMackeyLayerAct_congr Nₒ cN
+      (windowAffine_e (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+        (θ := θ) (γ := γ) (ν₀ := ν₀) s w) (windowAffine_mem_mackeyFilt_common s (e w)) hzP
+    exact (indLayerCastEquiv_act hzP cN _).trans
+      ((congrArg _ (aP.apply_symm_apply (Φ y))).trans ((LinearMap.congr_fun he _).symm.trans hpact.symm))
+  have hmapP : πP p = bP xw.1 := by
+    have he := windowLayerAct_e (j := j) (hj := hj) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s w cN
+    refine (cutMackeyLayerMap_act hQ hzP cN _).trans ?_
+    refine (congrArg _ (hpu.trans (bP.apply_symm_apply
+      (Submodule.Quotient.mk ⟨up, hp⟩)).symm)).trans ?_
+    exact (cutLayerIndexCast_act hQ (card_windowPrefixWt (ν₀ := ν₀) (hj := hj) s)
+      _ hzP cN uP).symm.trans (congrArg bP (LinearMap.congr_fun he.symm uP))
+  have hspan := windowCommonSpanMap_windowCommonPlusEquiv X hQ s hs h hsc hsp w hsr hwr
+    xw p (LinearMap.mem_range_self _ _) hmapP
+  have hz' : windowCommonPlusEquiv X hQ s hs h hsc hsp w hsr hwr xw = z' :=
+    Subtype.ext (windowCommonSpanMap_injective (ν₀ := ν₀) X hQ s hs h hsc hsp (hspan.trans hvalP))
+  intro uP' uC'
+  refine (congrArg (fun t => (cutWindowSpanCornerEquiv X hQ s hs h hsc w hsr t).1) hz').trans ?_
+  let f := PM (tensorOfKLR Q Λc ν₀ (e w))
+  have hzC := preservesMackeyFilt_e (Q := Sc) (n := nC) (n'' := (αC).card)
+    (cutLoading j hj θ γ s)
+  let v := aC.symm (Ξc y.1)
+  let v' := indLayerAct (N := Rx) hzC 0 (cutShuffleLayerMap f nC 0 v)
+  have hvalC : aC v' = Ξc z'.1.1 := by
+    have hconj := indMackeyLeftMap_cutWindowConj_general X hQ s (cutLeadingQuad j hj θ γ s h) (e w) y
+    simp only [windowBlockElement_e] at hconj
+    have ha : aC (cutShuffleLayerMap f nC 0 v) =
+        indMackeyLayerMap (cutInputHom Q (cutLabels j hj Λ) θ γ f) nC 0 (Ξc y.1) :=
+      (indLayerCastEquiv_cutShuffleLayerMap f nC 0 v).trans
+        (congrArg _ (aC.apply_symm_apply (Ξc y.1)))
+    exact (indLayerCastEquiv_act hzC 0 _).trans ((congrArg _ ha).trans
+      ((congrArg _ hconj.symm).trans
+        (indMackeyLeftMap_cutWindowSpanEnd X hQ s w (cutLeadingQuad j hj θ γ s h) (cutLeadingQuad_β s h) y).symm))
+  have hreadC := cutMackeyLayerMap_cutWindowSpanCornerEquiv X hQ s hs h hsc w hsr z' v' hvalC
+  refine hreadC.symm.trans ?_
+  have hm := (cutMackeyLayerMap_act hQ hzC 0 _).trans
+    (congrArg (cutLayerAct hQ hzC 0) (cutMackeyLayerMap_cutShuffleLayerMap f nC 0 v))
+  have hv : πC v = Submodule.Quotient.mk ⟨uc, hc⟩ := hcu
+  have hz' := preservesMackeyFilt_e (Q := Sc) (n := midPos j s) (n'' := (αC).card)
+    (cutLoading j hj θ γ s)
+  refine (congrArg bC (hm.trans (congrArg (cutLayerAct hQ hzC 0)
+    (congrArg (cutStandardLayerMap f nC 0) hv)))).trans ?_
+  refine (cutLayerIndexCast_act hQ hC hzC hz' 0 _).trans ?_
+  refine (congrArg (cutLayerAct hQ hz' 0) (cutLayerIndexCast_layerMap hC f 0 _)).trans ?_
+  exact (cutStandardLayerMap_act f 0 hQ _ uC).symm
 
 /-- **(T_w) intertwines the window blockwise** (Webster v3, Lemma 7.19, trace half, step L5):
 `T_{w'}(ι_s(e w') ι_s(g) x_w) = e_{w'} · g · T_w(x_w)` through the common leading datum. -/

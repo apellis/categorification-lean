@@ -83,6 +83,57 @@ theorem kCutStdAction_e (s : Seq (stendhalWeight ℓ (θ + γ))) :
       rcases s.lbl p with b | u <;> rfl)
   exact h.symm
 
+local notation "αC" => Multiset.map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j)))
+  (stendhalWeight j θ)
+local notation "δC" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd j))
+  (stendhalWeight (ℓ - j) γ)
+local notation "Sc" => stendhalQ Q (cutLabels j hj Λ)
+local notation "castCut" => castLabelsTensorProductAlgebra Q (Nat.add_sub_of_le hj) Λ (θ + γ)
+local notation "cutAffine" => affineToTensor Q (cutLabels j hj Λ) θ γ
+local notation "cutAct" => cutStandardAction Q (cutLabels j hj Λ) θ γ Y hQ
+local notation "top" => tensorOfKLR Q Λ (θ + γ)
+
+/-- Relabeling the affine cut diagram of a crossing word gives its original
+Stendhal diagram, as used in Webster v3, §7.3, proof of Lemma 7.19. -/
+theorem castCut_affine_ψw (w : List ℕ) :
+    castCut (cutAffine (ψw w : KLRAlgebra k Sc (αC + δC))) = top (ψw w) := by
+  induction w with
+  | nil => simp only [ψw_nil, tensorOfKLR, map_one]
+  | cons p w ih =>
+    have hp := castLabels_tensorOfKLR_ψ Q (Nat.add_sub_of_le hj) (cutInputWeights_add θ γ) Λ rfl p
+    change castCut (cutAffine (ψ p : KLRAlgebra k Sc (αC + δC))) = top (ψ p) at hp
+    simp only [tensorOfKLR, ψw_cons, map_mul] at ih hp ⊢
+    rw [hp, ih]
+
+/-- The original diagram and its affine cut relabeling act identically for a
+word of crossings. Used in the trace half of Webster v3, Lemma 7.19. -/
+theorem kCutStdAction_ψw (w : List ℕ) :
+    kCutStdAction j hj Q Λ θ γ Y hQ (top (ψw w)) =
+      cutAct (cutAffine (ψw w)) := by
+  have h := castCut_affine_ψw (Q := Q) (Λ := Λ) (hj := hj) (θ := θ) (γ := γ) w
+  have he : (castCut).symm (top (ψw w)) = cutAffine (ψw w) :=
+    (castCut).symm_apply_eq.mpr h.symm
+  exact congrArg (fun z => cutAct z) he
+
+/-- The loaded crossing word acts on the standardization at the cut by the
+corresponding affine word at `cutLoading s`. This is the projected cut action
+in Webster v3, Lemma 7.19, trace half. -/
+theorem kCutStdAction_e_mul_ψw (s : Seq (stendhalWeight ℓ (θ + γ))) (w : List ℕ) :
+    kCutStdAction j hj Q Λ θ γ Y hQ (top (e s * ψw w)) =
+      cutAct (cutAffine (e (cutLoading j hj θ γ s) * ψw w)) := by
+  have hm : top (e s * ψw w) = top (e s) * top (ψw w) := by
+    simp only [tensorOfKLR, map_mul]
+  rw [hm, map_mul, kCutStdAction_e, kCutStdAction_ψw, map_mul, map_mul]
+  rfl
+
+/-- The relabeling of the loaded crossing word on the cut standardization unit. -/
+theorem kCutStd_smul_e_mul_ψw_unit (s : Seq (stendhalWeight ℓ (θ + γ))) (w : List ℕ) (x : Y) :
+    (top (e s * ψw w) • (show KCutStd j hj Q Λ θ γ Y hQ from
+      cutStandardUnit Q (cutLabels j hj Λ) θ γ Y x)) =
+      cutAct (cutAffine (e (cutLoading j hj θ γ s) * ψw w))
+        (cutStandardUnit Q (cutLabels j hj Λ) θ γ Y x) :=
+  LinearMap.congr_fun (kCutStdAction_e_mul_ψw Y hQ s w) _
+
 omit [DecidableEq I] in
 /-- **Left of `midPos s`, the strands of the tail block are black**, for a loading `s` whose
 red strands left of `midPos s` are among `λ_1, …, λ_j`. -/

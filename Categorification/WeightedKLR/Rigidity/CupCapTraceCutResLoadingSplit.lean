@@ -3,6 +3,9 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomSplit
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutFirstRed
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutSuffixSupport
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutShuffle
 
 /-!
 # `S_cut(Res X)` splits over the red-ordered loadings of `λ`
@@ -411,6 +414,295 @@ local notation "cRP" => cutResProj (k := k) (Q := Q) (Λ := Λ) (Λc := Λc) (j 
 set_option hygiene false in
 local notation "cRI" => cutResIncl (k := k) (Q := Q) (Λ := Λ) (Λc := Λc) (j := j)
   (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ
+
+local notation "δC" => Multiset.map (Sum.map (id : I → I) (Fin.natAdd j))
+  (stendhalWeight (ℓ - j) γ)
+local notation "RCutLay" n:max => SubLayer
+  (cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx n 0)
+  (cutMackeyFiltLower Q (cutLabels j hj Λ) θ γ Rx n 0)
+local notation "RAff" => affineToTensor Q (cutLabels j hj Λ) θ γ
+local notation "RAct" => cutStandardAction Q (cutLabels j hj Λ) θ γ Rx hQ
+local notation "RUnit" => cutStandardUnit Q (cutLabels j hj Λ) θ γ Rx
+
+local notation "RPrefix" s:max => Seq.prefixWt (cutLoading j hj θ γ s)
+  (midPos j s) (midPos_le_card_cut (j := j) s)
+local notation "RSuffix" s:max => Seq.suffixWt (cutLoading j hj θ γ s)
+  (midPos j s) (midPos_le_card_cut (j := j) s)
+
+omit [Module k X] [IsScalarTower k (PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) X] in
+/-- Every supported cut shuffle sends the first strand of its right block back
+to the maximum at `midPos s`, provided that the right block has a red strand. -/
+theorem cutLoading_supportedShuffle_firstRight (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hr : j < ℓ) (hδ : 0 < Multiset.card δC) (u : Shuffle (Seq.card_add' αC δC))
+    (x : CutInput Q (cutLabels j hj Λ) θ γ Rx)
+    (hx : concatIdem (Q := Sc) (u.1 • cutLoading j hj θ γ s) • x ≠ 0) :
+    (u.1⁻¹ (blockEquiv (Seq.card_add' αC δC) (.inr ⟨0, hδ⟩))).val = midPos j s := by
+  obtain ⟨b, hb, hl⟩ := midPos_of_lt j s hr
+  have hcard : (αC + δC).card = Multiset.card (stendhalWeight ℓ (θ + γ)) := by
+    rw [cutInputWeights_add]
+    simp [stendhalWeight, Nat.add_sub_of_le hj]
+  have hp : midPos j s < (αC + δC).card := by
+    rw [hcard, ← hb]
+    exact b.isLt
+  have htail : 0 < ℓ - j := by omega
+  have hfirst : (cutLoading j hj θ γ s).lbl ⟨midPos j s, hp⟩ =
+      .inr (Fin.natAdd j ⟨0, htail⟩) := by
+    change (cutLoading j hj θ γ s).1 _ = _
+    rw [cutLoading_apply s _ b hb.symm, hl]
+    exact congrArg Sum.inr (Fin.ext (by simp))
+  have he := cutShuffle_firstTailRed_preimage (cutLoading j hj θ γ s) u x hx
+    htail hδ (midPos j s) hp hfirst
+  exact congrArg Fin.val he
+
+omit [Module k X] [IsScalarTower k (PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) X] in
+/-- The inverse word of a supported cut shuffle is represented by a shifted
+suffix word. This is the family of words used in the leading trace comparison. -/
+theorem cutLoading_supportedShuffle_suffixWord (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hr : j < ℓ) (hδ : 0 < Multiset.card δC) (u : Shuffle (Seq.card_add' αC δC))
+    (x : CutInput Q (cutLabels j hj Λ) θ γ Rx)
+    (hx : concatIdem (Q := Sc) (u.1 • cutLoading j hj θ γ s) • x ≠ 0) :
+    ∃ w : List ℕ, ValidWord (RSuffix s).card w ∧
+      u.1 = (wordProd (αC + δC).card (shiftWord (midPos j s) w))⁻¹ ∧
+      (ψw (shufWord u).reverse : KLRAlgebra k Sc (αC + δC)) = ψw (shiftWord (midPos j s) w) := by
+  let p := midPos j s
+  have hfirst := cutLoading_supportedShuffle_firstRight X s hr hδ u x hx
+  obtain ⟨hle, v, _, hblock, _⟩ := u.2.factor_of_firstRight (Seq.card_add' αC δC) hδ hfirst
+  let m := Multiset.card αC - p + Multiset.card δC
+  have hm : p + m = (αC + δC).card := by
+    dsimp [p, m] at *
+    rw [Multiset.card_add]
+    omega
+  have hsuffix : (RSuffix s).card = m := by
+    rw [Seq.card_suffixWt, ← hm, Nat.add_sub_cancel_left]
+  let w := canWord m v⁻¹
+  have hw : ValidWord m w := validWord_canWord m v⁻¹
+  have hprod : wordProd (αC + δC).card (shiftWord p w) = u.1⁻¹ := by
+    rw [wordProd_shiftWord hm hw, show w = canWord m v⁻¹ from rfl, wordProd_canWord,
+      hblock, blockPerm_inv, inv_one]
+  refine ⟨w, hsuffix.symm ▸ hw, ?_, ?_⟩
+  · rw [hprod, inv_inv]
+  · exact ψw_shufWord_reverse_eq_shiftWord_of_blockPerm u hm hblock
+
+omit [Module k X] [IsScalarTower k (PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) X] in
+/-- The supported suffix shuffle at the leading cut consists of the first-red
+range and a reduced residual word strictly to its right. The range has the
+outgoing cardinality of the cut Mackey datum. -/
+theorem cutLoading_supportedShuffle_firstRedFactor (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hs : PrefixInFirstBlock j hj θ s) (hr : j < ℓ) (hδ : 0 < Multiset.card δC)
+    (u : Shuffle (Seq.card_add' αC δC)) (x : CutInput Q (cutLabels j hj Λ) θ γ Rx)
+    (hx : concatIdem (Q := Sc) (u.1 • cutLoading j hj θ γ s) • x ≠ 0) :
+    let p := midPos j s
+    let d := (cutLeadingQuad j hj θ γ s hs).1.γ.card
+    ∃ ρ : List ℕ, 0 ∉ ρ ∧ IsReduced (RSuffix s).card (ρ ++ List.range' 0 d) ∧
+      (∀ b ∈ shiftWord p ρ, p < b ∧ b + 1 < (αC + δC).card) ∧
+      (∀ a : Fin d, p + 1 + a.val < (αC + δC).card) ∧
+      u.1 = (wordProd (αC + δC).card (shiftWord p (ρ ++ List.range' 0 d)))⁻¹ ∧
+      (ψw (shufWord u).reverse : KLRAlgebra k Sc (αC + δC)) =
+        ψw (shiftWord p (ρ ++ List.range' 0 d)) := by
+  intro p d
+  have hfirst := cutLoading_supportedShuffle_firstRight X s hr hδ u x hx
+  obtain ⟨hle, v, hv, hblock, hred⟩ := u.2.factor_of_firstRight (Seq.card_add' αC δC) hδ hfirst
+  let d' := Multiset.card αC - p
+  let n := d' + Multiset.card δC
+  have hn : p + n = (αC + δC).card := by
+    dsimp only [n, d']
+    rw [Multiset.card_add]
+    omega
+  have hμ : n = (RSuffix s).card := by
+    rw [Seq.card_suffixWt, ← hn, Nat.add_sub_cancel_left]
+  have hd' : d' < n := Nat.lt_add_of_pos_right hδ
+  have hred' : (v⁻¹ ⟨d', hd'⟩).val = 0 := by
+    have hindex : blockEquiv (rfl : d' + Multiset.card δC = n) (.inr ⟨0, hδ⟩) =
+        ⟨d', hd'⟩ := Fin.ext (by simp)
+    rw [← hindex]
+    exact hred
+  obtain ⟨ρ, hzero, hloc, hperm, hKLR⟩ :=
+    ψw_shufWord_reverse_eq_firstRed_of_blockPerm (Q := Sc) u hn hμ rfl v hv hblock hd' hred'
+  have hdc : d = d' := cutLeadingQuad_outgoing_card s hs
+  refine ⟨ρ, hzero, ?_, ?_, ?_, ?_, ?_⟩
+  · simpa only [hdc] using hloc
+  · intro b hb
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hb
+    have ha' : 0 < a := Nat.pos_of_ne_zero (fun h => hzero (h ▸ ha))
+    have hvρ := (validWord_append.1 hloc.validWord).1
+    have hpμ : p + (RSuffix s).card = (αC + δC).card :=
+      (congrArg (p + ·) hμ).symm.trans hn
+    exact ⟨by omega, hvρ.shiftWord hpμ _ (List.mem_map_of_mem ha)⟩
+  · intro a
+    have ha := a.isLt
+    omega
+  · rw [hdc, hperm, inv_inv]
+  · simpa only [hdc] using hKLR
+
+omit [Module k X] [IsScalarTower k (PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) X] in
+/-- In the trace half of Webster v3, §7.3, proof of Lemma 7.19, the residual word
+places the outgoing black strands after the first tail red. Their colours are in
+the bottom order of the leading Mackey datum, so products over these colours
+are products over its outgoing weight. -/
+theorem cutLoading_supportedShuffle_firstRedColours (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hsr : IsRedOrdered s) (hs : PrefixInFirstBlock j hj θ s) (hδ : 0 < Multiset.card δC)
+    (ρ : List ℕ)
+    (hw : ValidWord (RSuffix s).card (ρ ++ List.range' 0 (cutLeadingQuad j hj θ γ s hs).1.γ.card))
+    (u : Shuffle (Seq.card_add' αC δC))
+    (hu : u.1 = (wordProd (αC + δC).card (shiftWord (midPos j s)
+      (ρ ++ List.range' 0 (cutLeadingQuad j hj θ γ s hs).1.γ.card)))⁻¹)
+    (x : CutInput Q (cutLabels j hj Λ) θ γ Rx)
+    (hx : concatIdem (Q := Sc) (u.1 • cutLoading j hj θ γ s) • x ≠ 0)
+    {M : Type*} [CommMonoid M] (f : I → M) :
+    let d := (cutLeadingQuad j hj θ γ s hs).1.γ.card
+    ∃ (i : Fin d → I)
+      (hb : ∀ a : Fin d, midPos j s + 1 + a.val < (stendhalWeight ℓ (θ + γ)).card),
+      (∀ a, (wordProd (stendhalWeight ℓ (θ + γ)).card
+        (shiftWord (midPos j s) ρ).reverse • s).lbl ⟨midPos j s + 1 + a.val, hb a⟩ = .inl (i a)) ∧
+      (∏ a, f (i a)) = ((cutLeadingQuad j hj θ γ s hs).1.γ.map (Sum.elim f (fun _ => 1))).prod := by
+  let l := cutLoading j hj θ γ s
+  let p := midPos j s
+  let hp := midPos_le_card_cut (j := j) s
+  let q := (cutLeadingQuad j hj θ γ s hs).1
+  let d := q.γ.card
+  let h := (Seq.prefixWt_add_suffixWt l p hp).symm
+  let pre := Seq.prefixSeq l p hp
+  let suf := Seq.suffixSeq l p hp
+  have hβ : q.β = 0 := cutLeadingQuad_β s hs
+  have hα := congrArg Multiset.card q.h₁
+  rw [Multiset.card_add, hβ, Multiset.card_zero, add_zero, Seq.card_prefixWt] at hα
+  change q.α.card = p at hα
+  have hs' : seqCast h.symm (pre.append suf) = l := Seq.seqCast_append_prefixSeq_suffixSeq l p hp
+  have hx' : concatIdem (Q := Sc) (u.1 • seqCast h.symm (pre.append suf)) • x ≠ 0 := by
+    rw [hs']
+    exact hx
+  have hu' : u.1 = (wordProd (αC + δC).card
+      (shiftWord (RPrefix s).card (ρ ++ List.range' 0 d)))⁻¹ := by
+    rw [Seq.card_prefixWt]
+    exact hu
+  obtain ⟨iα, iβ, iγ, iδ, hsupp, _, _⟩ :=
+    cutInput_suffixShuffle_bottom_support h q hβ pre suf (ρ ++ List.range' 0 d) hw u hu' x hx'
+  have hshift : shiftWord p (ρ ++ List.range' 0 d) =
+      shiftWord p ρ ++ List.range' p d := by
+    simp only [shiftWord, List.map_append, List.map_add_range', Nat.add_zero]
+  have hroom : q.α.card + q.γ.card < (αC + δC).card := by
+    rw [← Multiset.card_add, q.h₃, Multiset.card_add]
+    omega
+  have hbottom :
+      (wordProd (αC + δC).card (shiftWord p ρ ++ List.range' q.α.card d))⁻¹ • l =
+        (seqCast q.h₃ (iα.append iγ)).append (seqCast q.h₄ (iβ.append iδ)) := by
+    rw [hα, ← hshift, ← hu]
+    exact (congrArg (u.1 • ·) hs'.symm).trans hsupp
+  obtain ⟨i, hi⟩ := exists_firstRed_pass_colours q l (shiftWord p ρ) iα iγ
+    (seqCast q.h₄ (iβ.append iδ)) hroom hbottom (fun _ => cutLeadingQuad_outgoing_isLeft s hsr hs)
+  have hn : (αC + δC).card = (stendhalWeight ℓ (θ + γ)).card := by
+    rw [cutInputWeights_add]
+    simp [stendhalWeight, Nat.add_sub_of_le hj]
+  have hb (a : Fin d) : p + 1 + a.val < (stendhalWeight ℓ (θ + γ)).card := by
+    have ha : a.val < q.γ.card := a.isLt
+    omega
+  refine ⟨i, hb, ?_, prod_firstRed_pass_eq_prod_outgoing q l (shiftWord p ρ) iα iγ
+    (seqCast q.h₄ (iβ.append iδ)) hroom hbottom i hi f⟩
+  intro a
+  let w := (shiftWord p ρ).reverse
+  let z : Fin (stendhalWeight ℓ (θ + γ)).card := ⟨p + 1 + a.val, hb a⟩
+  have hpos : (⟨q.α.card + 1 + a.val, by
+        have ha : a.val < q.γ.card := a.isLt
+        omega⟩ : Fin ((αC + δC).card)) = Fin.cast hn.symm z :=
+    Fin.ext (by simp only [Fin.val_cast, z, hα])
+  have hcast {m n : ℕ} (h : m = n) (t : Fin m) :
+      (wordProd n w).symm (Fin.cast h t) = Fin.cast h ((wordProd m w).symm t) := by
+    subst n
+    rfl
+  have ha := hi a
+  rw [hpos] at ha
+  change l.1 ((wordProd (αC + δC).card w).symm (Fin.cast hn.symm z)) = _ at ha
+  rw [hcast, cutLoading_apply s _ _ rfl] at ha
+  change s.lbl ((wordProd (stendhalWeight ℓ (θ + γ)).card w).symm z) = _
+  rcases hl : s.lbl ((wordProd (stendhalWeight ℓ (θ + γ)).card w).symm z) with b | r
+  · simpa only [hl, Sum.map_inl, id_eq, Sum.inl.injEq] using ha
+  · simp [hl] at ha
+
+private def cutResSuffixLayerValueOfQuad (s : RO)
+    (q : MackeyQuad (RPrefix s.1) (RSuffix s.1) αC δC) (h₀ : q.β.card = 0)
+    (w : List ℕ) (u : Shuffle (Seq.card_add' αC δC)) (x : Rx) :
+    RCutLay (midPos j s.1) :=
+  cutMackeySuffixLayerValue (Λ := cutLabels j hj Λ) (N := Rx)
+    (cutLoading j hj θ γ s.1) (midPos j s.1) (midPos_le_card_cut (j := j) s.1) q h₀ w u x
+
+/-- The pure suffix tensor evaluated in the zero Mackey layer at `midPos s`. -/
+def cutResSuffixLayerValue (s : RO) (hs : PrefixInFirstBlock j hj θ s.1)
+    (w : List ℕ) (u : Shuffle (Seq.card_add' αC δC)) (x : Rx) :
+    RCutLay (midPos j s.1) :=
+  cutResSuffixLayerValueOfQuad X s (cutLeadingQuad j hj θ γ s.1 hs).1
+    (cutLeadingQuad j hj θ γ s.1 hs).2 w u x
+
+private theorem cutResProj_eq_class (s : RO) (v z : Vc)
+    (hz : z ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx (midPos j s.1) 0)
+    (he : z = RAct (RAff (e (cutLoading j hj θ γ s.1))) v) :
+    (Submodule.Quotient.mk ⟨z, hz⟩ : RCutLay (midPos j s.1)) =
+      cRP s (show CRS from v) := by
+  change _ = cLP X hQ s.1 s.2 v
+  rw [cutLoadingProj_apply]
+  exact congrArg Submodule.Quotient.mk (Subtype.ext he)
+
+private theorem cutResAction_mul_apply (b b' : KLRAlgebra k Sc (αC + δC)) (v : Vc) :
+    RAct (RAff (b * b')) v = RAct (RAff b) (RAct (RAff b') v) := by
+  rw [map_mul, map_mul]
+  rfl
+
+private def cutResSuffixStdValue (s : RO) (w : List ℕ) (x : Rx) : CRS :=
+  RAct (RAff (ψw (shiftWord (midPos j s.1) w))) (RUnit x)
+
+private theorem cutResProj_suffixShuffle_unit_of_quad (s : RO)
+    (q : MackeyQuad (RPrefix s.1) (RSuffix s.1) αC δC) (hβ : q.β = 0)
+    (h₀ : q.β.card = 0) (w : List ℕ) (hw : ValidWord (RSuffix s.1).card w)
+    (u : Shuffle (Seq.card_add' αC δC))
+    (hu : u.1 = (wordProd (αC + δC).card (shiftWord (midPos j s.1) w))⁻¹) (x : Rx) :
+    cutResSuffixLayerValueOfQuad X s q h₀ w u x =
+      cRP s (cutResSuffixStdValue X hQ s w x) := by
+  let l := cutLoading j hj θ γ s.1
+  let p := midPos j s.1
+  let hp := midPos_le_card_cut (j := j) s.1
+  let a : KLRAlgebra k Sc (αC + δC) := ψw (shiftWord p w)
+  let v : Vc := RAct (RAff a) (RUnit x)
+  let z : Vc := RAct (RAff (e l * a)) (RUnit x)
+  have he : z = RAct (RAff (e l)) v := cutResAction_mul_apply X hQ (e l) a (RUnit x)
+  have hz : z ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx p 0 :=
+    he.symm ▸ cutLoadingAct_mem X hQ s.1 s.2 v
+  have ht : cutResSuffixLayerValueOfQuad X s q h₀ w u x =
+      (Submodule.Quotient.mk ⟨z, hz⟩ : RCutLay p) :=
+    cutMackeyLayerMap_suffixShuffle_unit_at (Λ := cutLabels j hj Λ) (N := Rx)
+      hQ l p hp q hβ w hw u hu x hz
+  exact ht.trans (cutResProj_eq_class X hQ s v z hz he)
+
+/-- The cut loading projection on a suffix shuffle is the image of the pure
+Mackey tensor chosen by the inverse-shuffled input coordinate. The top cut is
+at `midPos s` in the trace half of Webster v3, Lemma 7.19. -/
+theorem cutResProj_suffixShuffle_unit (s : RO) (hs : PrefixInFirstBlock j hj θ s.1)
+    (w : List ℕ)
+    (hw : ValidWord (Seq.suffixWt (cutLoading j hj θ γ s.1)
+      (midPos j s.1) (midPos_le_card_cut (j := j) s.1)).card w)
+    (u : Shuffle (Seq.card_add' αC δC))
+    (hu : u.1 = (wordProd (αC + δC).card (shiftWord (midPos j s.1) w))⁻¹)
+    (x : Rx) :
+    cutResSuffixLayerValue X s hs w u x =
+      cRP s (cutResSuffixStdValue X hQ s w x) :=
+  cutResProj_suffixShuffle_unit_of_quad X hQ s (cutLeadingQuad j hj θ γ s.1 hs).1
+    (cutLeadingQuad_β s.1 hs) (cutLeadingQuad j hj θ γ s.1 hs).2 w hw u hu x
+
+/-- The suffix formula for the original algebra action on the unit, as it occurs
+in the cut arm of the trace comparison of Webster v3, Lemma 7.19. -/
+theorem cutResProj_suffixShuffle_kCutUnit (s : RO) (hs : PrefixInFirstBlock j hj θ s.1)
+    (w : List ℕ) (hw : ValidWord (RSuffix s.1).card w)
+    (u : Shuffle (Seq.card_add' αC δC))
+    (hu : u.1 = (wordProd (αC + δC).card (shiftWord (midPos j s.1) w))⁻¹) (x : Rx) :
+    cutResSuffixLayerValue X s hs w u x =
+      cRP s (show KCutStd j hj Q Λ θ γ Rx hQ from
+        tensorOfKLR Q Λ (θ + γ) (ψw (shiftWord (midPos j s.1) w)) •
+          kCutUnit j hj Q Λ θ γ Rx hQ x) := by
+  have he : (show CRS from (show KCutStd j hj Q Λ θ γ Rx hQ from
+        tensorOfKLR Q Λ (θ + γ) (ψw (shiftWord (midPos j s.1) w)) •
+          kCutUnit j hj Q Λ θ γ Rx hQ x)) =
+      cutResSuffixStdValue X hQ s w x :=
+    LinearMap.congr_fun (kCutStdAction_ψw Rx hQ (shiftWord (midPos j s.1) w)) _
+  exact (cutResProj_suffixShuffle_unit X hQ s hs w hw u hu x).trans
+    (congrArg (fun z : CRS => cRP s z) he.symm)
 
 theorem cutResProj_fixed (s : RO) (v : CRS) : (Cls s.1) (cRP s v) = cRP s v :=
   cutLoadingProj_layerAct X hQ s.1 s.2 v

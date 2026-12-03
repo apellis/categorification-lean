@@ -2,6 +2,7 @@
 Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Categorification.KLR.MackeySubquot
 import Categorification.WeightedKLR.Rigidity.CupCapMidRelBraidCases
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutBlockPass
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutShuffle
@@ -125,6 +126,139 @@ theorem ψw_suffixShuffle_firstRed {I k : Type*} [DecidableEq I] [CommRing k]
     (firstRed_reduced_reverse hvred)
   · rw [wordProd_reverse, wordProd_reverse, wordProd_canWord, hprod]
   · rwa [wordProd_reverse, wordProd_canWord]
+
+/-- Lift the suffix factorization past its fixed prefix. The suffix weight and the
+restricted shuffle can have separately presented cardinalities. The resulting
+word has the correct inverse permutation and the same KLR lift as the inverse
+shuffle, as used in Webster v3, Lemma 7.19, trace half. -/
+theorem ψw_shufWord_reverse_eq_firstRed_of_blockPerm
+    {I k : Type*} [DecidableEq I] [CommRing k] {Q : I → I → MvPolynomial (Fin 2) k}
+    {A D μ : Multiset I} {p d n : ℕ} (u : Shuffle (Seq.card_add' A D))
+    (hn : p + n = (A + D).card) (hμ : n = μ.card) (hD : d + D.card = n)
+    (v : Perm (Fin n)) (hv : IsShuffle hD v) (hu : u.1 = blockPerm hn 1 v)
+    (hd : d < n) (hred : (v⁻¹ ⟨d, hd⟩).val = 0) :
+    ∃ ρ : List ℕ, 0 ∉ ρ ∧ IsReduced μ.card (ρ ++ List.range' 0 d) ∧
+      wordProd (A + D).card (shiftWord p (ρ ++ List.range' 0 d)) = u.1⁻¹ ∧
+      (ψw (shufWord u).reverse : KLRAlgebra k Q (A + D)) =
+        ψw (shiftWord p (ρ ++ List.range' 0 d)) := by
+  subst n
+  obtain ⟨b, hb, _, hzero, hlen, _⟩ :=
+    ψw_suffixShuffle_firstRed (Q := Q) v⁻¹ (by simpa only [inv_inv] using hv) hd hred
+  let ρ := canWord μ.card b
+  have hrange : ValidWord μ.card (List.range' 0 d) := by
+    have h := (isReduced_blockPassWord 0 d 1 (m := μ.card) (by omega)).validWord
+    simpa [blockPassWord, List.range'_one] using h
+  have hprod : wordProd μ.card (ρ ++ List.range' 0 d) = v⁻¹ := by
+    dsimp only [ρ]
+    rw [wordProd_append, wordProd_canWord]
+    exact hb
+  have hlocal : IsReduced μ.card (ρ ++ List.range' 0 d) := by
+    refine ⟨validWord_append.2 ⟨validWord_canWord _ _, hrange⟩, ?_⟩
+    rw [hprod, List.length_append, List.length_range']
+    exact (congrArg (· + d) (length_canWord _ _)).trans hlen
+  have hglobal : IsReduced (A + D).card (shiftWord p (ρ ++ List.range' 0 d)) := by
+    have hempty : IsReduced p [] := ⟨validWord_nil _, by simp⟩
+    simpa only [List.nil_append] using hempty.append_shiftWord hn hlocal
+  have hperm : wordProd (A + D).card (shiftWord p (ρ ++ List.range' 0 d)) = u.1⁻¹ := by
+    rw [wordProd_shiftWord hn hlocal.validWord, hprod, hu, blockPerm_inv, inv_one]
+  refine ⟨ρ, hzero, hlocal, hperm, ?_⟩
+  have hf : (ψw (shufWord u) : KLRAlgebra k Q (A + D)) =
+      ψw (shiftWord p (ρ ++ List.range' 0 d)).reverse :=
+    ψw_eq_of_isReduced_isShuffle (shufWord_spec u).1 (firstRed_reduced_reverse hglobal)
+      (by rw [(shufWord_spec u).2, wordProd_reverse, hperm, inv_inv])
+      (by rw [(shufWord_spec u).2]; exact u.2)
+  simpa only [hflip_ψw, List.reverse_reverse] using congrArg hflip hf
+
+/-- In the first-red passage, the outgoing strand at index `a` is immediately to the
+right of its original position after it crosses the red. This identifies its label in
+the factorization used in Webster v3, §7.3, proof of Lemma 7.19. -/
+theorem firstRed_pass_lbl {I R : Type*}
+    {A D ν ν' : Multiset (I ⊕ R)} (q : MackeyQuad ν ν' A D) (s : Seq (A + D))
+    (ρ : List ℕ) (l : Seq q.α) (o : Seq q.γ) (r : Seq D)
+    (hroom : q.α.card + q.γ.card < (A + D).card)
+    (hbottom : (wordProd (A + D).card (ρ ++ List.range' q.α.card q.γ.card))⁻¹ • s =
+      (seqCast q.h₃ (l.append o)).append r)
+    (a : Fin q.γ.card) :
+    (wordProd (A + D).card ρ.reverse • s).lbl ⟨q.α.card + 1 + a.val, by omega⟩ =
+      o.lbl a := by
+  let p := q.α.card
+  let d := q.γ.card
+  let n := (A + D).card
+  let w := wordProd n (List.range' p d)
+  let b := (seqCast q.h₃ (l.append o)).append r
+  have hmid : wordProd n ρ.reverse • s = w • b := by
+    rw [← show _ = b from hbottom, wordProd_append, mul_inv_rev, ← mul_smul,
+      show wordProd n (List.range' p d) = w from rfl, ← mul_assoc, mul_inv_cancel, one_mul,
+      wordProd_reverse]
+  have hword : blockPassWord p d 1 = List.range' p d := by
+    simp [blockPassWord, List.range'_one]
+  have hval (a : Fin d) (x : Fin n) (hx : x.val = p + a.val) :
+      (w x).val = p + 1 + a.val := by
+    rw [show w = wordProd n (blockPassWord p d 1) from congrArg (wordProd n) hword.symm,
+      wordProd_blockPassWord_val p d 1 (by dsimp [p, d, n]; omega)]
+    have ha := a.isLt
+    rw [ite_eq_left (by omega)]
+    omega
+  let x := Seq.posL D (Fin.cast (congrArg Multiset.card q.h₃) (Seq.posR q.α a))
+  have hx : x.val = p + a.val := rfl
+  have hpos : w x = ⟨p + 1 + a.val, by dsimp [p, d, n] at *; omega⟩ :=
+    Fin.ext (hval a x hx)
+  have hb : b.lbl x = o.lbl a := by
+    change ((seqCast q.h₃ (l.append o)).append r).1 (Seq.posL D _) = _
+    rw [Seq.append_posL, seqCast_apply]
+    rw [show Fin.cast (congrArg Multiset.card q.h₃).symm
+        (Fin.cast (congrArg Multiset.card q.h₃) (Seq.posR q.α a)) = Seq.posR q.α a
+      from Fin.ext rfl, Seq.append_posR]
+  change (wordProd n ρ.reverse • s).lbl ⟨p + 1 + a.val, by dsimp [p, d, n] at *; omega⟩ = _
+  rw [hmid, ← hpos]
+  change b.lbl (w.symm (w x)) = _
+  rwa [Equiv.symm_apply_apply]
+
+/-- When the outgoing weight is black, the labels in the first-red passage define a
+sequence of black colours, indexed by the outgoing strands in their bottom order. -/
+theorem exists_firstRed_pass_colours {I R : Type*}
+    {A D ν ν' : Multiset (I ⊕ R)} (q : MackeyQuad ν ν' A D) (s : Seq (A + D))
+    (ρ : List ℕ) (l : Seq q.α) (o : Seq q.γ) (r : Seq D)
+    (hroom : q.α.card + q.γ.card < (A + D).card)
+    (hbottom : (wordProd (A + D).card (ρ ++ List.range' q.α.card q.γ.card))⁻¹ • s =
+      (seqCast q.h₃ (l.append o)).append r)
+    (hblack : ∀ x ∈ q.γ, x.isLeft) :
+    ∃ i : Fin q.γ.card → I, ∀ a, (wordProd (A + D).card ρ.reverse • s).lbl
+      ⟨q.α.card + 1 + a.val, by omega⟩ = .inl (i a) := by
+  have hcolour (a : Fin q.γ.card) : ∃ b : I, o.lbl a = .inl b := by
+    have hm : o.lbl a ∈ q.γ :=
+      (congrArg (fun μ => o.lbl a ∈ μ) o.2).mp (Multiset.mem_map.2 ⟨a, Finset.mem_univ a, rfl⟩)
+    have ha := hblack _ hm
+    rcases hl : o.lbl a with b | u
+    · exact ⟨b, rfl⟩
+    · simp [hl] at ha
+  choose i hi using hcolour
+  exact ⟨i, fun a => (firstRed_pass_lbl q s ρ l o r hroom hbottom a).trans (hi a)⟩
+
+/-- With a compatible bottom loading, the scalar factors contributed by the
+first-red passage multiply over the outgoing weight of the Mackey datum.
+This identifies the product of inverse cup scalars in the trace comparison of
+Webster v3, §7.3, proof of Lemma 7.19, independently of the residual suffix word. -/
+theorem prod_firstRed_pass_eq_prod_outgoing {I R M : Type*} [CommMonoid M]
+    {A D ν ν' : Multiset (I ⊕ R)} (q : MackeyQuad ν ν' A D) (s : Seq (A + D))
+    (ρ : List ℕ) (l : Seq q.α) (o : Seq q.γ) (r : Seq D)
+    (hroom : q.α.card + q.γ.card < (A + D).card)
+    (hbottom : (wordProd (A + D).card (ρ ++ List.range' q.α.card q.γ.card))⁻¹ • s =
+      (seqCast q.h₃ (l.append o)).append r)
+    (i : Fin q.γ.card → I)
+    (hi : ∀ a, (wordProd (A + D).card ρ.reverse • s).lbl
+      ⟨q.α.card + 1 + a.val, by omega⟩ = .inl (i a))
+    (f : I → M) :
+    (∏ a, f (i a)) = (q.γ.map (Sum.elim f (fun _ => 1))).prod := by
+  have hlabel (a : Fin q.γ.card) : o.lbl a = Sum.inl (i a) :=
+    (firstRed_pass_lbl q s ρ l o r hroom hbottom a).symm.trans (hi a)
+  let F : I ⊕ R → M := Sum.elim f (fun _ => 1)
+  calc
+    (∏ a, f (i a)) = ∏ a, F (o.lbl a) :=
+      Finset.prod_congr rfl fun a _ => (congrArg F (hlabel a)).symm
+    _ = _ := by
+      change ((Finset.univ.val : Multiset (Fin q.γ.card)).map (F ∘ o.lbl)).prod = _
+      rw [← Multiset.map_map, o.2]
 
 end Categorification.KLR.KLRAlgebra
 

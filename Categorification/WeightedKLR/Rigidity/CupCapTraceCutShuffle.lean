@@ -2,6 +2,7 @@
 Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Categorification.KLR.Crystal.IndDecomp
 import Categorification.KLR.Filtration
 import Categorification.TypeA.Matsumoto
 import Categorification.TypeA.Parabolic
@@ -17,6 +18,127 @@ the KLR algebra agree by commutation of distant crossings.
 -/
 
 noncomputable section
+
+namespace Categorification.TypeA
+
+open Equiv
+
+variable {n n' m : ℕ} (h : n + n' = m)
+
+/-- A shuffle fixes every position before the first preimage of its right block. -/
+theorem IsShuffle.fixed_prefix_of_firstRight {u : Perm (Fin m)} (hu : IsShuffle h u)
+    {p : ℕ} (hd : 0 < n')
+    (hfirst : (u⁻¹ (blockEquiv h (.inr ⟨0, hd⟩))).val = p) :
+    p ≤ n ∧ ∀ x : Fin m, x.val < p → u x = x := by
+  have hinv (x : Fin m) : u⁻¹ (u x) = x := u.symm_apply_apply x
+  have hp : p < m := hfirst ▸ (u⁻¹ (blockEquiv h (.inr ⟨0, hd⟩))).isLt
+  have hleft (x : Fin m) (hx : x.val < p) : (u x).val < n := by
+    obtain ⟨a | b, hab⟩ := (blockEquiv h).surjective (u x)
+    · rw [← hab, blockEquiv_inl_val]
+      exact a.isLt
+    · have hb := hu.2.monotone (show (⟨0, hd⟩ : Fin n') ≤ b from Nat.zero_le _)
+      change u⁻¹ (blockEquiv h (.inr ⟨0, hd⟩)) ≤ u⁻¹ (blockEquiv h (.inr b)) at hb
+      rw [hab, hinv] at hb
+      change (u⁻¹ (blockEquiv h (.inr ⟨0, hd⟩))).val ≤ x.val at hb
+      omega
+  have hall (r : ℕ) : ∀ x : Fin m, x.val = r → x.val < p → u x = x := by
+    induction r using Nat.strong_induction_on with
+    | h r ih =>
+      intro x hxr hx
+      have hl : x.val ≤ (u x).val := by
+        by_contra! hlt
+        have hf := ih (u x).val (by omega) (u x) rfl (by omega)
+        exact (ne_of_lt hlt) (congrArg Fin.val (u.injective hf))
+      apply Fin.ext
+      apply le_antisymm _ hl
+      by_contra! hlt
+      have hux := hleft x hx
+      let a : Fin n := ⟨x.val, by omega⟩
+      let b : Fin n := ⟨(u x).val, hux⟩
+      have hab := hu.1 (show a < b from hlt)
+      change u⁻¹ (blockEquiv h (.inl a)) < u⁻¹ (blockEquiv h (.inl b)) at hab
+      rw [show blockEquiv h (.inl a) = x from Fin.ext rfl,
+        show blockEquiv h (.inl b) = u x from Fin.ext rfl, hinv] at hab
+      have hi : (u⁻¹ x).val < x.val := hab
+      have hf := ih (u⁻¹ x).val (by omega) (u⁻¹ x) rfl (by omega)
+      have he : x = u⁻¹ x := (u.apply_symm_apply x).symm.trans hf
+      exact (ne_of_lt hi) (congrArg Fin.val he.symm)
+  refine ⟨?_, fun x => hall x.val x rfl⟩
+  by_contra! hp'
+  let x : Fin m := ⟨n, by omega⟩
+  have hx : x.val < p := hp'
+  have hl := hleft x hx
+  rw [hall x.val x rfl hx] at hl
+  exact (lt_irrefl n) hl
+
+private theorem exists_blockPerm_one_of_fixed_prefix {p r m : ℕ} (hm : p + r = m)
+    (u : Perm (Fin m)) (hu : ∀ x : Fin m, x.val < p → u x = x) :
+    ∃ v : Perm (Fin r), u = blockPerm hm 1 v := by
+  let pos : Fin r → Fin m := fun b => blockEquiv hm (.inr b)
+  have hpos (b : Fin r) : p ≤ (u (pos b)).val := by
+    by_contra! hlt
+    have he := u.injective (hu (u (pos b)) hlt)
+    have hv := congrArg Fin.val he
+    change (u (pos b)).val = p + b.val at hv
+    omega
+  let f : Fin r → Fin r := fun b =>
+    ⟨(u (pos b)).val - p, by have := (u (pos b)).isLt; have := hpos b; omega⟩
+  have hf (b : Fin r) : pos (f b) = u (pos b) := by
+    apply Fin.ext
+    change p + ((u (pos b)).val - p) = (u (pos b)).val
+    exact Nat.add_sub_of_le (hpos b)
+  have hi : Function.Injective f := by
+    intro b b' e
+    have he := u.injective ((hf b).symm.trans ((congrArg pos e).trans (hf b')))
+    exact Sum.inr.inj ((blockEquiv hm).injective he)
+  let v := Equiv.ofBijective f (Finite.injective_iff_bijective.1 hi)
+  refine ⟨v, Equiv.ext fun x => ?_⟩
+  obtain ⟨a | b, rfl⟩ := (blockEquiv hm).surjective x
+  · rw [hu _ a.isLt, blockPerm_inl, Perm.one_apply]
+  · rw [blockPerm_inr]
+    exact (hf b).symm
+
+/-- A shuffle restricts past the fixed prefix preceding the first preimage of the
+right block. The remaining shuffle moves the first right strand to position zero.
+This is the shuffle step in the leading-generator calculation for Webster,
+arXiv:1309.3796v3, §7.3, proof of Lemma 7.19. -/
+theorem IsShuffle.factor_of_firstRight {u : Perm (Fin m)} (hu : IsShuffle h u)
+    {p : ℕ} (hd : 0 < n')
+    (hfirst : (u⁻¹ (blockEquiv h (.inr ⟨0, hd⟩))).val = p) :
+    ∃ (hle : p ≤ n) (v : Perm (Fin ((n - p) + n'))),
+      IsShuffle (rfl : (n - p) + n' = (n - p) + n') v ∧
+      u = blockPerm (by omega : p + ((n - p) + n') = m) 1 v ∧
+      (v⁻¹ (blockEquiv (rfl : (n - p) + n' = (n - p) + n') (.inr ⟨0, hd⟩))).val = 0 := by
+  obtain ⟨hle, hfix⟩ := hu.fixed_prefix_of_firstRight h hd hfirst
+  let hm : p + ((n - p) + n') = m := by omega
+  obtain ⟨v, hv⟩ := exists_blockPerm_one_of_fixed_prefix hm u hfix
+  let hs : (n - p) + n' = (n - p) + n' := rfl
+  have hl (a : Fin (n - p)) : blockEquiv h (.inl ⟨p + a.val, by have := a.isLt; omega⟩) =
+      blockEquiv hm (.inr (blockEquiv hs (.inl a))) := by
+    apply Fin.ext
+    simp only [blockEquiv_inl_val, blockEquiv_inr_val]
+  have hr (b : Fin n') : blockEquiv h (.inr b) =
+      blockEquiv hm (.inr (blockEquiv hs (.inr b))) := by
+    apply Fin.ext
+    simp only [blockEquiv_inr_val]
+    omega
+  refine ⟨hle, v, ⟨?_, ?_⟩, hv, ?_⟩
+  · intro a b hab
+    have ha := hu.1 (show (⟨p + a.val, by have := a.isLt; omega⟩ : Fin n) <
+        ⟨p + b.val, by have := b.isLt; omega⟩ from Nat.add_lt_add_left hab p)
+    change u⁻¹ (blockEquiv h (.inl ⟨p + a.val, by have := a.isLt; omega⟩)) <
+      u⁻¹ (blockEquiv h (.inl ⟨p + b.val, by have := b.isLt; omega⟩)) at ha
+    rw [hl a, hl b, hv, blockPerm_inv, blockPerm_inr, blockPerm_inr] at ha
+    exact (blockEquiv_inr_lt_inr hm).1 ha
+  · intro a b hab
+    have ha := hu.2 hab
+    change u⁻¹ (blockEquiv h (.inr a)) < u⁻¹ (blockEquiv h (.inr b)) at ha
+    rw [hr a, hr b, hv, blockPerm_inv, blockPerm_inr, blockPerm_inr] at ha
+    exact (blockEquiv_inr_lt_inr hm).1 ha
+  · rw [hr, hv, blockPerm_inv, blockPerm_inr, blockEquiv_inr_val] at hfirst
+    omega
+
+end Categorification.TypeA
 
 namespace Categorification.KLR.KLRAlgebra
 
@@ -146,5 +268,33 @@ theorem ψw_eq_of_isReduced_isShuffle {n r : ℕ} {h : n + r = ν.card}
     (hw : wordProd ν.card ρ = wordProd ν.card σ) (hsh : IsShuffle h (wordProd ν.card ρ)) :
     (ψw ρ : KLRAlgebra k Q ν) = ψw σ :=
   ψw_eq_of_braidEquiv_isShuffle (braidEquiv_of_isReduced hρ hσ hw) hρ hsh
+
+/-- The reversed KLR lift of a shuffle fixing a prefix is the shifted reduced
+lift of its inverse on the suffix. -/
+theorem ψw_shufWord_reverse_eq_shiftWord_of_blockPerm {ν' : Multiset I}
+    {p : ℕ} {v : Perm (Fin ((ν.card - p) + ν'.card))}
+    (u : Shuffle (Seq.card_add' ν ν'))
+    (hp : p + ((ν.card - p) + ν'.card) = (ν + ν').card)
+    (hu : u.1 = blockPerm hp 1 v) :
+    (ψw (shufWord u).reverse : KLRAlgebra k Q (ν + ν')) =
+      ψw (shiftWord p (canWord ((ν.card - p) + ν'.card) v⁻¹)) := by
+  let σ := shiftWord p (canWord ((ν.card - p) + ν'.card) v⁻¹)
+  have hv := validWord_canWord ((ν.card - p) + ν'.card) v⁻¹
+  have hprod : wordProd (ν + ν').card σ = u.1⁻¹ := by
+    dsimp only [σ]
+    rw [wordProd_shiftWord hp hv, wordProd_canWord, hu, blockPerm_inv, inv_one]
+  have hred : IsReduced (ν + ν').card σ := by
+    refine ⟨hv.shiftWord hp, ?_⟩
+    dsimp only [σ]
+    rw [wordProd_shiftWord hp hv, wordProd_canWord, length_blockPerm, length_one,
+      zero_add, length_shiftWord, length_canWord]
+  have hrev : IsReduced (ν + ν').card σ.reverse :=
+    ⟨validWord_reverse.2 hred.validWord,
+      by rw [List.length_reverse, wordProd_reverse, length_inv]; exact hred.2⟩
+  have hcomp : (ψw (shufWord u) : KLRAlgebra k Q (ν + ν')) = ψw σ.reverse :=
+    ψw_eq_of_isReduced_isShuffle (shufWord_spec u).1 hrev
+      (by rw [(shufWord_spec u).2, wordProd_reverse, hprod, inv_inv])
+      (by rw [(shufWord_spec u).2]; exact u.2)
+  simpa only [hflip_ψw, List.reverse_reverse, σ] using congrArg hflip hcomp
 
 end Categorification.KLR.KLRAlgebra

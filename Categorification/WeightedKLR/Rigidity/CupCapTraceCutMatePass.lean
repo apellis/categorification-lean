@@ -29,6 +29,28 @@ open scoped TensorProduct DG.TensorProductOver.RightAction
 attribute [local instance 1100] IsIdempotentElem.instAlgebraCorner_categorification
 attribute [local instance] moduleCatScalars moduleCatScalars_isScalarTower
 
+universe u
+
+private def endCornerUnitEquiv {k : Type*} {R V : Type u} [CommRing k] [Ring R]
+    [AddCommGroup V] [Module k V] {ψ : R →ₙ+* Module.End k V} {ε : Module.End k V}
+    {hcomm : ∀ r, ε * ψ r = ψ r * ε} {hone : ψ 1 * ε = ε} (u : kˣ) :
+    EndCornerPart ψ ε hcomm hone ≃ₗ[R] EndCornerPart ψ ε hcomm hone := by
+  let e : V ≃ₗ[k] V := LinearEquiv.smulOfUnit u
+  have he (v : V) : ε (e v) = e (ε v) := by
+    change ε ((u : k) • v) = (u : k) • ε v
+    exact ε.map_smul (u : k) v
+  have hi (v : V) : ε (e.symm v) = e.symm (ε v) := by
+    change ε (((u⁻¹ : kˣ) : k) • v) = ((u⁻¹ : kˣ) : k) • ε v
+    exact ε.map_smul ((u⁻¹ : kˣ) : k) v
+  exact
+    { toFun := fun x => EndCornerPart.mk (e x.val) ((he x.val).trans (congrArg e x.prop))
+      invFun := fun x =>
+        EndCornerPart.mk (e.symm x.val) ((hi x.val).trans (congrArg e.symm x.prop))
+      left_inv := fun x => EndCornerPart.ext (e.symm_apply_apply x.val)
+      right_inv := fun x => EndCornerPart.ext (e.apply_symm_apply x.val)
+      map_add' := fun x y => EndCornerPart.ext (e.map_add x.val y.val)
+      map_smul' := fun r x => EndCornerPart.ext ((ψ r).map_smul (u : k) x.val).symm }
+
 private theorem cutLayerIndexCast_mk {I k : Type*} [DecidableEq I] [CommRing k]
     {a r : ℕ} {Q : I → I → MvPolynomial (Fin 2) k}
     {Λ : Fin (a + r) → I →₀ ℕ} {θ β : Multiset I}
@@ -683,6 +705,35 @@ theorem mateTheta_leading_identity_fullPrefix (g : G)
   exact (congrArg (fun z : CutCorner s => WindowProj s w.1 z.val) hp).trans
     ((windowTopCut_fullPrefix_unit_proj hQ X s hsr h hfull w (coef g y v)).trans
       (congrArg (WindowProj s w.1) hc.symm))
+
+/-- The leading Hom square proves bijectivity of the trace mate if, at each loading,
+the two maps agree up to multiplication by a scalar unit. The right orthogonality
+hypothesis is the one required to pass to the leading layers of the cap side of
+Webster v3, §7.3, proof of Lemma 7.19. -/
+theorem mateTheta_bijective_of_normalized_leading_square
+    (hlay : ∀ s : Seq (stendhalWeight ℓ (θ + γ)), IsRedOrdered s →
+      HeadLayersRightOrthogonal (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+        (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s (WindowCoef Q Λc ν₀ L'))
+    (c : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s} → kˣ)
+    (hsquare : ∀ (t : DG.TensorProductOver Dc Sb G) s (v : WindowCoef Q Λc ν₀ L'),
+      (Πp (Θ t) s v).val = (c s : k) • (Πc (Δ t) s v).val) :
+    Function.Bijective Θ := by
+  let Rw := KLRAlgebra k (stendhalQ Q Λc) (stendhalWeight 2 ν₀)
+  let H (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s}) :=
+    WindowCoef Q Λc ν₀ L' →ₗ[Rw] CutCorner s.1
+  let rescale : (∀ s, H s) ≃+ (∀ s, H s) :=
+    AddEquiv.piCongrRight fun s => linearMapCongrRightAdd (endCornerUnitEquiv (c s))
+  have hcap := capHomPlusCut_bijective hQ L' hR hP hPL hκ X hlay
+  have hcut := cutResLoadingTensorHom_bijective (Q := Q) (Λ := Λ) (Λc := Λc) (j := j)
+    (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) hQ L' (X := X)
+  have hcomp : Πp ∘ Θ = fun t => rescale (Πc (Δ t)) := by
+    funext t s
+    apply LinearMap.ext
+    intro v
+    exact EndCornerPart.ext (hsquare t s v)
+  apply (hcap.of_comp_iff' Θ).mp
+  rw [hcomp]
+  exact rescale.bijective.comp hcut
 
 end LeadingGenerators
 

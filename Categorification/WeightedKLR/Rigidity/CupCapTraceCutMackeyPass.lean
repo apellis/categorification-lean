@@ -14,6 +14,21 @@ the window, the Mackey map uses the minimal double coset representative. Its
 diagram is the block passage of the outgoing head strands across the window.
 -/
 
+namespace Categorification.TypeA
+
+/-- The residual suffix word and the first-red row, after insertion of the
+window, are the shifted word of the entire suffix shuffle. -/
+theorem shiftWord_suffix_firstRed (p N d : ℕ) (ρ : List ℕ) :
+    (shiftWord p ρ).map (· + N) ++ List.range' (p + N) d =
+      shiftWord (p + N) (ρ ++ List.range' 0 d) := by
+  have hc : (fun q : ℕ => q + N) ∘ (p + ·) = (p + N + ·) := by
+    funext q
+    dsimp
+    omega
+  simp only [shiftWord, List.map_append, List.map_map, List.map_add_range', Nat.add_zero, hc]
+
+end Categorification.TypeA
+
 namespace Categorification.KLR.KLRAlgebra
 
 open Equiv TypeA

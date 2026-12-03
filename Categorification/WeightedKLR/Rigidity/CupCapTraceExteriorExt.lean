@@ -397,6 +397,30 @@ theorem subsingleton_ext_midSpect_regularRightDual
   have : Injective J := injective_regularRightDual k B
   exact subsingleton_ext_midSpect_of_projective_outer_injective_middle k A B C P W X J n hn
 
+section BundledDual
+
+variable [FiniteDimensional k A] [FiniteDimensional k B] [FiniteDimensional k C]
+
+local notation "Y" => ExtTensor k (RightDual k A) (RightDual k C)
+local notation "Z" => ModuleCat.of D Y
+local notation "J" => RightDual k B
+
+/-- The regular dual comparison for the outer singleton standardizations in
+Webster v3, Lemma 7.19. The outer spectator is bundled in `ModuleCat`, with
+scalars restricted along the outer algebra map. -/
+def midSpectRegularDualBundledIso :
+    ModuleCat.of TraceE (MidSpect (k := k) Z J) ≅
+      ModuleCat.of TraceE (RightDual k TraceE) := by
+  let e : Z ≃ₗ[D] Y := LinearEquiv.refl _ _
+  let eTensor : Z ⊗[k] J ≃ₗ[k] Y ⊗[k] J :=
+    TensorProduct.congr (e.restrictScalars k) (LinearEquiv.refl k J)
+  let eSpec : MidSpect (k := k) Z J ≃ₗ[TraceE] MidSpect (k := k) Y J :=
+    { eTensor.toAddEquiv with
+      map_smul' := fun r z => (midSpectMap (B := B) e.toLinearMap).map_smul r z }
+  exact (eSpec ≪≫ₗ midSpectRegularDualEquiv (k := k) (A := A) (B := B) (C := C)).toModuleIso
+
+end BundledDual
+
 end MidSpect
 
 end TraceExterior

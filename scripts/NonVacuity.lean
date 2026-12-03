@@ -2,6 +2,7 @@ import Categorification
 import Mathlib.Algebra.Homology.Single
 import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
 import Mathlib.Algebra.Category.Grp.Zero
+import Mathlib.Algebra.TrivSqZeroExt.Basic
 import Mathlib.Analysis.Real.Sqrt
 import LieLean.Algebra.QuantumGroup.Sl2.SimpleModule
 
@@ -17915,6 +17916,38 @@ example := GradedCochainComplex.signedPoincareSeries_eq_of_quasiIso
 
 end NonVacuityWebsterLinkPoincare
 
+namespace NonVacuityWebsterTraceExteriorExt
+
+open scoped TensorProduct
+
+private abbrev DualNumbers := TrivSqZeroExt ℚ ℚ
+
+private abbrev simpleMiddle : ModuleCat DualNumbers :=
+  (ModuleCat.restrictScalars (TrivSqZeroExt.fstHom ℚ ℚ ℚ).toRingHom).obj (ModuleCat.of ℚ ℚ)
+
+private abbrev outerRegular : ModuleCat (ℚ ⊗[ℚ] ℚ) :=
+  ModuleCat.of (ℚ ⊗[ℚ] ℚ) (ℚ ⊗[ℚ] ℚ)
+
+local instance : Module ℚ outerRegular := Module.compHom _ (algebraMap ℚ (ℚ ⊗[ℚ] ℚ))
+
+local instance : FiniteDimensional ℚ outerRegular := by
+  let e := Algebra.TensorProduct.lid ℚ ℚ
+  let f : outerRegular →ₗ[ℚ] ℚ :=
+    { toFun := e
+      map_add' := e.map_add
+      map_smul' := fun c x => by
+        change e ((algebraMap ℚ (ℚ ⊗[ℚ] ℚ) c) * x) = c * e x
+        calc
+          _ = e (algebraMap ℚ (ℚ ⊗[ℚ] ℚ) c) * e x := map_mul e _ _
+          _ = c * e x := congrArg (fun y => y * e x) (e.commutes c) }
+  exact FiniteDimensional.of_injective f e.injective
+
+example :=
+  TraceExterior.subsingleton_ext_midSpect_regularRightDual ℚ ℚ DualNumbers ℚ
+    outerRegular outerRegular simpleMiddle 1 (by decide)
+
+end NonVacuityWebsterTraceExteriorExt
+
 namespace NonVacuityWebsterExtTor
 
 open CategoryTheory.Limits DG.DegreeZero DG.DerivedCategory
@@ -17970,5 +18003,29 @@ example : Subsingleton (Abelian.Ext.{0} (ModuleCat.of middleBlock middleBlock) (
   subsingleton_ext_regularRightDual ℚ middleBlock _ 1 (by decide)
 
 end NonVacuityWebsterTraceMiddleDual
+
+namespace NonVacuityWebsterSingletonTruncation
+
+open DG DG.DerivedCategory
+open scoped DG.DegreeZero
+
+private abbrev R := ℚ
+
+local instance : DG.HasDerivedCategory.{0, 0} R :=
+  DG.HasDerivedCategory.small R
+
+private theorem ringNonpositive : IsNonposGraded R :=
+  isNonposGraded_iff.mpr fun _ hn _ hx =>
+    (DegreeZero.mem_grading_iff.mp hx).resolve_left hn.ne'
+
+private abbrev X := ModuleCat.of R R
+
+example :
+    ((tStructure ringNonpositive).truncGE 0).obj
+      ((derivedTensor.{0} R R R).obj (Q.obj ((Categorification.degreeZeroModuleFunctor R).obj X))) ≅
+    Q.obj ((Categorification.degreeZeroModuleFunctor R).obj (ModuleCat.of R (TensorInDegreeZero R X))) :=
+  derivedTensorTruncGEZeroStalkIso R ringNonpositive X
+
+end NonVacuityWebsterSingletonTruncation
 
 end

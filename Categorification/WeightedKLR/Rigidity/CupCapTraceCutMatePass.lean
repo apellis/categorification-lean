@@ -68,6 +68,34 @@ variable {I k : Type} [DecidableEq I] [Field k] {ℓ j : ℕ} {hj : j ≤ ℓ}
   {Q : I → I → MvPolynomial (Fin 2) k} {Λ : Fin ℓ → I →₀ ℕ} {Λc : Fin 2 → I →₀ ℕ}
   {θ γ ν₀ : Multiset I}
 
+open Classical in
+/-- The inverse cup scalars for the outgoing part of the leading cut datum
+give a unit for a whole loading in the trace square of Webster v3, Lemma 7.19. -/
+def leadingTraceRescale (hκ : ∀ i, IsUnit (cupScalar Q ν₀ i))
+    (s : Seq (stendhalWeight ℓ (θ + γ))) : kˣ :=
+  if hs : PrefixInFirstBlock j hj θ s then
+    ((cutLeadingQuad j hj θ γ s hs).1.γ.map
+      (Sum.elim (fun i => (hκ i).unit⁻¹) (fun _ => 1))).prod
+  else 1
+
+/-- The field scalar underlying the loading unit is the product over the
+outgoing weight, as in the first-red passage calculation. -/
+theorem leadingTraceRescale_val (hκ : ∀ i, IsUnit (cupScalar Q ν₀ i))
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (hs : PrefixInFirstBlock j hj θ s) :
+    (leadingTraceRescale (j := j) (hj := hj) (θ := θ) hκ s : k) =
+      ((cutLeadingQuad j hj θ γ s hs).1.γ.map
+        (Sum.elim (fun i => Ring.inverse (cupScalar Q ν₀ i)) (fun _ => 1))).prod := by
+  rw [leadingTraceRescale, dite_eq_left hs]
+  change Units.coeHom k (_ : kˣ) = _
+  rw [map_multiset_prod, Multiset.map_map]
+  apply congrArg Multiset.prod
+  exact Multiset.map_congr rfl fun x _ => by
+    rcases x with i | i
+    · change (↑((hκ i).unit⁻¹) : k) = Ring.inverse (cupScalar Q ν₀ i)
+      exact (Ring.inverse_unit (hκ i).unit).symm.trans
+        (congrArg Ring.inverse (hκ i).unit_spec)
+    · rfl
+
 set_option hygiene false in
 local notation "Dc" => cutFactorAlgebra Q (cutLabels j hj Λ) θ γ
 set_option hygiene false in

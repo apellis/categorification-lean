@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.RedStrands.BraidReturnHigherSeam
 import Categorification.WeightedKLR.RedStrands.BlockShuffleQuotientCrossing
+import Categorification.WeightedKLR.RedStrands.RowShuffleBlocks
 
 /-!
 # Short-shuffle coordinates of the return black pass
@@ -92,5 +93,64 @@ theorem quotientCoordinate_returnBlackPass_short
   · subst d
     simpa only [ite_eq_left rfl, hp.matched l hl] using hstep
   · simpa only [ite_eq_right hd] using hstep
+
+omit [DecidableEq I] in
+/-- When the short return word moves a black strand from the left of the returning red pair to
+its right, a matching loading tuple has a violated block. The shuffle preserves red order, so
+in a nonviolated tuple a red preceding this black at the top would also precede it at the bottom.
+This is the block support condition in Webster v3, Lemma 6.9, used in the return presentation
+in Lemma 7.19. -/
+theorem violated_of_short_returnBlackPass
+    (h : weightSum row = μ) (v : ShuffleIndex row) (j : ℕ)
+    (hj : j + 2 < (weightSum row).card) (s : Seq (weightSum row)) (l : Loadings row)
+    (hv : shufflePerm row v = sadj _ (j + 1) * sadj _ j)
+    (hl : shufflePerm row v • s = place row l)
+    (ho : redWord (Seq.cast h s) = redWord (Seq.cast h (place row l)))
+    {i : I} {r : Fin ℓ}
+    (hb : s.lbl ⟨j, by omega⟩ = .inl i) (hr : s.lbl ⟨j + 1, by omega⟩ = .inr r) :
+    Violated row l := by
+  let p := (shufflePerm row v)⁻¹
+  have hsrc : p • place row l = s := by rw [← hl, inv_smul_smul]
+  have hred := red_order_cast h p (place row l) (by rw [hsrc]; exact ho)
+  have ht := preservesBlockOrder_shufflePerm_inv row v
+  let y : Fin (weightSum row).card := ⟨j, by omega⟩
+  let x : Fin (weightSum row).card := ⟨j + 2, hj⟩
+  have hp : p = sadj _ j * sadj _ (j + 1) := by
+    dsimp only [p]
+    rw [hv, mul_inv_rev, sadj_inv, sadj_inv]
+  have hy : p y = ⟨j + 1, by omega⟩ := by
+    rw [hp, Equiv.Perm.mul_apply, sadj_apply_of_ne y (by dsimp [y]; omega)
+      (by dsimp [y]; omega)]
+    exact sadj_apply_left (by omega)
+  have hx : p x = y := by
+    rw [hp, Equiv.Perm.mul_apply]
+    change sadj _ j (sadj _ (j + 1) ⟨j + 1 + 1, hj⟩) = y
+    rw [sadj_apply_right hj]
+    exact sadj_apply_right (by omega)
+  have hlabel (a : Fin (weightSum row).card) : (place row l).lbl a = s.lbl (p a) := by
+    rw [← hl]
+    rfl
+  by_contra hgood
+  have hlt := red_before_black row l p ht hgood hred y x r i
+    (by rw [hlabel, hy, hr]) (by rw [hlabel, hx]; exact hb) (by change j < j + 2; omega)
+  rw [hy, hx] at hlt
+  change j + 1 < j at hlt
+  omega
+
+/-- The potentially nonzero exterior coefficient of `quotientCoordinate_returnBlackPass_short`
+vanishes in the black-left orientation of the return pass. -/
+theorem short_returnBlackPass_projector_eq_zero
+    (h : weightSum row = μ) (u v : ShuffleIndex row) (j : ℕ)
+    (hj : j + 2 < (weightSum row).card) (s : Seq (weightSum row)) (l : Loadings row)
+    (hi : shuffleWord row u = [j + 1])
+    (hv : shufflePerm row v = shufflePerm row u * sadj _ j)
+    (hl : shufflePerm row v • s = place row l)
+    (ho : redWord (Seq.cast h s) = redWord (Seq.cast h (place row l)))
+    {i : I} {r : Fin ℓ}
+    (hb : s.lbl ⟨j, by omega⟩ = .inl i) (hr : s.lbl ⟨j + 1, by omega⟩ = .inr r) :
+    P (loadingIdem Q Λ row l) = 0 := by
+  apply projection_loadingIdem_eq_zero
+  apply violated_of_short_returnBlackPass L M f β h v j hj s l _ hl ho hb hr
+  simpa only [shufflePerm, hi, wordProd_cons, wordProd_nil, mul_one] using hv
 
 end Categorification.Stendhal.RedBlock

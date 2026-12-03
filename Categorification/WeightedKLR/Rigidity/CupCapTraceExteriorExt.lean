@@ -432,24 +432,34 @@ end Derived
 
 section BundledDual
 
-private def midSpectRightDualCongr (W : ModuleCat.{0} D) (J : Type)
+private def midSpectMiddleCongr (W : ModuleCat.{0} D) (J J' : Type)
     [AddCommGroup J] [Module k J] [Module B J] [IsScalarTower k B J]
-    (eJ : RightDual k B ≃ₗ[B] J) :
-    ModuleCat.of TraceE (MidSpect (k := k) W (RightDual k B)) ≅
-      ModuleCat.of TraceE (MidSpect (k := k) W J) := by
+    [AddCommGroup J'] [Module k J'] [Module B J'] [IsScalarTower k B J']
+    (eJ : J ≃ₗ[B] J') :
+    ModuleCat.of TraceE (MidSpect (k := k) W J) ≅
+      ModuleCat.of TraceE (MidSpect (k := k) W J') := by
   let e := ExtTensor.congr (k := k) (LinearEquiv.refl D W) eJ
   let res := ModuleCat.restrictScalars (traceOuterMiddleAlgEquiv k A B C).toRingHom
-  exact traceMidSpectRestrictExteriorIso k A B C W (RightDual k B) ≪≫
-    res.mapIso e.toModuleIso ≪≫ (traceMidSpectRestrictExteriorIso k A B C W J).symm
+  exact traceMidSpectRestrictExteriorIso k A B C W J ≪≫
+    res.mapIso e.toModuleIso ≪≫ (traceMidSpectRestrictExteriorIso k A B C W J').symm
+
+/-- Bundling the middle module changes its displayed field action to the action
+by restriction of scalars, preserving the exterior coefficient. -/
+def midSpectMiddleObjIso (W : ModuleCat.{0} D) (J : Type)
+    [AddCommGroup J] [Module k J] [Module B J] [IsScalarTower k B J] :
+    ModuleCat.of TraceE (MidSpect (k := k) W J) ≅
+      midSpectObj k A B C W (ModuleCat.of B J) := by
+  let J' := ModuleCat.of B J
+  let eJ : J ≃ₗ[B] J' := LinearEquiv.refl _ _
+  exact @midSpectMiddleCongr k A B C _ _ _ _ _ _ _ W J J' _ _ _ _
+    _ (baseModule J') _ (baseTower J') eJ
 
 /-- The middle regular dual in the exterior coefficient of Webster v3,
 Lemma 7.19, may use the field action from restriction of scalars. -/
 def midSpectRegularDualObjIso (W : ModuleCat.{0} D) :
     ModuleCat.of TraceE (MidSpect (k := k) W (RightDual k B)) ≅
-      midSpectObj k A B C W (ModuleCat.of B (RightDual k B)) := by
-  let J := ModuleCat.of B (RightDual k B)
-  let eJ : RightDual k B ≃ₗ[B] J := LinearEquiv.refl _ _
-  exact @midSpectRightDualCongr k A B C _ _ _ _ _ _ _ W J _ (baseModule J) _ (baseTower J) eJ
+      midSpectObj k A B C W (ModuleCat.of B (RightDual k B)) :=
+  midSpectMiddleObjIso k A B C W (RightDual k B)
 
 variable [FiniteDimensional k A] [FiniteDimensional k B] [FiniteDimensional k C]
 

@@ -7,6 +7,7 @@ import Categorification.KLR.MackeyBotCorner
 import Categorification.KLR.SeqSplit
 import Categorification.WeightedKLR.RedStrands.CutStandardMackeyLayer
 import Categorification.WeightedKLR.RedStrands.PartialStandardizationAction
+import Categorification.WeightedKLR.RedStrands.StandardModule
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutMackeyPass
 
 /-!
@@ -66,6 +67,81 @@ local notation "S" => stendhalQ Q Λ
 
 variable {N : Type*} [AddCommGroup N] [Module (cutFactorAlgebra Q Λ θ β) N]
   {ν ν' : Multiset (I ⊕ Fin (a + r))}
+
+private theorem cutSuffix_firstRed (t : Seq D) (ht : IsRedOrdered t) (hv : ¬ IsViolated t)
+    (hr : 0 < r) (hD : 0 < (Multiset.card D)) : t.lbl ⟨0, hD⟩ = .inr (Fin.natAdd a ⟨0, hr⟩) := by
+  let red := Fin.natAdd a ⟨0, hr⟩
+  have hmem : Sum.inr red ∈ D :=
+    Multiset.mem_map_of_mem _ (show Sum.inr (⟨0, hr⟩ : Fin r) ∈ stendhalWeight r β by
+      simp [stendhalWeight])
+  obtain ⟨p, _, hp⟩ := Multiset.mem_map.mp (t.2.symm ▸ hmem)
+  rcases hzero : t.lbl ⟨0, hD⟩ with b | red'
+  · exact (hv ⟨hD, by simp [hzero]⟩).elim
+  · by_cases h : p = ⟨0, hD⟩
+    · subst p
+      exact hzero.symm.trans hp
+    · have hlt : (⟨0, hD⟩ : Fin (Multiset.card D)) < p :=
+        Fin.lt_def.2 (Nat.pos_of_ne_zero (fun he => h (Fin.ext he)))
+      have hred := Fin.lt_def.1 (ht _ p red' red hlt hzero hp)
+      have hsuf := cutSuffix_red (a := a) (r := r) β t ⟨0, hD⟩ hzero
+      change red'.val < a + 0 at hred
+      omega
+
+/-- For a supported inverse suffix shuffle, the first tail red starts at the
+end of the outgoing block and exits at position zero of the suffix. This supplies
+the first-red factorization condition in Webster v3, Lemma 7.19. -/
+theorem cutSuffixShuffle_firstRed_exit (h : A + D = ν + ν')
+    (q : MackeyQuad ν ν' A D) (hβ : q.β = 0) (s : Seq (A + D))
+    (w : List ℕ) (hw : ValidWord ν'.card w) (u : Shuffle (Seq.card_add' A D))
+    (hu : u.1 = (wordProd (A + D).card (shiftWord ν.card w))⁻¹)
+    (x : CutInput Q Λ θ β N) (hx : concatIdem (Q := S) (u.1 • s) • x ≠ 0)
+    (hr : 0 < r) (hp : ν.card < (A + D).card)
+    (hfirst : s.lbl ⟨ν.card, hp⟩ = .inr (Fin.natAdd a ⟨0, hr⟩))
+    (hd : q.γ.card < ν'.card) :
+    (wordProd ν'.card w ⟨q.γ.card, hd⟩).val = 0 := by
+  obtain ⟨l, t, hload, _, ht, _, hv⟩ :=
+    cutShuffle_supported_input Q Λ θ β N s u (fun hall => hx (hall x))
+  have hD : 0 < (Multiset.card D) := by
+    simp only [Multiset.card_map, stendhalWeight, Multiset.card_add, Finset.card_val,
+      Finset.card_univ, Fintype.card_fin]
+    omega
+  let b : Fin (A + D).card := Seq.posR A ⟨0, hD⟩
+  have hb : (u.1 • s).lbl b = .inr (Fin.natAdd a ⟨0, hr⟩) := by
+    rw [hload]
+    change (l.append t).1 (Seq.posR A ⟨0, hD⟩) = _
+    rw [Seq.append_posR]
+    exact cutSuffix_firstRed t ht hv hr hD
+  change s.lbl (u.1.symm b) = _ at hb
+  have hweights : A + D = stendhalWeight (a + r) (θ + β) := cutInputWeights_add θ β
+  have he : u.1.symm b = ⟨ν.card, hp⟩ := by
+    apply Fin.ext
+    have h1 : (seqCast hweights s).lbl (Fin.cast (congrArg Multiset.card hweights) (u.1.symm b)) =
+        .inr (Fin.natAdd a ⟨0, hr⟩) := by
+      change (seqCast hweights s).1 _ = _
+      rw [seqCast_apply]
+      exact (congrArg s.1 (Fin.ext rfl)).trans hb
+    have h2 : (seqCast hweights s).lbl (Fin.cast (congrArg Multiset.card hweights) ⟨ν.card, hp⟩) =
+        .inr (Fin.natAdd a ⟨0, hr⟩) := by
+      change (seqCast hweights s).1 _ = _
+      rw [seqCast_apply]
+      exact (congrArg s.1 (Fin.ext rfl)).trans hfirst
+    exact congrArg (fun z : Fin (Multiset.card (stendhalWeight (a + r) (θ + β))) => z.val)
+      (lbl_eq_inr_unique h1 h2)
+  have hα : q.α = ν := by simpa only [hβ, add_zero] using q.h₁
+  have hcard : (Multiset.card A) = ν.card + q.γ.card := by
+    calc
+      Multiset.card A = (q.α + q.γ).card := congrArg Multiset.card q.h₃.symm
+      _ = ν.card + q.γ.card := by rw [Multiset.card_add, hα]
+  have hN : ν.card + ν'.card = (A + D).card :=
+    (Multiset.card_add _ _).symm.trans (congrArg Multiset.card h.symm)
+  have hmove : (u.1.symm b).val = ν.card + (wordProd ν'.card w ⟨q.γ.card, hd⟩).val := by
+    change ((u.1⁻¹) b).val = _
+    have hbpos : b = blockEquiv hN (Sum.inr ⟨q.γ.card, hd⟩) := by
+      apply Fin.ext
+      rw [blockEquiv_inr_val, show b.val = (Multiset.card A) + 0 from rfl, hcard, Nat.add_zero]
+    rw [hu, inv_inv, wordProd_shiftWord hN hw, hbpos, blockPerm_inr, blockEquiv_inr_val]
+  rw [he] at hmove
+  exact Nat.add_left_cancel (hmove.symm.trans (Nat.add_zero _).symm)
 
 /-- A supported bottom loading of an inverse suffix shuffle has the four weights of
 the zero-crossing Mackey datum, with the second part empty. Its idempotent is fixed

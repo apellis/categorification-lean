@@ -351,6 +351,141 @@ theorem windowCommonSpanMap_fullPrefix_unit (hsc : KLRSymm Sc) (hsp : KLRSymm Sp
       (stendhalQ_symm Q (cutLabels j hj Λ) hQ) n, indLayerCastEquiv_symm_apply_eq]
     exact hC
 
+
+/-- The pieces of the actual window loading, read at the common top weights,
+concatenate back to that loading. -/
+theorem windowCommonLoading_eq_append (w : Seq (stendhalWeight 2 ν₀)) :
+    let l := windowLoading j hj θ γ ν₀ s w
+    let hp := midPos_add_le_card (ν₀ := ν₀) (hj := hj) s
+    let i := seqCast (windowPrefixWt_eq (hj := hj) s w).symm
+      (Seq.prefixSeq l (midPos j s + cN) hp)
+    let j' := seqCast (windowSuffixWt_eq (hj := hj) s w).symm
+      (Seq.suffixSeq l (midPos j s + cN) hp)
+    seqCast (windowPrefixWt_add_windowSuffixWt (ν₀ := ν₀) (hj := hj) s).symm
+      (i.append j') = l := by
+  intro l hp i j'
+  have hcast {L : Type*} {μ μ' ν ν' ω : Multiset L}
+      (h₁ : μ = ν) (h₂ : μ' = ν') (h₃ : μ + μ' = ω) (h₄ : ν + ν' = ω)
+      (a : Seq ν) (b : Seq ν') :
+      seqCast h₃ ((seqCast h₁.symm a).append (seqCast h₂.symm b)) =
+        seqCast h₄ (a.append b) := by
+    cases h₁
+    cases h₂
+    rfl
+  exact (hcast (windowPrefixWt_eq (hj := hj) s w) (windowSuffixWt_eq (hj := hj) s w) _
+    (Seq.prefixWt_add_suffixWt l (midPos j s + cN) hp) _ _).trans
+    (Seq.seqCast_append_prefixSeq_suffixSeq l (midPos j s + cN) hp)
+
+/-- On the window component of a cut suffix tensor, the common span map has
+the actual loaded top tensor on the plus side. The bottom coefficient is
+transported by the bottom-corner equivalence. -/
+theorem windowCommonSpanMap_cutWindowSpanEnd_suffix (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
+    (w : Seq (stendhalWeight 2 ν₀))
+    (i : Seq (windowPrefixWt j hj ν₀ s)) (j' : Seq (windowSuffixWt j hj s))
+    (hl : seqCast (windowPrefixWt_add_windowSuffixWt (ν₀ := ν₀) (hj := hj) s).symm
+        (i.append j') = windowLoading j hj θ γ ν₀ s w)
+    (ρ : List ℕ) (n : botCorner Sc qC Yc) :
+    let y := topOneCornerEquiv qC Yc (stendhalQ_symm Q (cutLabels j hj Λ) hQ)
+      (BalancedTensor.tmul (topSecondProj (q := qC) (ψw ρ)) n)
+    let xP := (plusBotCornerEquivOf X hQ qP rfl qC (windowCommonQuad_mem X hQ s hs h)).symm n
+    windowCommonSpanMap X hQ s hs h hsc hsp
+        (cutWindowSpanEnd (Λ := Λ) (Λc := Λc) X hQ s w (cutLeadingQuad j hj θ γ s h) rfl y) =
+      indMackeyLeftMap (Q := Sp) (windowPrefixWt_add_windowSuffixWt s) Nₒ qP
+        (windowCommonQuad j hj θ γ ν₀ s h).2 (mackeySuffixTensor qP i j' ρ xP.1) := by
+  intro y xP
+  let hγ := windowCommonQuad_γ (ν₀ := ν₀) s h
+  let hδ := windowCommonQuad_δ (ν₀ := ν₀) s h
+  let rγ := cutPlusRelabel j hj Q Λ Λc hγ
+  let rδ := cutPlusRelabel j hj Q Λ Λc hδ
+  let rγδ := cutPlusRelabel j hj Q Λ Λc (map_add_eq_of_map_eq j hj hγ hδ)
+  let hr := cutPlusRelabel_append j hj Q Λ Λc hγ hδ _
+  have hw (σ : List ℕ) : relabelHom rγδ (ψw σ) = ψw σ := by
+    induction σ with
+    | nil => rw [ψw_nil, map_one]
+    | cons b σ ih => rw [ψw_cons, map_mul, relabelHom_ψ, ih, ψw_cons]
+  have hb : relabelIndBimod rγ rδ rγδ hr (topSecondProj (q := qC) (ψw ρ)) =
+      topSecondProj (q := qP) (ψw ρ) := by
+    apply Subtype.ext
+    rw [coe_relabelIndBimod, coe_topSecondProj, coe_topSecondProj, castAlg_ψw, castAlg_ψw,
+      map_mul, hw, relabelHom_oneConcat rγ rδ rγδ hr]
+  have hY : windowCommonSpanMap X hQ s hs h hsc hsp y =
+      indMackeyLeftMap (Q := Sp) (windowPrefixWt_add_windowSuffixWt s) Nₒ qP
+        (windowCommonQuad j hj θ γ ν₀ s h).2
+        (topOneCornerEquiv qP Nₒ (stendhalQ_symm Q (plusBlockLabels Λ Λc j hj) hQ)
+          (BalancedTensor.tmul (topSecondProj (q := qP) (ψw ρ)) xP) : MackeyLeftInd Sp Nₒ qP) := by
+    dsimp only [y]
+    rw [windowCommonSpanMap_topOne_tmul]
+    dsimp only
+    rw [hb, topOneCornerEquiv_tmul]
+  let y' := cutWindowSpanEnd (Λ := Λ) (Λc := Λc) X hQ s w (cutLeadingQuad j hj θ γ s h) rfl y
+  have hact := windowCommonSpanMap_window_smul X hQ s hs h hsc hsp (e w) y y' (by
+    rw [windowBlockElement_e]
+    exact cutWindowSpanEnd_coe X hQ s w (cutLeadingQuad j hj θ γ s h) rfl y)
+  have he := indMackeyLayerAct_congr Nₒ cN
+    ((windowAffine_e (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) s w).trans (congrArg e hl.symm))
+    (windowAffine_mem_mackeyFilt_common s (e w)) (fun _ _ hy => e_mul_mem_mackeyFilt _ hy)
+  change windowCommonSpanMap X hQ s hs h hsc hsp y' = _
+  rw [hact, he, hY, indMackeyLayerAct_e_append, ← indMackeyLeftMap_smul,
+    ← mackeySuffixTensor_eq_loaded_topOne]
+
+
+/-- In one fixed window component, the projected plus layer of the cut suffix
+tensor is the loaded suffix and rectangular passage on the same coefficient
+in the nested plus standardization. -/
+theorem windowCommonSpanMap_cutWindowSpanEnd_suffix_unit (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
+    (w : Seq (stendhalWeight 2 ν₀))
+    (i : Seq (windowPrefixWt j hj ν₀ s)) (j' : Seq (windowSuffixWt j hj s))
+    (hl : seqCast (windowPrefixWt_add_windowSuffixWt (ν₀ := ν₀) (hj := hj) s).symm
+        (i.append j') = windowLoading j hj θ γ ν₀ s w)
+    (ρ : List ℕ) (hρ : ValidWord (windowSuffixWt j hj s).card ρ) (n : botCorner Sc qC Yc) :
+    let p := midPos j s
+    let d := qC.γ.card
+    let y := topOneCornerEquiv qC Yc (stendhalQ_symm Q (cutLabels j hj Λ) hQ)
+      (BalancedTensor.tmul (topSecondProj (q := qC) (ψw ρ)) n)
+    let z := cutWindowSpanEnd (Λ := Λ) (Λc := Λc) X hQ s w (cutLeadingQuad j hj θ γ s h) rfl y
+    let u := cutStandardAction Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp hQ
+      (affineToTensor Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ)
+        (e (windowLoading j hj θ γ ν₀ s w) * ψw (shiftWord (p + cN) ρ) *
+          ψw (blockPassWord p d cN)))
+      (plusStandardUnit (N := X) hQ (show X from n.1))
+    ∃ hu : u ∈ cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN,
+      cutMackeyLayerMap Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN
+        ((indLayerCastEquiv Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN).symm
+          (windowCommonSpanMap X hQ s hs h hsc hsp z)) = Submodule.Quotient.mk ⟨u, hu⟩ := by
+  intro p d y z u
+  let xP := (plusBotCornerEquivOf X hQ qP rfl qC (windowCommonQuad_mem X hQ s hs h)).symm n
+  have hc := (windowCommonQuad j hj θ γ ν₀ s h).2
+  have hp := card_windowPrefixWt (ν₀ := ν₀) (hj := hj) s
+  have hα : qP.α.card = p := by
+    have hα' := congrArg Multiset.card qP.h₁
+    rw [Multiset.card_add, hc, ← hp] at hα'
+    omega
+  have hγ : qP.γ.card = d := by
+    rw [← windowCommonQuad_γ (ν₀ := ν₀) s h, Multiset.card_map]
+  have hunit : cutStandardUnit Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+      (show Bp from xP.1) = plusStandardUnit (N := X) hQ (show X from n.1) := by
+    rw [show xP.1 = _ from
+      plusBotCornerEquivOf_symm_apply X hQ qP rfl qC (windowCommonQuad_mem X hQ s hs h) n]
+    exact blocksIterUnit_eq_blocksStandardUnit (plusBlockLabels Λ Λc j hj) θ ν₀ γ hQ
+      (show PlusInput Q Λ Λc j hj θ ν₀ γ X from n.1)
+  have hword : (e (seqCast (windowPrefixWt_add_windowSuffixWt (ν₀ := ν₀) (hj := hj) s).symm
+      (i.append j')) : KLRAlgebra k Sp (αP + δP)) * ψw (shiftWord nP ρ) *
+      ψw (blockPassWord qP.α.card qP.γ.card qP.β.card) =
+      e (windowLoading j hj θ γ ν₀ s w) * ψw (shiftWord (p + cN) ρ) *
+        ψw (blockPassWord p d cN) := by
+    rw [hl, ← hp, hα, hγ, hc]
+  have hrep := cutMackeyLayerMap_suffixShuffle_blockPass_unit
+    (Λ := plusBlockLabels Λ Λc j hj) (N := Bp) hQ (windowPrefixWt_add_windowSuffixWt s)
+    qP hc i j' ρ hρ xP
+  rw [hword, hunit] at hrep
+  obtain ⟨hu, hread⟩ := hrep
+  refine ⟨hu, ?_⟩
+  rw [show windowCommonSpanMap X hQ s hs h hsc hsp z = _ from
+    windowCommonSpanMap_cutWindowSpanEnd_suffix X hQ s hs h hsc hsp w i j' hl ρ n,
+    indLayerCastEquiv_symm_apply_eq]
+  exact hread
+
 /-- **The plus half of (T_w) by the layer map** (Webster v3, Lemma 7.19, trace half, step L5):
 `Φ⋆(windowCommonPlusEquiv x)` is the class of any `u` in the corner of `e(l⁺_w)` in the induced
 layer at the cut `|windowPrefixWt s|` with `cutMackeyLayerMap u = x`. -/

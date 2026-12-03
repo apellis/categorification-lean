@@ -160,6 +160,22 @@ def cutLeadingQuad (s : Seq (stendhalWeight ℓ (θ + γ))) (h : PrefixInFirstBl
 theorem cutLeadingQuad_β (s : Seq (stendhalWeight ℓ (θ + γ)))
     (h : PrefixInFirstBlock j hj θ s) : (cutLeadingQuad j hj θ γ s h).1.β = 0 := rfl
 
+/-- The outgoing part of the leading datum consists of the strands of the
+first input block that lie beyond the top cut. -/
+theorem cutLeadingQuad_outgoing_card (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (h : PrefixInFirstBlock j hj θ s) :
+    (cutLeadingQuad j hj θ γ s h).1.γ.card =
+      ((stendhalWeight j θ).map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j)))).card - midPos j s := by
+  let q := (cutLeadingQuad j hj θ γ s h).1
+  have hα := congrArg Multiset.card q.h₁
+  rw [Multiset.card_add, show q.β = 0 from cutLeadingQuad_β s h, Multiset.card_zero,
+    add_zero, Seq.card_prefixWt] at hα
+  change q.α.card = midPos j s at hα
+  have hγ := congrArg Multiset.card q.h₃
+  rw [Multiset.card_add, hα] at hγ
+  change q.γ.card = _
+  omega
+
 omit [DecidableEq I] in
 private theorem card_cutWeights (h : j ≤ ℓ) : Multiset.card
     ((stendhalWeight j θ).map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j))) +

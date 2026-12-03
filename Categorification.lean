@@ -75,7 +75,9 @@ import Categorification.Algebra.DerivedTensorCoefficientCovers
 import Categorification.Algebra.DerivedTensorProjectiveCoefficient
 import Categorification.Algebra.DerivedTensorProjective
 import Categorification.Algebra.ExtTorDuality
+import Categorification.Algebra.ExtTorDualityConverse
 import Categorification.Algebra.ExtTorDualityModule
+import Categorification.Algebra.ExtTorVanishing
 import Categorification.Algebra.DegreeZeroHeart
 import Categorification.Algebra.DerivedTensorProjectiveHom
 import Categorification.Algebra.ExtShortExact
@@ -261,6 +263,7 @@ import Categorification.Algebra.SumDecompLinear
 import Categorification.Algebra.SumDecompNaturality
 import Categorification.Algebra.SymmetricFree
 import Categorification.Algebra.TensorRepresentedFunctor
+import Categorification.Algebra.TorVanishingOfExt
 import Categorification.Algebra.TensorRepresentedIso
 import Categorification.Algebra.TensorRepresentedProjective
 import Categorification.Algebra.TiltingSummand
@@ -3794,6 +3797,7 @@ import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyLoading
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyWindowCoefficients
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutMackeyPass
 import Categorification.WeightedKLR.RedStrands.WindowBlackBlockICTranspose
+import Categorification.WeightedKLR.RedStrands.WindowBlackBlockRightInduced
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerFrontCorner
 import Categorification.WeightedKLR.RedStrands.WindowBlackBlockLeftInduced
 import Categorification.WeightedKLR.Rigidity.GradedStandardResolution
@@ -3838,8 +3842,10 @@ import Categorification.WeightedKLR.Rigidity.CupCapTraceCutNaturalLayer
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutNaturalSpan
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutResLoadingSplit
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutResTensorHom
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutTor
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowHomForm
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowHomNatural
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowSplit
 import Categorification.WeightedKLR.Rigidity.CupCapWindowCoefRightOrthogonal
 import Categorification.WeightedKLR.Rigidity.ClosedLinkPoincareSeries
+import Categorification.WeightedKLR.Rigidity.CupCapWindowFactorDescent

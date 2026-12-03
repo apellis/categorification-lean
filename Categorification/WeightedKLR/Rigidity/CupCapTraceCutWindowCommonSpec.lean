@@ -2,6 +2,8 @@
 Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Categorification.WeightedKLR.Rigidity.BlocksStandardIterUnit
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutSuffixSupport
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowCommonAction
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowCommonCorner
 
@@ -95,6 +97,12 @@ theorem cutLayerIndexCast_layerMap {n n' : ℕ} (h : n = n')
     cutLayerIndexCast Q Λ θ β N h c (cutStandardLayerMap g n c y) =
       cutStandardLayerMap g n' c (cutLayerIndexCast Q Λ θ β N h c y) := by
   subst h
+  rfl
+
+private theorem indLayerCastEquiv_symm_apply_eq (n c : ℕ)
+    (y : IndMackeyLayer S α δ (CutInput Q Λ θ β N) n c) :
+    (indLayerCastEquiv Q Λ θ β N n c).symm y = y := by
+  obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective _ y
   rfl
 
 /-- **`cutLoadingIndLayerEquiv` by the layer map**: it sends `y` to the class of any `u` in the
@@ -265,6 +273,83 @@ theorem windowCommonSpanMap_topOne_tmul (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
   intro hγ hδ bP xP
   rw [windowCommonSpanMap, leadingSpanLayerMapOf_apply, leadingTopOneOf,
     leadingTopOneGen_tmul, topOneCornerEquiv_tmul]
+
+/-- The common leading span map sends the cut identity-shuffle unit to the
+plus identity-shuffle tensor on the corresponding bottom coefficient. -/
+theorem windowCommonSpanMap_topOneUnit (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
+    (n : botCorner Sc qC Yc) :
+    let xP := (plusBotCornerEquivOf X hQ qP rfl qC (windowCommonQuad_mem X hQ s hs h)).symm n
+    windowCommonSpanMap X hQ s hs h hsc hsp
+        (topOneCornerEquiv qC Yc (stendhalQ_symm Q (cutLabels j hj Λ) hQ)
+          (BalancedTensor.tmul oneConcatSubBimod n)) =
+      indMackeyLeftMap (Q := Sp) (windowPrefixWt_add_windowSuffixWt s) Nₒ
+        qP (windowCommonQuad j hj θ γ ν₀ s h).2
+        (BalancedTensor.tmul (mackeyTopOne qP) (BalancedTensor.tmul (mackeyBotOne Sp qP) (xP : Nₒ))) := by
+  intro xP
+  let hγ := windowCommonQuad_γ (ν₀ := ν₀) s h
+  let hδ := windowCommonQuad_δ (ν₀ := ν₀) s h
+  have hB : relabelIndBimod (cutPlusRelabel j hj Q Λ Λc hγ)
+      (cutPlusRelabel j hj Q Λ Λc hδ)
+      (cutPlusRelabel j hj Q Λ Λc (map_add_eq_of_map_eq j hj hγ hδ))
+      (cutPlusRelabel_append j hj Q Λ Λc hγ hδ _)
+      (oneConcatSubBimod : IndBimod Sc qC.γ qC.δ) = oneConcatSubBimod := by
+    apply Subtype.ext
+    exact relabelHom_oneConcat _ _ _ _
+  rw [windowCommonSpanMap_topOne_tmul]
+  dsimp only
+  rw [hB, ← topOneCornerEquiv_tmul qP Nₒ (stendhalQ_symm Q (plusBlockLabels Λ Λc j hj) hQ)
+    oneConcatSubBimod xP, topOneCornerEquiv_unit]
+
+
+/-- At a full prefix one pure identity-shuffle element represents the ordinary
+standardization unit in both layers. Its coefficient is the same element of (X)
+on the cut and nested plus sides. -/
+theorem windowCommonSpanMap_fullPrefix_unit (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
+    (hfull : midPos j s = αC.card) (x : X) :
+    let nC := Multiset.card (Seq.prefixWt (cutLoading j hj θ γ s) (midPos j s + 0)
+      (midPos_le_card_cut s))
+    let hc := (Seq.prefixWt_add_suffixWt (cutLoading j hj θ γ s) _ (midPos_le_card_cut s)).symm
+    let uc := cutStandardUnit Q (cutLabels j hj Λ) θ γ Rx (show Rx from x)
+    let up := plusStandardUnit (N := X) hQ x
+    ∃ (y : mackeyTopOneSpan (Q := Sc) qC Yc)
+      (hp : up ∈ cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN)
+      (hk : uc ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx nC 0),
+      cutMackeyLayerMap Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN
+        ((indLayerCastEquiv Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp nP cN).symm
+          (windowCommonSpanMap X hQ s hs h hsc hsp y)) = Submodule.Quotient.mk ⟨up, hp⟩ ∧
+      cutMackeyLayerMap Q (cutLabels j hj Λ) θ γ Rx nC 0
+        ((indLayerCastEquiv Q (cutLabels j hj Λ) θ γ Rx nC 0).symm
+          (indMackeyLeftMap (Q := Sc) hc Yc qC (cutLeadingQuad j hj θ γ s h).2 y.1)) =
+        Submodule.Quotient.mk ⟨uc, hk⟩ := by
+  intro nC hc uc up
+  have hγC : qC.γ = 0 := fullPrefix_gamma_eq_zero qC rfl (by
+    rw [Seq.card_prefixWt, Nat.add_zero, hfull])
+  have hγP : qP.γ = 0 := by
+    rw [← windowCommonQuad_γ (ν₀ := ν₀) s h, hγC, Multiset.map_zero]
+  let n : botCorner Sc qC Yc := ⟨show Yc from x, (mem_botCorner qC Yc).2
+    (by rw [quadBot_one_eq_one_of_zero qC rfl hγC, one_smul])⟩
+  let n' := (plusBotCornerEquivOf X hQ qP rfl qC (windowCommonQuad_mem X hQ s hs h)).symm n
+  let y := topOneCornerEquiv qC Yc (stendhalQ_symm Q (cutLabels j hj Λ) hQ)
+    (BalancedTensor.tmul oneConcatSubBimod n)
+  obtain ⟨hp, hP⟩ := cutMackeyLayerMap_topOneUnit_no_outgoing
+    (Λ := plusBlockLabels Λ Λc j hj) (N := Bp) hQ (windowPrefixWt_add_windowSuffixWt s)
+    qP hγP (windowCommonQuad j hj θ γ ν₀ s h).2 n'
+  obtain ⟨hk, hC⟩ := cutMackeyLayerMap_topOneUnit_no_outgoing
+    (Λ := cutLabels j hj Λ) (N := Rx) hQ hc qC hγC (cutLeadingQuad j hj θ γ s h).2 n
+  have hu : cutStandardUnit Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+      (show Bp from (n' : Nₒ)) = up := by
+    rw [show (n' : Nₒ) = _ from
+      plusBotCornerEquivOf_symm_apply X hQ qP rfl qC (windowCommonQuad_mem X hQ s hs h) n]
+    exact blocksIterUnit_eq_blocksStandardUnit (plusBlockLabels Λ Λc j hj) θ ν₀ γ hQ
+      (show PlusInput Q Λ Λc j hj θ ν₀ γ X from x)
+  refine ⟨y, hu ▸ hp, hk, ?_, ?_⟩
+  · rw [show windowCommonSpanMap X hQ s hs h hsc hsp y = _ from
+      windowCommonSpanMap_topOneUnit X hQ s hs h hsc hsp n, indLayerCastEquiv_symm_apply_eq]
+    refine hP.trans ?_
+    exact congrArg Submodule.Quotient.mk (Subtype.ext hu)
+  · rw [show y.1 = _ from topOneCornerEquiv_unit qC Yc
+      (stendhalQ_symm Q (cutLabels j hj Λ) hQ) n, indLayerCastEquiv_symm_apply_eq]
+    exact hC
 
 /-- **The plus half of (T_w) by the layer map** (Webster v3, Lemma 7.19, trace half, step L5):
 `Φ⋆(windowCommonPlusEquiv x)` is the class of any `u` in the corner of `e(l⁺_w)` in the induced

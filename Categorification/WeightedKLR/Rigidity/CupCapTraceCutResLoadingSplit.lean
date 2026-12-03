@@ -428,6 +428,7 @@ local notation "RPrefix" s:max => Seq.prefixWt (cutLoading j hj θ γ s)
 local notation "RSuffix" s:max => Seq.suffixWt (cutLoading j hj θ γ s)
   (midPos j s) (midPos_le_card_cut (j := j) s)
 
+omit [Module k X] [IsScalarTower k (PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) X] in
 /-- Every supported cut shuffle sends the first strand of its right block back
 to the maximum at `midPos s`, provided that the right block has a red strand. -/
 theorem cutLoading_supportedShuffle_firstRight (s : Seq (stendhalWeight ℓ (θ + γ)))
@@ -452,6 +453,7 @@ theorem cutLoading_supportedShuffle_firstRight (s : Seq (stendhalWeight ℓ (θ 
     htail hδ (midPos j s) hp hfirst
   exact congrArg Fin.val he
 
+omit [Module k X] [IsScalarTower k (PlusFactorAlgebra Q Λ Λc j hj θ ν₀ γ) X] in
 /-- The inverse word of a supported cut shuffle is represented by a shifted
 suffix word. This is the family of words used in the leading trace comparison. -/
 theorem cutLoading_supportedShuffle_suffixWord (s : Seq (stendhalWeight ℓ (θ + γ)))

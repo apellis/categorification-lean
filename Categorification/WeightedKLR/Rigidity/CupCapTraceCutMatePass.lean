@@ -808,21 +808,19 @@ private theorem cutCorner_val_eq_of_windowProj (s : Seq (stendhalWeight ℓ (θ 
     (h : ∀ w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w},
       WindowProj s w.1 x.val = WindowProj s w.1 y.val) :
     x.val = y.val := by
-  let P (w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w}) := WindowProj s w.1
-  have hsum (z : CutCorner s) : (∑ w, P w) z.val = z.val := by
-    change (∑ w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w},
-      WindowProj s w.1) z.val = z.val
-    rw [← cutWindowCorner_sum (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ)
-      (γ := γ) (ν₀ := ν₀) Xw hQ s,
-      cutWindowCorner_redOrdered (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ)
-        (γ := γ) (ν₀ := ν₀) Xw hQ s]
-    exact z.prop
-  calc
-    x.val = (∑ w, P w) x.val := (hsum x).symm
-    _ = (∑ w, P w) y.val := by
-      simp only [LinearMap.sum_apply]
-      exact Finset.sum_congr rfl fun w _ => h w
-    _ = y.val := hsum y
+  have hS := cutWindowCorner_sum (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ)
+    (γ := γ) (ν₀ := ν₀) Xw hQ s
+  have hR := cutWindowCorner_redOrdered (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ)
+    (γ := γ) (ν₀ := ν₀) Xw hQ s
+  have hsum (z : CutCorner s) :
+      (∑ w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w}, WindowProj s w.1) z.val =
+        z.val :=
+    (LinearMap.congr_fun (hS.symm.trans hR) z.val).trans z.prop
+  have hxy : (∑ w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w}, WindowProj s w.1) x.val =
+      (∑ w : {w : Seq (stendhalWeight 2 ν₀) // IsRedOrdered w}, WindowProj s w.1) y.val := by
+    simp only [LinearMap.sum_apply]
+    exact Finset.sum_congr rfl fun w _ => h w
+  exact (hsum x).symm.trans (hxy.trans (hsum y))
 
 set_option hygiene false in
 local notation "PlusBlocks" => BlocksMid Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
@@ -847,8 +845,9 @@ private theorem windowTopCut_fullPrefix_unit_proj (s : Seq (stendhalWeight ℓ (
     fun _ ha _ hu => red_lt_of_lt_midPos hsr hu ha
   let hsc := stendhalQ_symm Q (cutLabels j hj Λ) hQ
   let hsp := stendhalQ_symm Q (plusBlockLabels Λ Λc j hj) hQ
-  obtain ⟨hp, hc, hblock⟩ := windowCommonCornerEquivOfBlock_fullPrefix_unit
+  have HH := windowCommonCornerEquivOfBlock_fullPrefix_unit (ν₀ := ν₀)
     Xw hQ s hs h hsc hsp hfull hsr w.1 w.2 (show Xw from x)
+  obtain ⟨hp, hc, hblock⟩ := HH
   let ep : EndCornerPart (WE s) er (windowEndAt_comm Xw hQ s)
       (windowEndAt_one_mul Xw hQ s) :=
     EndCornerPart.mk (er up) (windowEndAt_redOrdered_idem Xw hQ s up)
@@ -922,11 +921,16 @@ theorem mateTheta_leading_identity_fullPrefix (g : G)
   intro t
   have hp := capHomPlusCut_mateTheta_identity hQ L' hR hP hPL hκ X g s hsr y v
   have hc := cutResLoadingHomEquiv_tmul_unit hQ L' X g (top (ψw [])) y v ⟨s, hsr⟩
-  simp only [ψw_nil, map_one, one_smul] at hc
+  have h1 : top (ψw []) = 1 := by simp only [ψw_nil, tensorOfKLR, map_one]
+  have hu1 : (show KCutStd j hj Q Λ θ γ Rx hQ from
+      top (ψw []) • kCutUnit j hj Q Λ θ γ Rx hQ (coef g y v)) =
+      kCutUnit j hj Q Λ θ γ Rx hQ (coef g y v) := by
+    rw [h1, one_smul]
   refine cutCorner_val_eq_of_windowProj hQ X s _ _ fun w => ?_
   exact (congrArg (fun z : CutCorner s => WindowProj s w.1 z.val) hp).trans
     ((windowTopCut_fullPrefix_unit_proj hQ X s hsr h hfull w (coef g y v)).trans
-      (congrArg (WindowProj s w.1) hc.symm))
+      ((congrArg (fun z => WindowProj s w.1 (CutProj ⟨s, hsr⟩ z)) hu1.symm).trans
+        (congrArg (WindowProj s w.1) hc.symm)))
 
 /-- The leading Hom square proves bijectivity of the trace mate if, at each loading,
 the two maps agree up to multiplication by a scalar unit. The right orthogonality

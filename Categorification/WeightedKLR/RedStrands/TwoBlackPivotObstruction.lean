@@ -98,10 +98,24 @@ theorem exists_marked_twoColumnPivotReplacement_of_zeroExponent
   · rw [mul_assoc e₀ (z*g) e₀, mul_assoc z g e₀, hg, ← mul_assoc e₀ z, hleft]
   · rw [mul_assoc, hgd, hright]
 
-/-- To mark a four-joint presentation, it suffices to lift the coupled pair
-at the right extreme through the common upper joint. Subtracting that cycle
-leaves every arm coefficient unchanged. The two remaining joint parameters
-are then detected by their single right legs. -/
+/-- Once both coupled joint coefficients of a four-exit relation are marked,
+the uncoupled arms detect the other two coefficients. This is the residual
+cancellation after a cycle correction in Webster v3, Lemma 6.9 after (6.22). -/
+theorem fourExit_uncoupledJoints_mem_of_marked_rightJoints
+    {A : Type*} [Ring A] (J : TwoSidedIdeal A)
+    (h cA cC a₁ b₁ c₃ d₃ xA xB xC xD : A)
+    (cancelA : ∀ x, h * x * cA = x → x * a₁ ∈ J → x ∈ J)
+    (cancelC : ∀ x, h * x * cC = x → x * c₃ ∈ J → x ∈ J)
+    (supportA : h * xA * cA = xA) (supportC : h * xC * cC = xC)
+    (mark₁ : xB * b₁ - xA * a₁ ∈ J) (mark₃ : xC * c₃ + xD * d₃ ∈ J)
+    (markB : xB ∈ J) (markD : xD ∈ J) : xA ∈ J ∧ xC ∈ J := by
+  refine ⟨cancelA _ supportA ?_, cancelC _ supportC ?_⟩
+  · simpa only [sub_sub_cancel] using J.sub_mem (J.mul_mem_right xB b₁ markB) mark₁
+  · simpa only [add_sub_cancel_right] using J.sub_mem mark₃ (J.mul_mem_right xD d₃ markD)
+
+/-- Correct the coupled right pair by a common cycle, then mark the two
+remaining joints by the uncoupled arms. This is the four-exit instance of
+the marked joint step after (6.22) in Webster v3, proof of Lemma 6.9. -/
 theorem exists_marked_fourExitCycle
     {A : Type*} [Ring A] (J : TwoSidedIdeal A)
     (h cA cC : A) (a₀ a₁ b₁ b₂ c₀ c₃ d₂ d₃ : A) (a b c d : A)
@@ -145,12 +159,9 @@ theorem exists_marked_fourExitCycle
     simp only [A',mul_sub,sub_mul,supportA,←mul_assoc h z,hz,mul_assoc z a,rightA]
   have cSupported : h*C'*cC=C' := by
     simp only [C',mul_add,add_mul,supportC,←mul_assoc h z,hz,mul_assoc z c,rightC]
-  have ma : A' ∈ J := cancelA A' aSupported (by
-    have hm : B'*b₁-A'*a₁ ∈ J := e₁ ▸ mark₁
-    exact (by simpa only [sub_sub_cancel] using J.sub_mem (J.mul_mem_right B' b₁ mb) hm))
-  have mc : C' ∈ J := cancelC C' cSupported (by
-    have hm : C'*c₃+D'*d₃ ∈ J := e₃ ▸ mark₃
-    exact (by simpa only [add_sub_cancel_right] using J.sub_mem hm (J.mul_mem_right D' d₃ md)))
+  obtain ⟨ma, mc⟩ := fourExit_uncoupledJoints_mem_of_marked_rightJoints J h cA cC
+    a₁ b₁ c₃ d₃ A' B' C' D' cancelA cancelC aSupported cSupported
+    (e₁ ▸ mark₁) (e₃ ▸ mark₃) mb md
   exact ⟨z,hz,ma,mb,mc,md,e₀,e₁,e₂,e₃⟩
 
 /-- If the tail from the second right joint splits, the right-leg test on

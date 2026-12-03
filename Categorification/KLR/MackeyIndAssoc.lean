@@ -200,6 +200,16 @@ theorem indMackeyLeftMap_injective {c : ℕ}
     (MackeyTop Q q.1) (MackeyBot Q q.1) N).symm.injective
     ((mackeyTensorMap_isInternal h N hsym c).1 q (indSubquotMap_injective h N hsym hσ c hw))
 
+include hsym in
+/-- **`Ξ_λ` is injective** for symmetric `Q` (`indMackeyLeftMap_injective` with a choice of
+reduced words). -/
+theorem indMackeyLeftMap_injective_of_klrSymm {c : ℕ}
+    (q : {q : MackeyQuad ν ν' ν'' ν''' // Multiset.card q.β = c}) :
+    Function.Injective (indMackeyLeftMap (Q := Q) h N q.1 q.2) :=
+  indMackeyLeftMap_injective (Q := Q) h N hsym
+    (σ := fun u => Classical.choose (exists_reduced (Multiset.card (ν'' + ν''')) u.1))
+    (fun u => Classical.choose_spec (exists_reduced (Multiset.card (ν'' + ν''')) u.1)) q
+
 omit [IsScalarTower k (TensorKLR Q ν'' ν''') N] in
 theorem range_indMackeyLeftMap (q : MackeyQuad ν ν' ν'' ν''') {c : ℕ}
     (hc : Multiset.card q.β = c) :

@@ -385,7 +385,7 @@ local notation "qP" => (windowCommonQuad j hj θ γ ν₀ s h).1
 /-- The common leading span map takes a pure cut tensor to the corresponding
 pure affine Mackey representative on the plus side. -/
 theorem windowCommonSpanMap_topOne_tmul (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
-    (b : IndBimod Sc qC.γ qC.δ) (n : botCorner Sc qC Yc) :
+    (b : IndBimod Sc (qC).γ (qC).δ) (n : botCorner Sc qC Yc) :
     let hγ := windowCommonQuad_γ (ν₀ := ν₀) s h
     let hδ := windowCommonQuad_δ (ν₀ := ν₀) s h
     let bP := relabelIndBimod (cutPlusRelabel j hj Q Λ Λc hγ)
@@ -399,7 +399,7 @@ theorem windowCommonSpanMap_topOne_tmul (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
       indMackeyLeftMap (Q := Sp) (windowPrefixWt_add_windowSuffixWt s) Nₒ
         qP (windowCommonQuad j hj θ γ ν₀ s h).2
         (((1 : KLRAlgebra k Sp (windowPrefixWt j hj ν₀ s)) ⊗ₜ
-          castAlg Sp qP.h₂ (bP : KLRAlgebra k Sp (qP.γ + qP.δ))) •
+          castAlg Sp (qP).h₂ (bP : KLRAlgebra k Sp ((qP).γ + (qP).δ))) •
           BalancedTensor.tmul (mackeyTopOne qP)
             (BalancedTensor.tmul (mackeyBotOne Sp qP) (xP : Nₒ))) := by
   intro hγ hδ bP xP
@@ -424,7 +424,7 @@ theorem windowCommonSpanMap_topOneUnit (hsc : KLRSymm Sc) (hsp : KLRSymm Sp)
       (cutPlusRelabel j hj Q Λ Λc hδ)
       (cutPlusRelabel j hj Q Λ Λc (map_add_eq_of_map_eq j hj hγ hδ))
       (cutPlusRelabel_append j hj Q Λ Λc hγ hδ _)
-      (oneConcatSubBimod : IndBimod Sc qC.γ qC.δ) = oneConcatSubBimod := by
+      (oneConcatSubBimod : IndBimod Sc (qC).γ (qC).δ) = oneConcatSubBimod := by
     apply Subtype.ext
     exact relabelHom_oneConcat _ _ _ _
   rw [windowCommonSpanMap_topOne_tmul]
@@ -454,9 +454,9 @@ theorem windowCommonSpanMap_fullPrefix_unit (hsc : KLRSymm Sc) (hsp : KLRSymm Sp
           (indMackeyLeftMap (Q := Sc) hc Yc qC (cutLeadingQuad j hj θ γ s h).2 y.1)) =
         Submodule.Quotient.mk ⟨uc, hk⟩ := by
   intro nC hc uc up
-  have hγC : qC.γ = 0 := fullPrefix_gamma_eq_zero qC rfl (by
+  have hγC : (qC).γ = 0 := fullPrefix_gamma_eq_zero qC rfl (by
     rw [Seq.card_prefixWt, Nat.add_zero, hfull])
-  have hγP : qP.γ = 0 := by
+  have hγP : (qP).γ = 0 := by
     rw [← windowCommonQuad_γ (ν₀ := ν₀) s h, hγC, Multiset.map_zero]
   let n : botCorner Sc qC Yc := ⟨show Yc from x, (mem_botCorner qC Yc).2
     (by rw [quadBot_one_eq_one_of_zero qC rfl hγC, one_smul])⟩
@@ -514,9 +514,9 @@ strands across the window, and inserting the chosen window loading. -/
 theorem windowCommon_inverse_suffix_loading (w : Seq (stendhalWeight 2 ν₀))
     (ρ : List ℕ) (hρ : ValidWord (Seq.suffixWt (cutLoading j hj θ γ s)
       (midPos j s + 0) (midPos_le_card_cut s)).card ρ)
-    (a : Seq qC.α) (b : Seq qC.β) (g : Seq qC.γ) (d : Seq qC.δ)
+    (a : Seq (qC).α) (b : Seq (qC).β) (g : Seq (qC).γ) (d : Seq (qC).δ)
     (hinv : (wordProd _ (shiftWord (midPos j s) ρ))⁻¹ • cutLoading j hj θ γ s =
-      (seqCast qC.h₃ (a.append g)).append (seqCast qC.h₄ (b.append d))) :
+      (seqCast (qC).h₃ (a.append g)).append (seqCast (qC).h₄ (b.append d))) :
     let f := cutToPlusColour (I := I) j hj
     let hα := leadingQuad_α_eq_map_of_eq s w hs (windowPrefixWt_eq s w)
       (windowSuffixWt_eq s w) qP (windowCommonQuad_β s h) qC (cutLeadingQuad_β s h)
@@ -529,9 +529,9 @@ theorem windowCommon_inverse_suffix_loading (w : Seq (stendhalWeight 2 ν₀))
     let gp := seqCast hγ (Seq.map f g)
     let dp := seqCast hδ (Seq.map f d)
     (wordProd (αP + δP).card
-      (shiftWord nP ρ ++ blockPassWord qP.α.card qP.γ.card qP.β.card))⁻¹ •
+      (shiftWord nP ρ ++ blockPassWord (qP).α.card (qP).γ.card (qP).β.card))⁻¹ •
       windowLoading j hj θ γ ν₀ s w =
-      (seqCast qP.h₃ (ap.append gp)).append (seqCast qP.h₄ (bp.append dp)) := by
+      (seqCast (qP).h₃ (ap.append gp)).append (seqCast (qP).h₄ (bp.append dp)) := by
   intro f hα hβ hγ hδ ap bp gp dp
   let lC := cutLoading j hj θ γ s
   let lP := windowLoading j hj θ γ ν₀ s w
@@ -551,39 +551,39 @@ theorem windowCommon_inverse_suffix_loading (w : Seq (stendhalWeight 2 ν₀))
     (cutLeadingQuad_β s h) a b g d ρ hρ iC jC (by rw [hloadC, hp]; exact hinv)
   let hαC := leadingQuad'_α_eq s qC (cutLeadingQuad_β s h)
   have ha : seqCast hαC iC = a := by
-    rw [hiC, seqCast_seqCast_eq qC.h₁ hαC (qC.h₁.trans hαC)]
+    rw [hiC, seqCast_seqCast_eq (qC).h₁ hαC ((qC).h₁.trans hαC)]
     calc
-      _ = Seq.cast (add_zero qC.α) (a.append b) := by
+      _ = Seq.cast (add_zero (qC).α) (a.append b) := by
         apply Subtype.ext
         funext x
         rw [seqCast_apply, Seq.cast_apply]
       _ = a := Seq.append_nil a b
-  have hiP : iP = seqCast qP.h₁ (ap.append bp) := by
+  have hiP : iP = seqCast (qP).h₁ (ap.append bp) := by
     have he := seqCast_append_map_prefixSeq_cutLoading s w hαC hα hβ
-      (qP.h₁.trans (windowPrefixWt_eq s w))
+      ((qP).h₁.trans (windowPrefixWt_eq s w))
     change seqCast _ ((seqCast hα (Seq.map f (seqCast hαC iC))).append bp) = _ at he
     rw [ha] at he
     change seqCast _ (ap.append bp) = _ at he
     unfold iP
-    rw [← he, seqCast_seqCast_eq (qP.h₁.trans (windowPrefixWt_eq s w))
-      (windowPrefixWt_eq s w).symm qP.h₁]
+    rw [← he, seqCast_seqCast_eq ((qP).h₁.trans (windowPrefixWt_eq s w))
+      (windowPrefixWt_eq s w).symm (qP).h₁]
   let hγδ := map_add_eq_of_map_eq j hj hγ hδ
-  have hcards : (qC.γ + qC.δ).card = (qP.γ + qP.δ).card :=
+  have hcards : ((qC).γ + (qC).δ).card = ((qP).γ + (qP).δ).card :=
     (Multiset.card_map f _).symm.trans (congrArg Multiset.card hγδ)
   have hrs : (Seq.suffixWt lC (p + 0) (midPos_le_card_cut s)).card =
       (windowSuffixWt j hj s).card :=
-    ((congrArg Multiset.card qC.h₂).symm.trans hcards).trans (congrArg Multiset.card qP.h₂)
-  have hjP : jP = wordProd (windowSuffixWt j hj s).card ρ • seqCast qP.h₂ (gp.append dp) := by
-    have he := seqCast_map_suffixSeq_cutLoading s w qC.h₂.symm hγδ
-      (qP.h₂.trans (windowSuffixWt_eq s w))
-    change seqCast _ (seqCast hγδ (Seq.map f (seqCast qC.h₂.symm jC))) = _ at he
-    rw [hjC, seqCast_wordProd_smul, seqCast_seqCast_eq qC.h₂ qC.h₂.symm rfl,
+    ((congrArg Multiset.card (qC).h₂).symm.trans hcards).trans (congrArg Multiset.card (qP).h₂)
+  have hjP : jP = wordProd (windowSuffixWt j hj s).card ρ • seqCast (qP).h₂ (gp.append dp) := by
+    have he := seqCast_map_suffixSeq_cutLoading s w (qC).h₂.symm hγδ
+      ((qP).h₂.trans (windowSuffixWt_eq s w))
+    change seqCast _ (seqCast hγδ (Seq.map f (seqCast (qC).h₂.symm jC))) = _ at he
+    rw [hjC, seqCast_wordProd_smul, seqCast_seqCast_eq (qC).h₂ (qC).h₂.symm rfl,
       show seqCast rfl (g.append d) = g.append d from rfl,
       seqCast_map_wordProd_smul, Seq.seqCast_map_append hγ hδ hγδ] at he
     change seqCast _ (wordProd _ ρ • (gp.append dp)) = _ at he
     unfold jP
-    rw [← he, seqCast_seqCast_eq (qP.h₂.trans (windowSuffixWt_eq s w))
-      (windowSuffixWt_eq s w).symm qP.h₂, seqCast_wordProd_smul]
+    rw [← he, seqCast_seqCast_eq ((qP).h₂.trans (windowSuffixWt_eq s w))
+      (windowSuffixWt_eq s w).symm (qP).h₂, seqCast_wordProd_smul]
   exact wordProd_suffix_blockPass_inv_smul (windowPrefixWt_add_windowSuffixWt s)
     qP ap bp gp dp ρ (hrs ▸ hρ) iP jP lP (windowCommonLoading_eq_append s w) hiP hjP
 
@@ -651,7 +651,7 @@ theorem windowCommonSpanMap_cutWindowSpanEnd_suffix_unit (hsc : KLRSymm Sc) (hsp
         (i.append j') = windowLoading j hj θ γ ν₀ s w)
     (ρ : List ℕ) (hρ : ValidWord (windowSuffixWt j hj s).card ρ) (n : botCorner Sc qC Yc) :
     let p := midPos j s
-    let d := qC.γ.card
+    let d := (qC).γ.card
     let y := topOneCornerEquiv qC Yc (stendhalQ_symm Q (cutLabels j hj Λ) hQ)
       (BalancedTensor.tmul (topSecondProj (q := qC) (ψw ρ)) n)
     let z := cutWindowSpanEnd (Λ := Λ) (Λc := Λc) X hQ s w (cutLeadingQuad j hj θ γ s h) rfl y
@@ -668,11 +668,11 @@ theorem windowCommonSpanMap_cutWindowSpanEnd_suffix_unit (hsc : KLRSymm Sc) (hsp
   let xP := (plusBotCornerEquivOf X hQ qP rfl qC (windowCommonQuad_mem X hQ s hs h)).symm n
   have hc := (windowCommonQuad j hj θ γ ν₀ s h).2
   have hp := card_windowPrefixWt (ν₀ := ν₀) (hj := hj) s
-  have hα : qP.α.card = p := by
-    have hα' := congrArg Multiset.card qP.h₁
+  have hα : (qP).α.card = p := by
+    have hα' := congrArg Multiset.card (qP).h₁
     rw [Multiset.card_add, hc, ← hp] at hα'
     omega
-  have hγ : qP.γ.card = d := by
+  have hγ : (qP).γ.card = d := by
     rw [← windowCommonQuad_γ (ν₀ := ν₀) s h, Multiset.card_map]
   have hunit : cutStandardUnit Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
       (show Bp from xP.1) = plusStandardUnit (N := X) hQ (show X from n.1) := by
@@ -682,7 +682,7 @@ theorem windowCommonSpanMap_cutWindowSpanEnd_suffix_unit (hsc : KLRSymm Sc) (hsp
       (show PlusInput Q Λ Λc j hj θ ν₀ γ X from n.1)
   have hword : (e (seqCast (windowPrefixWt_add_windowSuffixWt (ν₀ := ν₀) (hj := hj) s).symm
       (i.append j')) : KLRAlgebra k Sp (αP + δP)) * ψw (shiftWord nP ρ) *
-      ψw (blockPassWord qP.α.card qP.γ.card qP.β.card) =
+      ψw (blockPassWord (qP).α.card (qP).γ.card (qP).β.card) =
       e (windowLoading j hj θ γ ν₀ s w) * ψw (shiftWord (p + cN) ρ) *
         ψw (blockPassWord p d cN) := by
     rw [hl, ← hp, hα, hγ, hc]

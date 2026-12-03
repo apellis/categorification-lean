@@ -2622,6 +2622,7 @@ import Categorification.WeightedKLR.RedStrands.CommonUpperLoading
 import Categorification.WeightedKLR.RedStrands.StandardPartialKernel
 import Categorification.WeightedKLR.RedStrands.BlockPartialStandardRigid
 import Categorification.WeightedKLR.RedStrands.BlockPartialStandardTensor
+import Categorification.WeightedKLR.RedStrands.BraidReturnHigherSeam
 import Categorification.WeightedKLR.RedStrands.BlockCutGenerator
 import Categorification.WeightedKLR.RedStrands.BlockCrossingGenerator
 import Categorification.WeightedKLR.RedStrands.BlockCrossingGrading

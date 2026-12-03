@@ -87,6 +87,39 @@ private theorem cutSuffix_firstRed (t : Seq D) (ht : IsRedOrdered t) (hv : ¬ Is
       change red'.val < a + 0 at hred
       omega
 
+/-- In a supported inverse shuffle, the first strand in the right block maps
+back to the position of its first red in the top loading. -/
+theorem cutShuffle_firstTailRed_preimage (s : Seq (A + D))
+    (u : Shuffle (Seq.card_add' A D))
+    (x : CutInput Q Λ θ β N) (hx : concatIdem (Q := S) (u.1 • s) • x ≠ 0)
+    (hr : 0 < r) (hD : 0 < Multiset.card D) (p : ℕ) (hp : p < (A + D).card)
+    (hfirst : s.lbl ⟨p, hp⟩ = .inr (Fin.natAdd a ⟨0, hr⟩)) :
+    u.1.symm (Seq.posR A ⟨0, hD⟩) = ⟨p, hp⟩ := by
+  obtain ⟨l, t, hload, _, ht, _, hv⟩ :=
+    cutShuffle_supported_input Q Λ θ β N s u (fun hall => hx (hall x))
+  let b : Fin (A + D).card := Seq.posR A ⟨0, hD⟩
+  have hb : (u.1 • s).lbl b = .inr (Fin.natAdd a ⟨0, hr⟩) := by
+    rw [hload]
+    change (l.append t).1 (Seq.posR A ⟨0, hD⟩) = _
+    rw [Seq.append_posR]
+    exact cutSuffix_firstRed t ht hv hr hD
+  change s.lbl (u.1.symm b) = _ at hb
+  have hweights : A + D = stendhalWeight (a + r) (θ + β) := cutInputWeights_add θ β
+  show u.1.symm b = ⟨p, hp⟩
+  apply Fin.ext
+  have h1 : (seqCast hweights s).lbl (Fin.cast (congrArg Multiset.card hweights) (u.1.symm b)) =
+      .inr (Fin.natAdd a ⟨0, hr⟩) := by
+    change (seqCast hweights s).1 _ = _
+    rw [seqCast_apply]
+    exact (congrArg s.1 (Fin.ext rfl)).trans hb
+  have h2 : (seqCast hweights s).lbl (Fin.cast (congrArg Multiset.card hweights) ⟨p, hp⟩) =
+      .inr (Fin.natAdd a ⟨0, hr⟩) := by
+    change (seqCast hweights s).1 _ = _
+    rw [seqCast_apply]
+    exact (congrArg s.1 (Fin.ext rfl)).trans hfirst
+  exact congrArg (fun z : Fin (Multiset.card (stendhalWeight (a + r) (θ + β))) => z.val)
+    (lbl_eq_inr_unique h1 h2)
+
 /-- For a supported inverse suffix shuffle, the first tail red starts at the
 end of the outgoing block and exits at position zero of the suffix. This supplies
 the first-red factorization condition in Webster v3, Lemma 7.19. -/
@@ -99,34 +132,13 @@ theorem cutSuffixShuffle_firstRed_exit (h : A + D = ν + ν')
     (hfirst : s.lbl ⟨ν.card, hp⟩ = .inr (Fin.natAdd a ⟨0, hr⟩))
     (hd : q.γ.card < ν'.card) :
     (wordProd ν'.card w ⟨q.γ.card, hd⟩).val = 0 := by
-  obtain ⟨l, t, hload, _, ht, _, hv⟩ :=
-    cutShuffle_supported_input Q Λ θ β N s u (fun hall => hx (hall x))
   have hD : 0 < (Multiset.card D) := by
     simp only [Multiset.card_map, stendhalWeight, Multiset.card_add, Finset.card_val,
       Finset.card_univ, Fintype.card_fin]
     omega
   let b : Fin (A + D).card := Seq.posR A ⟨0, hD⟩
-  have hb : (u.1 • s).lbl b = .inr (Fin.natAdd a ⟨0, hr⟩) := by
-    rw [hload]
-    change (l.append t).1 (Seq.posR A ⟨0, hD⟩) = _
-    rw [Seq.append_posR]
-    exact cutSuffix_firstRed t ht hv hr hD
-  change s.lbl (u.1.symm b) = _ at hb
-  have hweights : A + D = stendhalWeight (a + r) (θ + β) := cutInputWeights_add θ β
-  have he : u.1.symm b = ⟨ν.card, hp⟩ := by
-    apply Fin.ext
-    have h1 : (seqCast hweights s).lbl (Fin.cast (congrArg Multiset.card hweights) (u.1.symm b)) =
-        .inr (Fin.natAdd a ⟨0, hr⟩) := by
-      change (seqCast hweights s).1 _ = _
-      rw [seqCast_apply]
-      exact (congrArg s.1 (Fin.ext rfl)).trans hb
-    have h2 : (seqCast hweights s).lbl (Fin.cast (congrArg Multiset.card hweights) ⟨ν.card, hp⟩) =
-        .inr (Fin.natAdd a ⟨0, hr⟩) := by
-      change (seqCast hweights s).1 _ = _
-      rw [seqCast_apply]
-      exact (congrArg s.1 (Fin.ext rfl)).trans hfirst
-    exact congrArg (fun z : Fin (Multiset.card (stendhalWeight (a + r) (θ + β))) => z.val)
-      (lbl_eq_inr_unique h1 h2)
+  have he : u.1.symm b = ⟨ν.card, hp⟩ :=
+    cutShuffle_firstTailRed_preimage s u x hx hr hD ν.card hp hfirst
   have hα : q.α = ν := by simpa only [hβ, add_zero] using q.h₁
   have hcard : (Multiset.card A) = ν.card + q.γ.card := by
     calc
@@ -367,6 +379,32 @@ local notation "act" => cutStandardAction Q Λ θ β N
 local notation "aff" => affineToTensor Q Λ θ β
 local notation "Filt" n:max => cutMackeyFilt Q Λ θ β N n 0
 local notation "Lay" n:max => SubLayer (Filt n) (cutMackeyFiltLower Q Λ θ β N n 0)
+
+open Classical in
+/-- Every vector at a cut loading is a sum of the projected inverse-shuffle
+diagrams on standardization units. These are the cut-side generators in
+Webster v3, §7.3, proof of Lemma 7.19. -/
+theorem cutStandardAction_e_eq_sum_shuffle (hQ : KLRSymm Q) (s : Seq (A + D))
+    (v : CutStandard Q Λ θ β N) :
+    ∃ x : Shuffle (Seq.card_add' A D) → N, act hQ (aff (e s)) v =
+      ∑ u, act hQ (aff (e s * ψw (shufWord u).reverse)) (U (x u)) := by
+  obtain ⟨y, rfl⟩ := (Submodule.mkQ_surjective _ v)
+  let Φ := indDecomp (ν := A) (ν' := D) (cutStendhalQ_symm Q Λ hQ) In
+  refine ⟨fun u => (Φ y u : N), ?_⟩
+  have hy : y = ∑ u, (BalancedTensor.tmul (hatWRevSub u) (Φ y u) : Ind S A D In) :=
+    ((Φ).symm_apply_apply y).symm.trans
+      (indDecomp_symm_apply (cutStendhalQ_symm Q Λ hQ) In (Φ y))
+  conv_lhs => rw [cutStandardAction_affineToTensor, hy, Finset.smul_sum, map_sum]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  change Submodule.mkQ _ ((e s : KLRAlgebra k S (A + D)) •
+    (BalancedTensor.tmul (hatWRevSub u) (Φ y u) : Ind S A D In)) =
+    act hQ (aff (e s * ψw (shufWord u).reverse)) (Submodule.mkQ _ (Uaff (Φ y u)))
+  rw [cutStandardAction_affineToTensor]
+  apply congrArg (fun z : Ind S A D In => Submodule.mkQ _ z)
+  rw [mul_smul]
+  exact congrArg (fun z : Ind S A D In => (e s : KLRAlgebra k S (A + D)) • z) (by
+    rw [indShuffleUnit, BalancedTensor.smul_tmul']
+    rfl)
 
 omit [IsScalarTower k (cutFactorAlgebra Q Λ θ β) N] in
 private theorem cutLayerClass_eq_zero {n : ℕ} {v : CutStandard Q Λ θ β N}

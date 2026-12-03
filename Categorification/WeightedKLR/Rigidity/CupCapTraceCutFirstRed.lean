@@ -127,21 +127,18 @@ theorem ψw_suffixShuffle_firstRed {I k : Type*} [DecidableEq I] [CommRing k]
   · rw [wordProd_reverse, wordProd_reverse, wordProd_canWord, hprod]
   · rwa [wordProd_reverse, wordProd_canWord]
 
-/-- With a compatible bottom loading, the scalar factors contributed by the
-first-red passage multiply over the outgoing weight of the Mackey datum.
-This identifies the product of inverse cup scalars in the trace comparison of
-Webster v3, §7.3, proof of Lemma 7.19, independently of the residual suffix word. -/
-theorem prod_firstRed_pass_eq_prod_outgoing {I R M : Type*} [CommMonoid M]
+/-- In the first-red passage, the outgoing strand at index `a` is immediately to the
+right of its original position after it crosses the red. This identifies its label in
+the factorization used in Webster v3, §7.3, proof of Lemma 7.19. -/
+theorem firstRed_pass_lbl {I R : Type*}
     {A D ν ν' : Multiset (I ⊕ R)} (q : MackeyQuad ν ν' A D) (s : Seq (A + D))
     (ρ : List ℕ) (l : Seq q.α) (o : Seq q.γ) (r : Seq D)
     (hroom : q.α.card + q.γ.card < (A + D).card)
     (hbottom : (wordProd (A + D).card (ρ ++ List.range' q.α.card q.γ.card))⁻¹ • s =
       (seqCast q.h₃ (l.append o)).append r)
-    (i : Fin q.γ.card → I)
-    (hi : ∀ a, (wordProd (A + D).card ρ.reverse • s).lbl
-      ⟨q.α.card + 1 + a.val, by omega⟩ = .inl (i a))
-    (f : I → M) :
-    (∏ a, f (i a)) = (q.γ.map (Sum.elim f (fun _ => 1))).prod := by
+    (a : Fin q.γ.card) :
+    (wordProd (A + D).card ρ.reverse • s).lbl ⟨q.α.card + 1 + a.val, by omega⟩ =
+      o.lbl a := by
   let p := q.α.card
   let d := q.γ.card
   let n := (A + D).card
@@ -160,30 +157,65 @@ theorem prod_firstRed_pass_eq_prod_outgoing {I R M : Type*} [CommMonoid M]
     have ha := a.isLt
     rw [ite_eq_left (by omega)]
     omega
-  have hlabel (a : Fin d) : o.lbl a = Sum.inl (i a) := by
-    let x := Seq.posL D (Fin.cast (congrArg Multiset.card q.h₃) (Seq.posR q.α a))
-    have hx : x.val = p + a.val := rfl
-    have hpos : w x = ⟨p + 1 + a.val, by dsimp [p, d, n] at *; omega⟩ :=
-      Fin.ext (hval a x hx)
-    have hb : b.lbl x = o.lbl a := by
-      change ((seqCast q.h₃ (l.append o)).append r).1 (Seq.posL D _) = _
-      rw [Seq.append_posL, seqCast_apply]
-      rw [show Fin.cast (congrArg Multiset.card q.h₃).symm
-          (Fin.cast (congrArg Multiset.card q.h₃) (Seq.posR q.α a)) = Seq.posR q.α a
-        from Fin.ext rfl, Seq.append_posR]
-    have hc := hi a
-    change (wordProd n ρ.reverse • s).lbl
-      ⟨p + 1 + a.val, by dsimp [p, d, n] at *; omega⟩ = _ at hc
-    rw [hmid, ← hpos] at hc
-    change b.lbl (w.symm (w x)) = _ at hc
-    rw [Equiv.symm_apply_apply] at hc
-    exact hb.symm.trans hc
+  let x := Seq.posL D (Fin.cast (congrArg Multiset.card q.h₃) (Seq.posR q.α a))
+  have hx : x.val = p + a.val := rfl
+  have hpos : w x = ⟨p + 1 + a.val, by dsimp [p, d, n] at *; omega⟩ :=
+    Fin.ext (hval a x hx)
+  have hb : b.lbl x = o.lbl a := by
+    change ((seqCast q.h₃ (l.append o)).append r).1 (Seq.posL D _) = _
+    rw [Seq.append_posL, seqCast_apply]
+    rw [show Fin.cast (congrArg Multiset.card q.h₃).symm
+        (Fin.cast (congrArg Multiset.card q.h₃) (Seq.posR q.α a)) = Seq.posR q.α a
+      from Fin.ext rfl, Seq.append_posR]
+  change (wordProd n ρ.reverse • s).lbl ⟨p + 1 + a.val, by dsimp [p, d, n] at *; omega⟩ = _
+  rw [hmid, ← hpos]
+  change b.lbl (w.symm (w x)) = _
+  rwa [Equiv.symm_apply_apply]
+
+/-- When the outgoing weight is black, the labels in the first-red passage define a
+sequence of black colours, indexed by the outgoing strands in their bottom order. -/
+theorem exists_firstRed_pass_colours {I R : Type*}
+    {A D ν ν' : Multiset (I ⊕ R)} (q : MackeyQuad ν ν' A D) (s : Seq (A + D))
+    (ρ : List ℕ) (l : Seq q.α) (o : Seq q.γ) (r : Seq D)
+    (hroom : q.α.card + q.γ.card < (A + D).card)
+    (hbottom : (wordProd (A + D).card (ρ ++ List.range' q.α.card q.γ.card))⁻¹ • s =
+      (seqCast q.h₃ (l.append o)).append r)
+    (hblack : ∀ x ∈ q.γ, x.isLeft) :
+    ∃ i : Fin q.γ.card → I, ∀ a, (wordProd (A + D).card ρ.reverse • s).lbl
+      ⟨q.α.card + 1 + a.val, by omega⟩ = .inl (i a) := by
+  have hcolour (a : Fin q.γ.card) : ∃ b : I, o.lbl a = .inl b := by
+    have hm : o.lbl a ∈ q.γ :=
+      (congrArg (fun μ => o.lbl a ∈ μ) o.2).mp (Multiset.mem_map.2 ⟨a, Finset.mem_univ a, rfl⟩)
+    have ha := hblack _ hm
+    rcases hl : o.lbl a with b | u
+    · exact ⟨b, rfl⟩
+    · simp [hl] at ha
+  choose i hi using hcolour
+  exact ⟨i, fun a => (firstRed_pass_lbl q s ρ l o r hroom hbottom a).trans (hi a)⟩
+
+/-- With a compatible bottom loading, the scalar factors contributed by the
+first-red passage multiply over the outgoing weight of the Mackey datum.
+This identifies the product of inverse cup scalars in the trace comparison of
+Webster v3, §7.3, proof of Lemma 7.19, independently of the residual suffix word. -/
+theorem prod_firstRed_pass_eq_prod_outgoing {I R M : Type*} [CommMonoid M]
+    {A D ν ν' : Multiset (I ⊕ R)} (q : MackeyQuad ν ν' A D) (s : Seq (A + D))
+    (ρ : List ℕ) (l : Seq q.α) (o : Seq q.γ) (r : Seq D)
+    (hroom : q.α.card + q.γ.card < (A + D).card)
+    (hbottom : (wordProd (A + D).card (ρ ++ List.range' q.α.card q.γ.card))⁻¹ • s =
+      (seqCast q.h₃ (l.append o)).append r)
+    (i : Fin q.γ.card → I)
+    (hi : ∀ a, (wordProd (A + D).card ρ.reverse • s).lbl
+      ⟨q.α.card + 1 + a.val, by omega⟩ = .inl (i a))
+    (f : I → M) :
+    (∏ a, f (i a)) = (q.γ.map (Sum.elim f (fun _ => 1))).prod := by
+  have hlabel (a : Fin q.γ.card) : o.lbl a = Sum.inl (i a) :=
+    (firstRed_pass_lbl q s ρ l o r hroom hbottom a).symm.trans (hi a)
   let F : I ⊕ R → M := Sum.elim f (fun _ => 1)
   calc
     (∏ a, f (i a)) = ∏ a, F (o.lbl a) :=
       Finset.prod_congr rfl fun a _ => (congrArg F (hlabel a)).symm
     _ = _ := by
-      change ((Finset.univ.val : Multiset (Fin d)).map (F ∘ o.lbl)).prod = _
+      change ((Finset.univ.val : Multiset (Fin q.γ.card)).map (F ∘ o.lbl)).prod = _
       rw [← Multiset.map_map, o.2]
 
 end Categorification.KLR.KLRAlgebra

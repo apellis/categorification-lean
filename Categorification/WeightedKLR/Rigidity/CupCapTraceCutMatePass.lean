@@ -590,6 +590,10 @@ theorem mateTheta_leading_suffix_firstRed_iff (g : G)
   have hc := cutResLoadingHomEquiv_tmul_unit hQ L' X g a y v ⟨s, hsr⟩
   exact Iff.of_eq (congrArg₂ (fun x z => x = c • z) (congrArg EndCornerPart.val hp) hc)
 
+private theorem iff_eq_smul_congr {α β : Type*} [SMul β α] (A : α) (c : β) {x y : α}
+    (h : x = y) : (A = c • x ↔ A = c • y) :=
+  h ▸ Iff.rfl
+
 private theorem firstRedSuffix_shiftWord (p d : ℕ) (ρ : List ℕ)
     (hρ : ∀ a ∈ ρ, p ≤ a) :
     shiftWord p (ρ.map (· - p) ++ List.range' 0 d) = ρ ++ List.range' p d := by
@@ -647,10 +651,17 @@ theorem mateTheta_leading_suffix_firstRed_pure_iff (g : G)
   have hc := cutResProj_suffixShuffle_kCutUnit (Q := Q) (Λ := Λ) (Λc := Λc) (j := j)
     (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ ⟨s, hsr⟩ hs
     (firstRedSuffix s ρ d) hw u hu' (show Rx from coef g y v)
-  rw [hshift] at hc
-  refine (mateTheta_leading_suffix_firstRed_iff hQ L' hR hP hPL hκ X g s hsr ρ d p rfl
-    hρ i hb hi y v).trans ?_
-  rw [← hc]
+  have hc' : cutResProj (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ) (γ := γ)
+      (ν₀ := ν₀) Xw hQ ⟨s, hsr⟩ (show KCutStd j hj Q Λ θ γ Rx hQ from
+        a • kCutUnit j hj Q Λ θ γ Rx hQ (coef g y v)) =
+      cutResSuffixLayerValue (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+        (θ := θ) (γ := γ) (ν₀ := ν₀) Xw ⟨s, hsr⟩ hs (firstRedSuffix s ρ d) u
+        (show Rx from coef g y v) :=
+    (congrArg (fun w' => cutResProj (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ ⟨s, hsr⟩ (show KCutStd j hj Q Λ θ γ Rx hQ from
+        top (ψw w') • kCutUnit j hj Q Λ θ γ Rx hQ (coef g y v))) hshift.symm).trans hc.symm
+  exact (mateTheta_leading_suffix_firstRed_iff hQ L' hR hP hPL hκ X g s hsr ρ d p rfl
+    hρ i hb hi y v).trans (iff_eq_smul_congr _ c hc')
 
 /-- For the supported cut shuffle in Webster v3, §7.3, proof of Lemma 7.19,
 the normalized Hom square is equivalent to the comparison of the plus passage
@@ -752,19 +763,19 @@ theorem mateTheta_leading_of_not_prefixInFirstBlock (t : DG.TensorProductOver Dc
   exact hp.trans (((congrArg (fun z => c • z) hc).trans (smul_zero c)).symm)
 
 set_option hygiene false in
-local notation "CutCorner" s:max => CutWindowLayerCorner (Q := Q) (Λ := Λ) (Λc := Λc)
+local notation:max "CutCorner" s:max => CutWindowLayerCorner (Q := Q) (Λ := Λ) (Λc := Λc)
   (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s
 set_option hygiene false in
-local notation "CutProj" s:max => cutResProj (Q := Q) (Λ := Λ) (Λc := Λc)
+local notation:max "CutProj" s:max => cutResProj (Q := Q) (Λ := Λ) (Λc := Λc)
   (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s
 set_option hygiene false in
-local notation "WindowProj" s:max w:max => cutWindowCorner Λ Λc (Q := Q)
+local notation:max "WindowProj" s:max w:max => cutWindowCorner Λ Λc (Q := Q)
   (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s (tensorOfKLR Q Λc ν₀ (e w))
 set_option hygiene false in
 local notation "FirstWeight" => (stendhalWeight j θ).map
   (Sum.map (id : I → I) (Fin.castAdd (ℓ - j)))
 set_option hygiene false in
-local notation "CutUnit" x:max => kCutUnit j hj Q Λ θ γ Rx hQ (show Rx from x)
+local notation:max "CutUnit" x:max => kCutUnit j hj Q Λ θ γ Rx hQ (show Rx from x)
 
 open Classical in
 private theorem cutCorner_val_eq_of_windowProj (s : Seq (stendhalWeight ℓ (θ + γ)))
@@ -792,9 +803,9 @@ set_option hygiene false in
 local notation "PlusBlocks" => BlocksMid Q (plusBlockLabels Λ Λc j hj) θ ν₀ γ
   (PlusInput Q Λ Λc j hj θ ν₀ γ Xw) hQ
 set_option hygiene false in
-local notation "WE" s:max => windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s
+local notation:max "WE" s:max => windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s
 set_option hygiene false in
-local notation "WL" s:max g:max => windowLayerAct j hj Q Λ Λc θ γ ν₀ Xw hQ s g windowWidth
+local notation:max "WL" s:max g:max => windowLayerAct j hj Q Λ Λc θ γ ν₀ Xw hQ s g windowWidth
 
 private theorem windowTopCut_fullPrefix_unit_proj (s : Seq (stendhalWeight ℓ (θ + γ)))
     (hsr : IsRedOrdered s) (h : PrefixInFirstBlock j hj θ s)

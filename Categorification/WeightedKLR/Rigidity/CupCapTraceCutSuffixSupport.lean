@@ -198,6 +198,7 @@ theorem cutInput_suffixShuffle_bottom_support (h : A + D = ν + ν')
   · rw [hlt, ← hγ, ← hδ, concatIdem_append, quadBot_one,
       Algebra.TensorProduct.tmul_mul_tmul, e_mul_castAlg_oneConcat, e_mul_castAlg_oneConcat]
 
+
 /-- The loaded suffix word is right supported on the bottom corner projection
 of the leading Mackey datum. -/
 theorem cutInput_suffixShuffle_mul_botIdem (h : A + D = ν + ν')
@@ -254,6 +255,42 @@ def mackeySuffixTop (q : MackeyQuad ν ν' A D) (i : Seq ν) (j : Seq ν') (w : 
     MackeyTop Q q :=
   ⟨((e i : KLRAlgebra k Q ν) ⊗ₜ (e j * ψw w : KLRAlgebra k Q ν')) * quadTop q 1, by
     rw [Graded.mem_leftIdeal, mul_assoc, quadTop_mul_one]⟩
+
+/-- At a full-prefix zero cut both factors of the bottom idempotent are units. -/
+theorem quadBot_one_eq_one_of_zero (q : MackeyQuad ν ν' A D) (hβ : q.β = 0) (hγ : q.γ = 0) :
+    (quadBot q 1 : TensorKLR Q A D) = 1 := by
+  have hcast {μ μ' : Multiset I} (h : μ = μ') (v : KLRAlgebra k Q μ) :
+      castAlg Q h v = castKLR Q h v := by
+    subst μ'
+    rw [castAlg_self, castKLR_rfl]
+  have hcomp {μ μ' μ'' : Multiset I} (h₁ : μ = μ') (h₂ : μ' = μ'')
+      (v : KLRAlgebra k Q μ) :
+      castAlg Q (h₁.trans h₂) v = castAlg Q h₂ (castAlg Q h₁ v) := by
+    cases h₁
+    cases h₂
+    rfl
+  have right {l r t : Multiset I} (h : l + r = t) (hr : r = 0) :
+      castAlg Q h (oneConcat Q l r) = (1 : KLRAlgebra k Q t) := by
+    subst r
+    let h' : l = t := (add_zero l).symm.trans h
+    calc
+      castAlg Q h (oneConcat Q l 0) =
+          castAlg Q h' (castAlg Q (add_zero l) (oneConcat Q l 0)) :=
+        hcomp (add_zero l) h' _
+      _ = 1 := by
+        rw [hcast (add_zero l), castKLR_oneConcat_zero_right, map_one]
+  have left {l r t : Multiset I} (h : l + r = t) (hl : l = 0) :
+      castAlg Q h (oneConcat Q l r) = (1 : KLRAlgebra k Q t) := by
+    subst l
+    let h' : r = t := (zero_add r).symm.trans h
+    calc
+      castAlg Q h (oneConcat Q 0 r) =
+          castAlg Q h' (castAlg Q (zero_add r) (oneConcat Q 0 r)) :=
+        hcomp (zero_add r) h' _
+      _ = 1 := by
+        rw [hcast (zero_add r), castKLR_oneConcat_zero_left, map_one]
+  rw [quadBot_one, right q.h₃ hγ, left q.h₄ hβ]
+  rfl
 
 variable {M : Type*} [AddCommGroup M] [Module k M] [Module (TensorKLR Q A D) M]
 
@@ -499,5 +536,45 @@ theorem cutMackeyLayerMap_loadedUnit_no_outgoing (hQ : KLRSymm Q)
     (mackeySuffixTensor_layer (Q := S) h q hc i j [] (show In from x))).trans ?_
   exact cutMackeyLayerMap_indSubquotBil_unit Q Λ θ β N hQ h _
     (hread.trans (hgate.trans hone.symm)) x hx
+
+/-- The identity-shuffle pure tensor with a bottom-corner coefficient is the
+standardization unit in the Mackey layer when there are no outgoing head strands. -/
+theorem cutMackeyLayerMap_topOneUnit_no_outgoing (hQ : KLRSymm Q)
+    {ν ν' : Multiset (I ⊕ Fin (a + r))} (h : A + D = ν + ν')
+    (q : MackeyQuad ν ν' A D) (hγ : q.γ = 0) {c : ℕ} (hc : q.β.card = c)
+    (x : botCorner S q In) :
+    ∃ hx : U (show N from (x : In)) ∈ cutMackeyFilt Q Λ θ β N ν.card c,
+      cutMackeyLayerMap Q Λ θ β N ν.card c
+        (indMackeyLeftMap h In q hc
+          (BalancedTensor.tmul (mackeyTopOne q) (BalancedTensor.tmul (mackeyBotOne S q) (x : In)))) =
+        (Submodule.Quotient.mk ⟨_, hx⟩ :
+          SubLayer (cutMackeyFilt Q Λ θ β N ν.card c) (cutMackeyFiltLower Q Λ θ β N ν.card c)) := by
+  let t : MackeyTop S q := mackeyTopOne q
+  let b := mackeyBotOne S q
+  let z := concat S A D (quadBot q 1)
+  let r := concat S ν ν' t * ψw (blockPassWord q.α.card q.γ.card q.β.card) * botConcat S h b
+  have hr : r ∈ mackeyBimodFilt S h c := by
+    simpa only [r, ψw_blockPassWord_eq_quadPerm h q] using
+      concat_mul_ψD_mul_mem (Q := S) h q hc t b
+  have hpass : (ψw (blockPassWord q.α.card q.γ.card q.β.card) : KLRAlgebra k S (ν + ν')) = 1 := by
+    rw [hγ, Multiset.card_zero]
+    simp only [blockPassWord, List.range'_zero, List.flatMap_nil, ψw_nil]
+  have hconcat := concat_quadTop_one_mul_ψD (Q := S) h q
+  rw [← ψw_blockPassWord_eq_quadPerm h q, hpass, mul_one, one_mul] at hconcat
+  have hread : castAlg S h.symm r = z * oneConcat S A D := by
+    change castAlg S h.symm (concat S ν ν' (quadTop q 1) *
+      ψw (blockPassWord q.α.card q.γ.card q.β.card) * botConcat S h (quadBot q 1)) = _
+    rw [hpass, mul_one, hconcat, ← botConcat_mul, quadBot_one_mul, botConcat_apply,
+      castAlg_symm_castAlg, concat_mul_oneConcat]
+  have hunit : act hQ (aff z) (U (show N from (x : In))) = U (show N from (x : In)) :=
+    (cutStandardAction_concat_unit Q Λ θ β N hQ (quadBot q 1) _).trans
+      (congrArg (fun y : In => U (show N from y)) ((mem_botCorner q In).1 x.2))
+  have hx := cutUnit_mem_of_mackeyRepresentative Q Λ θ β N hQ h hr hread (show N from (x : In))
+  refine ⟨hunit ▸ hx, ?_⟩
+  exact (congrArg (cutMackeyLayerMap Q Λ θ β N ν.card c)
+    (indMackeyLeftMap_tmul_blockPass h In q hc t b (x : In))).trans
+    ((cutMackeyLayerMap_indSubquotBil_unit Q Λ θ β N hQ h hr hread
+      (show N from (x : In)) hx).trans
+      (congrArg Submodule.Quotient.mk (Subtype.ext hunit)))
 
 end Categorification.Stendhal

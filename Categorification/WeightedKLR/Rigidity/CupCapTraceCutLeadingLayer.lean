@@ -43,27 +43,6 @@ Webster's proof does not spell this out. No new hypothesis.
 
 noncomputable section
 
-namespace Categorification.KLR.KLRAlgebra
-
-open TypeA
-
-variable {I : Type*} [DecidableEq I] {k : Type*} [CommRing k]
-  {Q : I → I → MvPolynomial (Fin 2) k} {ν ν' ν'' ν''' : Multiset I}
-  (h : ν'' + ν''' = ν + ν')
-  (N : Type*) [AddCommGroup N] [Module k N] [Module (TensorKLR Q ν'' ν''') N]
-  [IsScalarTower k (TensorKLR Q ν'' ν''') N]
-
-/-- **`Ξ_λ` is injective** for symmetric `Q` (`indMackeyLeftMap_injective` with a choice of
-reduced words). -/
-theorem indMackeyLeftMap_injective_of_klrSymm (hsym : KLRSymm Q) {c : ℕ}
-    (q : {q : MackeyQuad ν ν' ν'' ν''' // Multiset.card q.β = c}) :
-    Function.Injective (indMackeyLeftMap (Q := Q) h N q.1 q.2) :=
-  indMackeyLeftMap_injective (Q := Q) h N hsym
-    (σ := fun u => Classical.choose (exists_reduced (Multiset.card (ν'' + ν''')) u.1))
-    (fun u => Classical.choose_spec (exists_reduced (Multiset.card (ν'' + ν''')) u.1)) q
-
-end Categorification.KLR.KLRAlgebra
-
 namespace Categorification.Stendhal
 
 open KLR KLRAlgebra

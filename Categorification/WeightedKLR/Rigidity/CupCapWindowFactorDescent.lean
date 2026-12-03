@@ -46,6 +46,14 @@ private abbrev windowFactorSemiring : Semiring B := Ring.toSemiring
 
 attribute [local instance high] windowFactorSemiring
 
+private def windowFactorRingHom (Q : I → I → MvPolynomial (Fin 2) k)
+    (Λ : Fin 0 → I →₀ ℕ) (Λc : Fin 2 → I →₀ ℕ) (γ η : Multiset I) : D →+* B :=
+  (windowFactorQuot Q Λ Λc γ η).toRingHom
+
+private theorem windowFactorRingHom_surjective :
+    Function.Surjective (windowFactorRingHom Q Λ Λc γ η) :=
+  windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η)
+
 variable (N : Type) [AddCommGroup N] [Module k N] [Module D N] [IsScalarTower k D N]
   (hQ : KLRSymm Q)
 
@@ -69,19 +77,23 @@ theorem windowFactorKer_smul_of_indKilled (hJ : IndKilled)
   change (0 : J N) = indShuffleUnitLinear (Q := S) (ν := νb) (ν' := νw) N 0
   exact (map_zero _).symm
 
+private theorem windowFactorRingHom_ker_smul (hSymm : KLRSymm Q) (hJ : IndKilled) :
+    ∀ d : D, windowFactorRingHom Q Λ Λc γ η d = 0 → ∀ n : N, d • n = 0 :=
+  windowFactorKer_smul_of_indKilled N hSymm hJ
+
 /-- The coefficient action of the descended induced window term. -/
 abbrev windowFactorModule_of_indKilled (hSymm : KLRSymm Q) (hJ : IndKilled) : Module B N :=
-  moduleOfKerKilled (R := D) (Rb := B) (windowFactorQuot Q Λ Λc γ η : D →+* B)
-    (windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η)) N
-    (windowFactorKer_smul_of_indKilled N hSymm hJ)
+  moduleOfKerKilled (R := D) (Rb := B) (windowFactorRingHom Q Λ Λc γ η)
+    windowFactorRingHom_surjective N
+    (windowFactorRingHom_ker_smul N hSymm hJ)
 
 /-- The descended action restricts along the window factor quotient to the given action. -/
 theorem windowFactorModule_of_indKilled_smul (hJ : IndKilled) (d : D) (n : N) :
-    let _ := windowFactorModule_of_indKilled N hQ hJ
-    windowFactorQuot Q Λ Λc γ η d • n = d • n :=
-  moduleOfKerKilled_smul (windowFactorQuot Q Λ Λc γ η : D →+* B)
-    (windowFactorQuot_surjective (Q := Q) (Λ := Λ) (Λc := Λc) (γ := γ) (η := η)) N
-    (windowFactorKer_smul_of_indKilled N hQ hJ) d n
+    (windowFactorModule_of_indKilled N hQ hJ).toSMul.smul
+      (windowFactorQuot Q Λ Λc γ η d) n = d • n :=
+  endOfKerAnnihilates_apply (R := D) (Rb := B) (windowFactorRingHom Q Λ Λc γ η)
+    windowFactorRingHom_surjective N
+    (windowFactorRingHom_ker_smul N hQ hJ) d n
 
 /-- The descended factor action retains the ground-ring scalar tower. -/
 theorem windowFactorModule_of_indKilled_isScalarTower (hJ : IndKilled) :

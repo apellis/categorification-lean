@@ -160,6 +160,50 @@ def cutLeadingQuad (s : Seq (stendhalWeight ℓ (θ + γ))) (h : PrefixInFirstBl
 theorem cutLeadingQuad_β (s : Seq (stendhalWeight ℓ (θ + γ)))
     (h : PrefixInFirstBlock j hj θ s) : (cutLeadingQuad j hj θ γ s h).1.β = 0 := rfl
 
+omit [DecidableEq I] in
+private theorem cutQuad_outgoing_isLeft (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hs : IsRedOrdered s) {P T : Multiset (I ⊕ Fin (j + (ℓ - j)))}
+    (q : MackeyQuad P
+      (Seq.suffixWt (cutLoading j hj θ γ s) (midPos j s + 0) (midPos_le_card_cut s))
+      ((stendhalWeight j θ).map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j)))) T)
+    {x} (hx : x ∈ q.γ) : x.isLeft := by
+  have hfirst := Multiset.mem_of_le (le_of_le_of_eq (Multiset.le_add_left _ _) q.h₃) hx
+  have hsuffix := Multiset.mem_of_le (le_of_le_of_eq (Multiset.le_add_right _ _) q.h₂) hx
+  rw [Seq.suffixWt] at hsuffix
+  obtain ⟨a, _, ha⟩ := Multiset.mem_map.1 hsuffix
+  have hcard : Multiset.card
+      ((stendhalWeight j θ).map (Sum.map (id : I → I) (Fin.castAdd (ℓ - j))) +
+        (stendhalWeight (ℓ - j) γ).map (Sum.map (id : I → I) (Fin.natAdd j))) =
+      Multiset.card (stendhalWeight ℓ (θ + γ)) := by
+    rw [cutInputWeights_add]
+    simp [stendhalWeight, Nat.add_sub_of_le hj]
+  let y : Fin (Multiset.card (stendhalWeight ℓ (θ + γ))) :=
+    ⟨midPos j s + 0 + a.val, by have ha := a.isLt; omega⟩
+  have hy : midPos j s ≤ y.val := by simp [y]
+  have hl := (cutLoading_apply s _ y rfl).symm.trans ha
+  rcases hry : s.lbl y with b | r
+  · have he : x = .inl b := by simpa only [hry, Sum.map_inl, id_eq] using hl.symm
+    rw [he]
+    rfl
+  · have hjr := le_red_of_midPos_le (j := j) hs hry hy
+    have he : x = .inr (Fin.cast (Nat.add_sub_of_le hj).symm r) := by
+      simpa only [hry, Sum.map_inr] using hl.symm
+    obtain ⟨z, _, hz⟩ := Multiset.mem_map.1 hfirst
+    rw [he] at hz
+    rcases z with b | u
+    · exact (Sum.inl_ne_inr hz).elim
+    · have hval := congrArg Fin.val (Sum.inr_injective hz)
+      simp only [Fin.val_castAdd, Fin.val_cast] at hval
+      exact (not_lt_of_ge hjr (hval ▸ u.isLt)).elim
+
+/-- The outgoing strands of the leading cut datum are black. They lie in the first input
+block, while all red strands of the output suffix belong to the tail. This supplies the
+black labels for the first-red passage in Webster v3, proof of Lemma 7.19, trace half. -/
+theorem cutLeadingQuad_outgoing_isLeft (s : Seq (stendhalWeight ℓ (θ + γ)))
+    (hs : IsRedOrdered s) (h : PrefixInFirstBlock j hj θ s)
+    {x} (hx : x ∈ (cutLeadingQuad j hj θ γ s h).1.γ) : x.isLeft :=
+  cutQuad_outgoing_isLeft s hs (cutLeadingQuad j hj θ γ s h).1 hx
+
 variable (j hj θ γ ν₀) in
 /-- **The leading datum at `S_+`**: the Mackey datum of the weight of the window at the cut
 `midPos s + N`. -/

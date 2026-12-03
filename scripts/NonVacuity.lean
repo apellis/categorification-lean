@@ -17854,4 +17854,16 @@ example (a b c : traceBlock) :
 
 end NonVacuityWebsterTraceSpectatorDual
 
+namespace NonVacuityWebsterTraceMiddleDual
+
+private abbrev middleBlock := ℚ × ℚ
+
+example : Injective (ModuleCat.of middleBlock (RightDual ℚ middleBlock)) :=
+  injective_regularRightDual ℚ middleBlock
+
+example : Subsingleton (Abelian.Ext.{0} (ModuleCat.of middleBlock middleBlock) (ModuleCat.of middleBlock (RightDual ℚ middleBlock)) 1) :=
+  subsingleton_ext_regularRightDual ℚ middleBlock _ 1 (by decide)
+
+end NonVacuityWebsterTraceMiddleDual
+
 end

@@ -11730,7 +11730,7 @@ noncomputable example (n : ℕ) :=
   letI := DG.HasDerivedCategory.standard (ZMod 2)
   letI := DG.HasDerivedCategory.standard
     (TensorProductAlgebra (ZMod 2) (parameter (ZMod 2)) weights (({()} : Multiset Unit) + {()}))
-  actualAmbientMiddleSumHomology_of_two_eq_zero (ZMod 2) (by decide) n
+  ambientMiddleSumHomology_of_two_eq_zero (ZMod 2) (by decide) n
 
 section
 
@@ -17566,6 +17566,79 @@ end NonVacuityVacuumDimBlock
 
 noncomputable section
 
+namespace NonVacuity.WebsterCornerFiltration
+
+open CategoryTheory CategoryTheory.Abelian Categorification
+
+private abbrev PairRing := ℚ × ℚ
+
+local instance : Module PairRing ℚ := Module.compHom ℚ (RingHom.fst ℚ ℚ)
+
+local instance : HasExt.{0} (ModuleCat.{0} PairRing) :=
+  hasExt_of_enoughProjectives.{0} (ModuleCat.{0} PairRing)
+
+private def firstProjection : PairRing →ₗ[PairRing] ℚ where
+  toFun x := x.1
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+private def firstInclusion : ℚ →ₗ[PairRing] PairRing where
+  toFun x := (x, 0)
+  map_add' x y := by simp
+  map_smul' r x := by
+    change (r.1 * x, 0) = (r.1 * x, r.2 * 0)
+    rw [mul_zero]
+
+private def cornerExtFiltration (m : ℕ) : Submodule PairRing PairRing :=
+  if m ≤ 1 then LinearMap.ker firstProjection else ⊥
+
+private abbrev Layer := (cornerExtFiltration 1).map (cornerExtFiltration 2).mkQ
+
+private theorem firstCorner_kills_layer (y : Layer) : ((1, 0) : PairRing) • y = 0 := by
+  obtain ⟨_, t, ht, rfl⟩ := y
+  have ht₁ : t.1 = 0 := by
+    simp only [cornerExtFiltration, le_refl, ite_true] at ht
+    exact ht
+  apply Subtype.ext
+  change ((1, 0) : PairRing) • (cornerExtFiltration 2).mkQ t = 0
+  rw [← map_smul]
+  change (cornerExtFiltration 2).mkQ (((1, 0) : PairRing) * t) = 0
+  have ht₀ : ((1, 0) : PairRing) * t = 0 := Prod.ext
+    (by change 1 * t.1 = 0; simp [ht₁]) (by change 0 * t.2 = 0; simp)
+  rw [ht₀, map_zero]
+
+private theorem ext_zero_layer :
+    Subsingleton (Ext (ModuleCat.of PairRing ℚ) (ModuleCat.of PairRing Layer) 0) := by
+  refine @Function.Injective.subsingleton _ _ _ Ext.addEquiv₀.injective ?_
+  refine subsingleton_of_forall_eq 0 fun f => ?_
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change f.hom x = (0 : Layer)
+  have hx : ((1, 0) : PairRing) • x = x := by change 1 * x = x; simp
+  calc
+    f.hom x = f.hom (((1, 0) : PairRing) • x) := congrArg f.hom hx.symm
+    _ = ((1, 0) : PairRing) • f.hom x := f.hom.map_smul _ _
+    _ = 0 := firstCorner_kills_layer _
+
+example : Function.Bijective ((Ext.mk₀ (ModuleCat.ofHom (cornerExtFiltration 1).mkQ)).postcomp
+    (ModuleCat.of PairRing ℚ) (add_zero 0)) := by
+  refine bijective_ext_mkQ_of_layers (L := ℚ) cornerExtFiltration ?_ 2
+    (by simp [cornerExtFiltration]) 0 ?_
+  · intro m
+    by_cases hm : m + 1 ≤ 1
+    · have hm' : m ≤ 1 := by omega
+      simp [cornerExtFiltration, hm, hm']
+    · simp [cornerExtFiltration, hm]
+  · intro m hm hN
+    have hm' : m = 1 := by omega
+    subst m
+    have : Module.Projective PairRing ℚ :=
+      Module.Projective.of_split firstInclusion firstProjection (LinearMap.ext fun _ => rfl)
+    exact ⟨ext_zero_layer, Ext.subsingleton_of_projective _ _ 0⟩
+
+end NonVacuity.WebsterCornerFiltration
+
 namespace NonVacuity.WebsterFundamentalBlock
 
 open Stendhal Stendhal.FundamentalCorner
@@ -17875,5 +17948,61 @@ example := GradedCochainComplex.signedPoincareSeries_eq_of_quasiIso
   scalarVacuum_bounds scalarVacuum_bounds (𝟙 scalarVacuum) (CatModule.isQuasiIso_id scalarVacuum)
 
 end NonVacuityWebsterLinkPoincare
+
+namespace NonVacuityWebsterExtTor
+
+open CategoryTheory.Limits DG.DegreeZero DG.DerivedCategory
+
+local instance : DG.HasDerivedCategory.{0, 0} ℚ := DG.HasDerivedCategory.small ℚ
+local instance : DG.HasDerivedCategory.{0, 0} ℤ := DG.HasDerivedCategory.small ℤ
+
+example : IsZero ((homologyFunctor ℤ (-1 : ℤ)).obj ((derivedTensor.{0} ℤ ℚ
+    (ModuleCat.of ℚᵐᵒᵖ ℚ)).obj
+      (Q.obj ((Categorification.degreeZeroModuleFunctor ℚ).obj (ModuleCat.of ℚ ℚ))))) :=
+  (isZero_derivedTensorHomology_iff_subsingleton_ext_rightDual (k := ℚ) ℚ
+    (ModuleCat.of ℚ ℚ) 1).2
+      (Abelian.Ext.subsingleton_of_projective (ModuleCat.of ℚ ℚ) (ModuleCat.of ℚ (RightDual ℚ ℚ)) 0)
+
+example : TorVanishesOffZero ℚ ℚ ℚ ℚ := by
+  apply torVanishesOffZero_of_subsingleton_ext_rightDual (k := ℚ)
+  intro n hn
+  cases n with
+  | zero => omega
+  | succ n =>
+    exact Abelian.Ext.subsingleton_of_projective
+      (ModuleCat.of ℚ ℚ) (ModuleCat.of ℚ (RightDual ℚ ℚ)) n
+
+end NonVacuityWebsterExtTor
+
+namespace NonVacuityWebsterTraceSpectatorDual
+
+open scoped TensorProduct
+
+private abbrev traceBlock := ℚ × ℚ
+attribute [local instance high] instModuleRightDual
+
+example (a b c : traceBlock) :
+    (midSpectRegularDualEquiv (A := traceBlock) (B := traceBlock) (C := traceBlock)
+      (midSpectTmul
+        (ExtTensor.tmul (LinearMap.fst ℚ ℚ ℚ : RightDual ℚ traceBlock)
+          (LinearMap.fst ℚ ℚ ℚ : RightDual ℚ traceBlock))
+        (LinearMap.fst ℚ ℚ ℚ : RightDual ℚ traceBlock))).toDual (a ⊗ₜ[ℚ] (b ⊗ₜ[ℚ] c)) =
+      b.1 * (c.1 * a.1) :=
+  midSpectRegularDualEquiv_eval (LinearMap.fst ℚ ℚ ℚ) (LinearMap.fst ℚ ℚ ℚ)
+    (LinearMap.fst ℚ ℚ ℚ) a b c
+
+end NonVacuityWebsterTraceSpectatorDual
+
+namespace NonVacuityWebsterTraceMiddleDual
+
+private abbrev middleBlock := ℚ × ℚ
+
+example : Injective (ModuleCat.of middleBlock (RightDual ℚ middleBlock)) :=
+  injective_regularRightDual ℚ middleBlock
+
+example : Subsingleton (Abelian.Ext.{0} (ModuleCat.of middleBlock middleBlock) (ModuleCat.of middleBlock (RightDual ℚ middleBlock)) 1) :=
+  subsingleton_ext_regularRightDual ℚ middleBlock _ 1 (by decide)
+
+end NonVacuityWebsterTraceMiddleDual
 
 end

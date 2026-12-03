@@ -6,6 +6,7 @@ import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomSplit
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutWindowTop
 import Categorification.WeightedKLR.Rigidity.CupCapWindowCoefRightOrthogonal
 import Categorification.Algebra.CornerInducedBaseChange
+import Categorification.Algebra.CornerFiltrationExt
 
 /-!
 # The window acts on the head-strand layers through `T̃^{μ μ*}`
@@ -21,10 +22,12 @@ KLR algebra `W` of the strands at the maximum acts on `e'_s S_+(X)` through the 
   of `λ⁺`, which vanishes in `T^{λ⁺}`.
 
 So the kernel of `stendhalOfKLR` kills `e'_s S_+(X)` (`windowEndAt_ker_smul`) and every layer of
-its head-strand filtration (`ker_smul_layer`). Each layer through the last nonzero step is
-the window corner of its outer Mackey layer (`headLayerCutMackeyCornerEquiv`). A layer is therefore a `T̃^{μ μ*}`-module
-(`Categorification.moduleOfKerKilled`) on which `W` acts through `stendhalOfKLR`, and the route
-hypothesis `HeadLayersRightOrthogonal` at `L = WindowCoef L'` follows from right orthogonality
+its head-strand filtration (`ker_smul_layer`). The corner and its filtration descend together to
+`T̃^{μ μ*}` (`headFiltStendhal`), and the resulting layers agree with those obtained by descending
+each affine layer (`headLayerStendhalEquiv`). Each layer is a `T̃^{μ μ*}`-module on which `W`
+acts through `stendhalOfKLR`. Each layer through the last nonzero step is the window
+corner of its outer Mackey layer (`headLayerCutMackeyCornerEquiv`). The route hypothesis `HeadLayersRightOrthogonal` at
+`L = WindowCoef L'` follows from right orthogonality
 of the layers over `T̃^{μ μ*}` (`headLayersRightOrthogonal_of_stendhal`). This is the
 statement in which the (IC) of Claim B (`isRightOrthogonal_inducedEndCorner`) enters.
 
@@ -32,9 +35,10 @@ Webster's proof does not spell this out. No new hypothesis.
 
 ## Main definitions
 
-* `Stendhal.CupCap.headLayer`,
-  `Stendhal.CupCap.HeadLayerMackeyCorner`, `Stendhal.CupCap.headLayerCutMackeyCornerEquiv`,
-  `Stendhal.CupCap.headLayerStendhalModule`.
+* `Stendhal.CupCap.windowCornerStendhalModule`, `Stendhal.CupCap.headFiltStendhal`,
+  `Stendhal.CupCap.headLayer`, `Stendhal.CupCap.headLayerStendhalModule`,
+  `Stendhal.CupCap.headLayerStendhalEquiv`,
+  `Stendhal.CupCap.HeadLayerMackeyCorner`, `Stendhal.CupCap.headLayerCutMackeyCornerEquiv`.
 
 ## Main results
 
@@ -42,7 +46,8 @@ Webster's proof does not spell this out. No new hypothesis.
 * `Stendhal.CupCap.tensorOfKLR_x_mul_e_of_isRight`, `Stendhal.CupCap.windowHomAt_e_of_not`,
   `Stendhal.CupCap.windowHomAt_x_mul_e_of_red`, `Stendhal.CupCap.windowHomAt_redDotSum`,
   `Stendhal.CupCap.windowEndAt_ker_smul`, `Stendhal.CupCap.headLayerStendhalModule_smul`,
-  `Stendhal.CupCap.headLayersRightOrthogonal_of_stendhal`.
+  `Stendhal.CupCap.headLayersRightOrthogonal_of_stendhal`,
+  `Stendhal.CupCap.plusWindowCorner_ext_bijective`.
 -/
 
 universe u
@@ -161,17 +166,13 @@ theorem windowEndAt_ker_smul (s : Seq (stendhalWeight ℓ (θ + γ))) (a : Rc)
       windowHomAt_redDotSum (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc) (θ := θ)
         (γ := γ) (ν₀ := ν₀) s r, map_zero]
 
-variable (j hj Q Λ Λc θ γ ν₀) in
-/-- **The `m`-th layer of the head-strand filtration of `e'_s S_+(X)`**, `F_m / F_{m+1}` with the
-indexing of `plusHeadFilt`. -/
-abbrev headLayer (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
-    Submodule Rc ((Epart s) ⧸ endCornerSub _ _ (windowEndAt_comm X hQ s)
-      (windowEndAt_one_mul X hQ s) (plusHeadFilt j hj Q Λ Λc θ γ ν₀ X hQ s (m + 1))
-      (plusHeadFilt_action X hQ s (m + 1))) :=
-  (endCornerSub _ _ (windowEndAt_comm X hQ s) (windowEndAt_one_mul X hQ s)
-    (plusHeadFilt j hj Q Λ Λc θ γ ν₀ X hQ s m) (plusHeadFilt_action X hQ s m)).map
-  (endCornerSub _ _ (windowEndAt_comm X hQ s) (windowEndAt_one_mul X hQ s)
-    (plusHeadFilt j hj Q Λ Λc θ γ ν₀ X hQ s (m + 1)) (plusHeadFilt_action X hQ s (m + 1))).mkQ
+set_option hygiene false in
+local notation "π" => (stendhalOfKLR Q Λc ν₀).toRingHom
+set_option hygiene false in
+local notation "hπ" => stendhalOfKLR_surjective Q Λc ν₀
+set_option hygiene false in
+local notation "hE" s:max => windowEndAt_ker_smul (j := j) (hj := hj) (Q := Q) (Λ := Λ)
+  (Λc := Λc) (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s
 
 local notation "N" => Multiset.card (stendhalWeight 2 ν₀)
 
@@ -200,6 +201,64 @@ instance (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
 instance (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
     Module Rc (HeadLayerMackeyCorner j hj Q Λ Λc θ γ ν₀ X hQ s m) :=
   instModuleLayerCorner _ _ _ _ _ _
+
+set_option hygiene false in
+local notation "F" s:max m:max => endCornerSub _ _ (windowEndAt_comm X hQ s)
+  (windowEndAt_one_mul X hQ s) (plusHeadFilt j hj Q Λ Λc θ γ ν₀ X hQ s m)
+  (plusHeadFilt_action X hQ s m)
+
+/-- The window corner `e'_s S_+(X)` as a module over Webster's Stendhal algebra.
+Webster v3, §7.3, proof of Lemma 7.19, trace half, Claim B. -/
+abbrev windowCornerStendhalModule (s : Seq (stendhalWeight ℓ (θ + γ))) : Module Tc (Epart s) :=
+  moduleOfKerKilled π hπ (Epart s) (hE s)
+
+set_option hygiene false in
+local notation "ESt" s:max => windowCornerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ)
+  (Λc := Λc) (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s
+
+theorem windowCornerStendhalModule_smul (s : Seq (stendhalWeight ℓ (θ + γ))) (a : Rc) (x : Epart s) :
+    (ESt s).toSMul.smul (π a) x = a • x :=
+  moduleOfKerKilled_smul π hπ (Epart s) (hE s) a x
+
+/-- The finite head-strand filtration as submodules over the Stendhal algebra.
+Webster v3, §7.3, proof of Lemma 7.19, trace half, Claim B. -/
+def headFiltStendhal (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
+    letI := ESt s
+    Submodule Tc (Epart s) :=
+  submoduleOfKerKilled π hπ (hE s) (F s m)
+
+set_option hygiene false in
+local notation:max "FSt[" s "]" => headFiltStendhal (j := j) (hj := hj) (Q := Q) (Λ := Λ)
+  (Λc := Λc) (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s
+
+theorem mem_headFiltStendhal (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) (x : Epart s) :
+    letI := ESt s
+    x ∈ FSt[s] m ↔ x ∈ F s m := Iff.rfl
+
+theorem headFiltStendhal_antitone (s : Seq (stendhalWeight ℓ (θ + γ))) :
+    letI := ESt s
+    Antitone (FSt[s]) :=
+  antitone_nat_of_succ_le fun m _ hx =>
+    plusHeadFilt_anti (j := j) (hj := hj) (Λ := Λ) (Λc := Λc) (θ := θ) (γ := γ) (ν₀ := ν₀)
+      X hQ s m hx
+
+theorem headFiltStendhal_last (s : Seq (stendhalWeight ℓ (θ + γ))) :
+    letI := ESt s
+    FSt[s] (Multiset.card (stendhalWeight 2 ν₀) + 1) = ⊥ := by
+  let _ := ESt s
+  refine le_antisymm (fun x hx => ?_) bot_le
+  have hx' : x.val ∈ plusHeadFilt j hj Q Λ Λc θ γ ν₀ X hQ s
+      (Multiset.card (stendhalWeight 2 ν₀) + 1) := hx
+  rw [plusHeadFilt_last (j := j) (hj := hj) (Λ := Λ) (Λc := Λc) (θ := θ) (γ := γ) (ν₀ := ν₀)
+    X hQ s] at hx'
+  exact (Submodule.mem_bot Tc).2 (EndCornerPart.ext ((Submodule.mem_bot k).1 hx'))
+
+variable (j hj Q Λ Λc θ γ ν₀) in
+/-- **The `m`-th layer of the head-strand filtration of `e'_s S_+(X)`**, `F_m / F_{m+1}` with the
+indexing of `plusHeadFilt`. -/
+abbrev headLayer (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
+    Submodule Rc ((Epart s) ⧸ F s (m + 1)) :=
+  (F s m).map (F s (m + 1)).mkQ
 
 /-- A head-strand layer is the window corner of the corresponding outer
 Mackey layer, with the window algebra acting on both sides. -/
@@ -230,6 +289,15 @@ theorem headLayerStendhalModule_smul (s : Seq (stendhalWeight ℓ (θ + γ))) (m
   moduleOfKerKilled_smul (stendhalOfKLR Q Λc ν₀).toRingHom (stendhalOfKLR_surjective Q Λc ν₀) _
     _ a y
 
+/-- The layer of the filtration over `T̃^{μ μ*}` agrees with the descended affine layer.
+Webster v3, §7.3, proof of Lemma 7.19, trace half, Claim B. -/
+def headLayerStendhalEquiv (s : Seq (stendhalWeight ℓ (θ + γ))) (m : ℕ) :
+    letI := ESt s
+    letI := headLayerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m
+    (FSt[s] m).map (FSt[s] (m + 1)).mkQ ≃ₗ[Tc] headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m :=
+  layerOfKerKilledEquiv π hπ (hE s) (F s m) (F s (m + 1))
+
 variable {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λc ν₀) L']
 
 /-- **`HeadLayersRightOrthogonal` from right orthogonality over `T̃^{μ μ*}`** (Webster v3, proof
@@ -248,5 +316,46 @@ theorem headLayersRightOrthogonal_of_stendhal (s : Seq (stendhalWeight ℓ (θ +
   exact isRightOrthogonal_windowCoef_of_stendhal
     (fun a y => headLayerStendhalModule_smul (j := j) (hj := hj) (Q := Q) (Λ := Λ)
       (Λc := Λc) (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m a y) (h m hm)
+
+set_option hygiene false in
+local notation "HL" s:max m:max => headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m
+set_option hygiene false in
+local notation "HLSt" s:max m:max =>
+  headLayerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m
+
+open CategoryTheory CategoryTheory.Abelian in
+/-- Webster v3, §7.3, proof of Lemma 7.19, trace half, Claim B. The projection to the
+leading quotient induces a bijection on Ext over the Stendhal algebra. The route hypothesis
+`hlay` is vanishing in degrees `n` and `n + 1` on each lower head layer with its descended
+Stendhal action. -/
+theorem plusWindowCorner_ext_bijective [HasExt.{0} (ModuleCat.{0} Tc)]
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (n : ℕ)
+    (hlay : ∀ m, 1 ≤ m → m < Multiset.card (stendhalWeight 2 ν₀) + 1 →
+      letI := HLSt s m
+      Subsingleton (Ext (ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')) (ModuleCat.of Tc (HL s m)) n) ∧
+      Subsingleton (Ext (ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')) (ModuleCat.of Tc (HL s m)) (n + 1))) :
+    letI := ESt s
+    Function.Bijective ((Ext.mk₀ (ModuleCat.ofHom (FSt[s] 1).mkQ)).postcomp
+      (ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')) (add_zero n)) := by
+  let _ := ESt s
+  refine bijective_ext_mkQ_of_layers (L := WindowCoef Q Λc ν₀ L') (FSt[s])
+    (fun m => headFiltStendhal_antitone (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s (Nat.le_succ m))
+    (Multiset.card (stendhalWeight 2 ν₀) + 1)
+    (headFiltStendhal_last (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s) n ?_
+  intro m hm hm'
+  let _ := HLSt s m
+  let e := (headLayerStendhalEquiv (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m).toModuleIso
+  let A := ModuleCat.of Tc (WindowCoef Q Λc ν₀ L')
+  have transfer (d : ℕ) (h : Subsingleton (Ext A (ModuleCat.of Tc (HL s m)) d)) :
+      Subsingleton (Ext A (ModuleCat.of Tc ((FSt[s] m).map (FSt[s] (m + 1)).mkQ)) d) := by
+    let eExt : Ext A (ModuleCat.of Tc ((FSt[s] m).map (FSt[s] (m + 1)).mkQ)) d ≃
+        Ext A (ModuleCat.of Tc (HL s m)) d :=
+      Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso ((extFunctorObj A d).map e.hom))
+    exact eExt.subsingleton_congr.mpr h
+  exact ⟨transfer n (hlay m hm hm').1, transfer (n + 1) (hlay m hm hm').2⟩
 
 end Categorification.Stendhal.CupCap

@@ -6,13 +6,14 @@ import Categorification.WeightedKLR.RedStrands.BlockPairedColumnInjection
 import Categorification.WeightedKLR.RedStrands.BlockLoadingPlacement
 import Categorification.WeightedKLR.RedStrands.BlockColumnSupport
 import Categorification.WeightedKLR.RedStrands.TwoRedCrossingInjectivity
+import Categorification.WeightedKLR.RedStrands.BlockRightLegSweep
 
 /-!
-# Right crossing on the source column at standard parameters
+# Right crossings on a partially standardized column
 
-Webster, arXiv:1309.3796v2, §6.1, proof of Lemma 6.8, (6.21).
-For Rouquier parameters, the ordered two-red right crossing
-supplies the internal support test for the adjacent source-order column.
+Webster, arXiv:1309.3796v3, §6.1, proof of Lemma 6.9, injectivity after (6.22).
+For symmetric Rouquier parameters, cancellation of the ordered two-red right crossing
+gives cancellation along the extreme right leg of an interval of intervening black strands.
 -/
 
 namespace Categorification.Stendhal.RedBlock
@@ -93,5 +94,28 @@ theorem mem_blockUpperIdeal_of_standard_paired_crossing
   rw [hcut]
   apply hnew hK x hleft
   simpa only [← hcut] using hmul
+
+/-- Modulo the higher ideal, the extreme right leg of an interval detects a supported
+joint coefficient for symmetric Rouquier parameters over a field. The cancellation is an
+input for the injectivity argument in Webster, arXiv:1309.3796v3, Lemma 6.9, after (6.22). -/
+theorem mem_blockUpperIdeal_of_interval_right_leg
+    (hR : IsRouquierQ C Q) (hQ : KLRSymm Q)
+    (Lr Mr : List (Fin ℓ)) (t s : Seq μ) (p d : ℕ) (hd : p + d + 1 < (Multiset.card μ))
+    (ht : redWord t = Lr ++ f 0 :: f 1 :: Mr)
+    (hb : s.lbl ⟨p, by omega⟩ = .inr (f 1))
+    (hc : ∀ z, (hz : z < d) → ∃ i, s.lbl ⟨p + 1 + z, by omega⟩ = .inl i) :
+    let proj := (violMk k Q Λ ν).comp (ofKLR k Q Λ ν)
+    let higher := blockUpperIdeal k Q Λ ν (f 0) (f 1) (adjacentBlockRoot (f 0) (f 1) t) (redWord t)
+    let exitWord := p :: List.range' (p + 1) d
+    let rightLeg := (List.range' (p + 1) d).reverse
+    let exit := wordProd (Multiset.card μ) exitWord • s
+    let joint := wordProd (Multiset.card μ) (rightLeg ++ exitWord) • s
+    redWord exit = redWord t → ∀ x : ViolQuotient k Q Λ ν,
+      proj (e t) * x * proj (e joint) = x → x * proj (ψw rightLeg * e exit) ∈ higher → x ∈ higher := by
+  intro proj higher exitWord rightLeg exit joint horder x hx hm
+  refine mem_ideal_of_intervalRightLeg (A := ViolQuotient k Q Λ ν) Q Λ proj higher
+    s t p d hd (f 1) hb hc ?_ horder x hx hm
+  intro j hj v i
+  exact mem_blockUpperIdeal_of_standard_paired_crossing C Λ f hR hQ Lr Mr t v j hj i ht
 
 end Categorification.Stendhal.RedBlock

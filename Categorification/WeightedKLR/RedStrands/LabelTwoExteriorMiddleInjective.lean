@@ -292,13 +292,13 @@ private def incomingRowA : A := π ((ψ 1 : H) * e oldMiddleCut)
 private def incomingRowB : A := π ((ψ 2 : H) * ((ψ 1 : H) * (X₃ * e oldMiddleCut)))
 private def incomingRowC : A := π ((ψ 2 : H) * ((ψ 1 : H) * e oldMiddleCut))
 
-private theorem actual_incoming_diagram :
+private theorem incomingRowAB_smul :
     incomingRowA k • g + incomingRowB k • g = (u).val := by
   unfold incomingRowA incomingRowB
   rw [incomingDiagram_val k, oldMiddleCut_eq_loading]
   simp only [raw_map_mul, mul_smul, middleGen_fixed, ψw_cons, ψw_nil, mul_one, rightMiddleDot]
 
-private theorem actual_incoming_translate_diagram : incomingRowC k • g = (v).val := by
+private theorem incomingRowC_smul : incomingRowC k • g = (v).val := by
   unfold incomingRowC
   rw [incomingDiagram_translate_val k, oldMiddleCut_eq_loading]
   simp only [raw_map_mul, mul_smul, middleGen_fixed, ψw_cons, ψw_nil, mul_one]
@@ -307,13 +307,13 @@ private theorem actual_incoming_translate_diagram : incomingRowC k • g = (v).v
 theorem exteriorMiddleQuotientEquiv_projected_generator :
     E (F v₀) = (U).mkQ (u).val := by
   refine (congrArg (fun w => E w) (labelTwoExteriorMiddle_map_projectedGen (parameter k))).trans ?_
-  exact (compare_oldBar_smul_add k (incomingRowA k) (incomingRowB k)).trans (congrArg ((U).mkQ) (actual_incoming_diagram k))
+  exact (compare_oldBar_smul_add k (incomingRowA k) (incomingRowB k)).trans (congrArg ((U).mkQ) (incomingRowAB_smul k))
 
 /-- The black-crossing translate gives the undotted second shuffle in the common quotient. -/
 theorem exteriorMiddleQuotientEquiv_projected_translate :
     E (F v₁) = (U).mkQ (v).val := by
   refine (congrArg (fun w => E w) (labelTwoExteriorMiddle_map_projectedTranslate (parameter k))).trans ?_
-  exact (compare_oldBar_smul k (incomingRowC k)).trans (congrArg ((U).mkQ) (actual_incoming_translate_diagram k))
+  exact (compare_oldBar_smul k (incomingRowC k)).trans (congrArg ((U).mkQ) (incomingRowC_smul k))
 
 private def exteriorReadout : start →ₗ[k] DualNumber k × DualNumber k :=
   (coord).comp (((E).toLinearMap.restrictScalars k).comp ((F).restrictScalars k))

@@ -40,7 +40,7 @@ def crossingCell : ConcreteAdjunction.ind.{u,v,w} Q j a γ ≫
   ObjectProperty.homMk (crossingNat Q a γ i j)
 
 /-- The actual bicategorical mate of the two original induction adjunctions. -/
-def actualMate : ConcreteAdjunction.res.{u,v,w} Q i a γ ≫
+def bicatMate : ConcreteAdjunction.res.{u,v,w} Q i a γ ≫
     ConcreteAdjunction.ind Q j a γ ⟶
       upperInd Q a γ i j ≫ ConcreteAdjunction.res Q i a ({j} + γ) :=
   Bicategory.mateEquiv (ConcreteAdjunction.adj Q i a γ)

@@ -108,15 +108,15 @@ local notation "rM" => gradedResModule G Λ γ i P
 local notation "fM" => gradedIndModule G Λ (Si + γ) j P
 local notation "feM" => gradedIndModule G Λ γ j rM
 local notation "efM" => gradedResModule G Λ (Sj + γ) i (transportGradedModule G Λ sq fM)
-local notation "E" => MixedComparison.originalMateEquiv Q aΛ γ i j hij hsym P.carrier
+local notation "E" => MixedComparison.mixedMateEquiv Q aΛ γ i j hij hsym P.carrier
 
 include hij hsym in
 private theorem mixedMate_tmul_mem {d n : ℤ} {z : IndCorner Q j aΛ γ}
     {m : Res Q i aΛ γ P.carrier} (hz : z ∈ cor d) (hm : m.1 ∈ P.grading n) :
     E (BalancedTensor.tmul z m) ∈ (efM).grading (d + n + G.degΨ i j) := by
-  change ((MixedComparison.originalMateEquiv Q aΛ γ i j hij hsym P.carrier).toLinearMap
+  change ((MixedComparison.mixedMateEquiv Q aΛ γ i j hij hsym P.carrier).toLinearMap
     (BalancedTensor.tmul z m)).1 ∈ (gradedIndModule G Λ (Si + γ) j P).grading (d+n+G.degΨ i j)
-  rw [MixedComparison.originalMateEquiv_eq_mate, MixedMate.mate_tmul]
+  rw [MixedComparison.mixedMateEquiv_eq_mate, MixedMate.mate_tmul]
   rw [show d + n + G.degΨ i j = (d + G.degΨ i j) + n by omega]
   exact tmul_mem_balancedGrading (ℳ := upperCor) (𝒩 := P.grading) (mixedFactor_mem_grade G Λ γ i j hz) hm
 
@@ -134,7 +134,7 @@ private def mixedLinear (P : GMod (grade G Λ (({i} : Multiset I) + γ))) (hij :
     (gradedIndModule G Λ γ j (gradedResModule G Λ γ i P)).carrier ≃ₗ[R₁]
       (gradedResModule G Λ (Sj + γ) i (transportGradedModule G Λ sq
         (gradedIndModule G Λ (Si + γ) j P))).carrier :=
-  (MixedComparison.originalMateEquiv Q aΛ γ i j hij hsym P.carrier).trans
+  (MixedComparison.mixedMateEquiv Q aΛ γ i j hij hsym P.carrier).trans
     (upperResEquiv G Λ γ i j (gradedIndModule G Λ (Si + γ) j P))
 
 private def isoOfPreserves {R : Type*} [Ring R] [Algebra k R] {A : ℤ → Submodule k R}

@@ -12,8 +12,8 @@ cyclotomic KLR block whose centre consists of scalars, on whose terminal-colour 
 dot is nilpotent, and such that the next block `R^Λ(i + i + β)` vanishes. Then the Kang–Kashiwara
 weight `⟨h_i, Λ - (i + β)⟩ = -h` is nonpositive and the last dot satisfies `x^h e(β, i) = 0`.
 
-By Kang–Kashiwara, arXiv:1102.4677v4, Theorem 5.2 (`originalPositiveEquiv`), a positive weight
-would embed `S` into `E F(S) = 0`. At nonpositive weight (`originalNegativeEquiv`) the dotted
+By Kang–Kashiwara, arXiv:1102.4677v4, Theorem 5.2 (`resIndCommutatorPos`), a positive weight
+would embed `S` into `E F(S) = 0`. At nonpositive weight (`resIndCommutatorNeg`) the dotted
 counits `c_d : F E → 1`, `d < h`, identify `F E(S)` with `S^h`. Hence the counit with `h` dots is
 an `S`-combination of the first `h`, with central and so scalar coefficients. This gives a monic
 polynomial of degree `h` killing the dot on `e(β, i)`, and nilpotency leaves `x^h`.
@@ -103,7 +103,7 @@ theorem dotElement_pow_mul_lastIdem_eq_zero [Nontrivial S]
   have hwt : wt ≤ 0 := by
     by_contra hpos
     rw [not_le] at hpos
-    let Pos := originalPositiveEquiv.{u, v, 0} Q i a β hsym hQ ha RD Λ hΛ hdeg M hpos.le
+    let Pos := resIndCommutatorPos.{u, v, 0} Q i a β hsym hQ ha RD Λ hΛ hdeg M hpos.le
     let d0 : Fin (wt).toNat := ⟨0, by omega⟩
     have h0 := Pos.injective (a₁ := (0, Pi.single d0 (1 : S))) (a₂ := 0) (Subsingleton.elim _ _)
     have h1 := congrArg (fun z => z.2 d0) h0
@@ -111,9 +111,9 @@ theorem dotElement_pow_mul_lastIdem_eq_zero [Nontrivial S]
     exact one_ne_zero h1
   let FEF := restrictionFunctor.{u, v, 0} Q i a β ⋙ inductionFunctor.{u, v, 0} Q i a β
   let c : ℕ → (FEF.obj M →ₗ[S] S) := fun d => ((dottedCounit.{u, v, 0} Q i a β d).app M).hom
-  let Neg := originalNegativeEquiv.{u, v, 0} Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt
+  let Neg := resIndCommutatorNeg.{u, v, 0} Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt
   have hNeg (t : FEF.obj M) : Neg t = (0, fun d : Fin h => c d t) := by
-    rw [originalNegativeEquiv_apply]
+    rw [resIndCommutatorNeg_apply]
     exact Prod.ext (Subsingleton.elim _ _) rfl
   -- the inverse generators
   let g : Fin h → FEF.obj M := fun d => Neg.symm (0, Pi.single d 1)

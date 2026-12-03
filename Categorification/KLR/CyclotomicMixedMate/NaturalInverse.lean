@@ -61,12 +61,12 @@ theorem tensorInverse_natural (f : M →ₗ[C] M') :
   rfl
 
 /-- The equivalence's forward naturality is that of the original ordinary mate. -/
-theorem originalMateEquiv_natural (f : M →ₗ[C] M') :
+theorem mixedMateEquiv_natural (f : M →ₗ[C] M') :
     (mateTargetMap Q a γ i j M M' f).comp
-      (originalMateEquiv Q a γ i j hij hsym M).toLinearMap =
-        (originalMateEquiv Q a γ i j hij hsym M').toLinearMap.comp
+      (mixedMateEquiv Q a γ i j hij hsym M).toLinearMap =
+        (mixedMateEquiv Q a γ i j hij hsym M').toLinearMap.comp
           (mateSourceMap Q a γ i j M M' f) := by
-  rw [originalMateEquiv_eq_mate, originalMateEquiv_eq_mate]
+  rw [mixedMateEquiv_eq_mate, mixedMateEquiv_eq_mate]
   exact mate_natural Q a γ i j M M' f
 
 /-- The actual inverse is natural on arbitrary original cyclotomic module maps. -/
@@ -75,10 +75,10 @@ theorem mateInverse_natural (f : M →ₗ[C] M') :
       (mateInverse Q a γ i j hij hsym M').comp (mateTargetMap Q a γ i j M M' f) := by
   apply LinearMap.ext
   intro z
-  apply (originalMateEquiv Q a γ i j hij hsym M').injective
-  change (originalMateEquiv Q a γ i j hij hsym M').toLinearMap _ =
-    (originalMateEquiv Q a γ i j hij hsym M').toLinearMap _
-  rw [originalMateEquiv_eq_mate]
+  apply (mixedMateEquiv Q a γ i j hij hsym M').injective
+  change (mixedMateEquiv Q a γ i j hij hsym M').toLinearMap _ =
+    (mixedMateEquiv Q a γ i j hij hsym M').toLinearMap _
+  rw [mixedMateEquiv_eq_mate]
   change mate Q a γ i j M' (mateSourceMap Q a γ i j M M' f
     (mateInverse Q a γ i j hij hsym M z)) =
       mate Q a γ i j M' (mateInverse Q a γ i j hij hsym M'

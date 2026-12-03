@@ -11,7 +11,7 @@ import Categorification.TwoRep.RouqAdjunction
 
 The objects are the original `ModuleCat (CycKLR k Q a β)` and the 1-cells are the
 original induction and idempotent restriction, bundled only with additivity.
-`loc` transports the accepted `actualSumInvFrom` and `actualSumInvTo`, including
+`loc` transports the accepted `finiteSumInvFrom` and `finiteSumInvTo`, including
 all five finite inverse identities, to `RouqLoc`. Its source weight is the negative
 Kang–Kashiwara weight. The crossing remains the original `crossingNat` (minus psi).
 The sigma, dotted unit, and dotted counit comparison lemmas identify the maps,
@@ -172,12 +172,12 @@ def loc : RouqLoc (E₁ := ind.{u,v,w} Q i a β) (R₁ := res.{u,v,w} Q i a β)
   invPos hh := by
     apply AdditiveCat.sumInvTo
     simp only [sigma_hom, cap_hom]
-    exact actualSumInvTo Q i a β hsym hQ ha RD Λ hΛ hdeg
+    exact finiteSumInvTo Q i a β hsym hQ ha RD Λ hΛ hdeg
       (neg_nonneg.mp hh)
   invNeg hh := by
     apply AdditiveCat.sumInvFrom
     simp only [sigma_hom, cup_hom, neg_neg]
-    exact actualSumInvFrom Q i a β hsym hQ ha RD Λ hΛ hdeg
+    exact finiteSumInvFrom Q i a β hsym hQ ha RD Λ hΛ hdeg
       (neg_nonpos.mp hh)
 
 omit [DecidableEq I] in

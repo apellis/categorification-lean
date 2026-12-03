@@ -40,7 +40,7 @@ private def triangleCap : triple ⟶ strand :=
 def strandDot : End strand :=
   Diagram.cast (moveDiagram RD Λ μ L (.black (.dot l)) R) rfl rfl
 
-private def originalDot : End triple :=
+private def tripleDot : End triple :=
   Diagram.cast (moveDiagram RD Λ μ (L ++ [.inl l, .inl l.dual]) (.black (.dot l)) R)
     (by simp [Move.bottom, Shape.dom, List.append_assoc])
     (by simp [Move.top, Shape.cod, List.append_assoc])
@@ -48,14 +48,14 @@ private def originalDot : End triple :=
 /-- The path from a cup on the left to a cap on the right with `n` dots
 on the strand entering from below. -/
 def dottedSnakeLeft (n : ℕ) : End strand :=
-  triangleCup RD Λ μ L l R ≫ (originalDot RD Λ μ L l R ^ n) ≫ triangleCap RD Λ μ L l R
+  triangleCup RD Λ μ L l R ≫ (tripleDot RD Λ μ L l R ^ n) ≫ triangleCap RD Λ μ L l R
 
 variable {k : Type w} [CommRing k] (P : Presentation.{w,max u v} (signature RD Λ) k)
 local notation "P₁" => addBlackAdjunctionRelations RD Λ P
 local notation "cup" => triangleCup RD Λ μ L l R
 local notation "cap" => triangleCap RD Λ μ L l R
 local notation "x" => strandDot RD Λ μ L l R
-local notation "y" => originalDot RD Λ μ L l R
+local notation "y" => tripleDot RD Λ μ L l R
 
 private theorem triangle_dot : (P₁).diag cup ≫ (P₁).diag y = (P₁).diag x ≫ (P₁).diag cup := by
   let η := endWeight RD Λ μ L
@@ -64,7 +64,7 @@ private theorem triangle_dot : (P₁).diag cup ≫ (P₁).diag y = (P₁).diag x
   apply (P₁).diag_interchange_of_layers_of_even μ (colours RD Λ μ L) [] (colours RD Λ θ R)
     (η, .black (.cup l)) (η, .black (.dot l)) (.inl rfl)
   all_goals
-    simp [triangleCup, originalDot, strandDot, moveDiagram, layer, signature, η, θ,
+    simp [triangleCup, tripleDot, strandDot, moveDiagram, layer, signature, η, θ,
       colours_append, Move.bottom, Move.top, Shape.dom, Shape.cod, colours, endWeight,
       DoubleStrand.weight, Letter.dual, add_assoc]
 

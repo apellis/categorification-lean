@@ -136,12 +136,12 @@ theorem iN_g' (hw : 0 ≤ wt) (hh : -wt ≤ 0) (n : ℕ) (hn : n < (wt).toNat) :
   refine (SumInvFrom.eq_g' _ hn' _ ?_ ?_).symm
   · apply ObjectProperty.hom_ext
     erw [ObjectProperty.FullSubcategory.comp_hom, sigma_hom]
-    exact (actualSumInvFrom.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hw).fg n hn
+    exact (finiteSumInvFrom.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hw).fg n hn
   · intro m hm
     have hm' : m < (wt).toNat := by rwa [neg_neg] at hm
     apply ObjectProperty.hom_ext
     erw [ObjectProperty.FullSubcategory.comp_hom, cup_hom]
-    have h := (actualSumInvFrom.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hw).gg m n hm' hn
+    have h := (finiteSumInvFrom.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hw).gg m n hm' hn
     split_ifs at h ⊢ <;> exact h
 
 theorem capL_app_positive (hw : 0 < wt)
@@ -156,7 +156,7 @@ theorem capL_app_positive (hw : 0 < wt)
     iN_g' Q i a β hsym hQ ha RD Λ hΛ hdeg hw.le hh.le _ hd]
   change (positiveInverseDot.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hw.le _).app M _ = _
   refine (positiveInverseDot_app Q i a β hsym hQ ha RD Λ hΛ hdeg hw.le _ hd M _).trans ?_
-  have hs : ∀ t, ((originalPositiveEquiv.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg M hw.le).symm
+  have hs : ∀ t, ((resIndCommutatorPos.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg M hw.le).symm
       t).2 = ((PresentColour.positiveEquiv Q i β a M hsym hQ ha RD Λ hΛ hdeg hw.le).symm t).2 := by
     intro t
     rfl
@@ -175,11 +175,11 @@ theorem ip_f' (hw : wt ≤ 0) (hh : 0 ≤ -wt) :
   refine (SumInvTo.eq_f' _ _ ?_ ?_).symm
   · apply ObjectProperty.hom_ext
     erw [ObjectProperty.FullSubcategory.comp_hom, sigma_hom]
-    exact (actualSumInvTo.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hw).ff
+    exact (finiteSumInvTo.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hw).ff
   · intro m hm
     apply ObjectProperty.hom_ext
     erw [ObjectProperty.FullSubcategory.comp_hom, cap_hom]
-    exact (actualSumInvTo.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hw).fg m hm
+    exact (finiteSumInvTo.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hw).fg m hm
 
 /-- **The Rouquier leftward cap at nonpositive weight is the cyclotomic corner trace**: on a pure
 tensor `z ⊗ m` of the middle corner it is the dotted counit of the inverse crossing of `z`. -/
@@ -196,8 +196,8 @@ theorem capL_app_nonpositive (hw : wt ≤ 0)
       dottedCounit Q i a β (-wt).toNat := cap_hom Q i a β _
   erw [ObjectProperty.FullSubcategory.comp_hom, hc]
   change (dottedCounit Q i a β (-wt).toNat).app M
-    ((originalNegativeEquiv.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg M hw).symm (_, 0)) = _
-  have hs : ∀ t, (originalNegativeEquiv.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg M hw).symm t =
+    ((resIndCommutatorNeg.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg M hw).symm (_, 0)) = _
+  have hs : ∀ t, (resIndCommutatorNeg.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg M hw).symm t =
       feRebase Q i a β M ((PresentColour.negativeEquiv Q i β a M hsym hQ ha RD Λ hΛ hdeg hw).symm
         t) := fun t => rfl
   have key := PresentColour.negativeEquiv_symm_tmul Q i β a M hsym hQ ha RD Λ hΛ hdeg hw z m

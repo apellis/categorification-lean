@@ -9,7 +9,7 @@ import Categorification.KLR.CyclotomicMixedMate.Coefficient
 # Inversion of the removable-colour ordinary mixed mate
 
 `comparison_square` identifies the original mate with the accepted crossing tensored
-with an arbitrary module. `originalMateEquiv_eq_mate` and both inverse identities
+with an arbitrary module. `mixedMateEquiv_eq_mate` and both inverse identities
 assume `KLRSymm Q` over a commutative ring `k`, with arbitrary
 cyclotomic polynomials. The input is `{i} + gamma`, including `gamma = 0`; no monicity,
 flatness, projectivity or nonzero quotient is assumed. This is ungraded and does not
@@ -126,13 +126,13 @@ theorem comparison_square :
   | tmul x y => exact comparison_generator Q a γ i j hij hsym M x y m
 
 /-- An equivalence whose forward map is proved to be the already-defined original mate. -/
-def originalMateEquiv : MixedModule.FE Q γ i j a M ≃ₗ[A] Target Q a γ i j M :=
+def mixedMateEquiv : MixedModule.FE Q γ i j a M ≃ₗ[A] Target Q a γ i j M :=
   (MixedModule.indResEquiv Q γ i j a M).trans
     ((tensorAcceptedEquiv Q a γ i j hij hsym M).trans
       (upperComparison Q a γ i j M).symm)
 
-theorem originalMateEquiv_eq_mate :
-    (originalMateEquiv Q a γ i j hij hsym M).toLinearMap = mate Q a γ i j M := by
+theorem mixedMateEquiv_eq_mate :
+    (mixedMateEquiv Q a γ i j hij hsym M).toLinearMap = mate Q a γ i j M := by
   apply LinearMap.ext
   intro z
   apply (upperComparison Q a γ i j M).injective
@@ -146,16 +146,16 @@ theorem originalMateEquiv_eq_mate :
 
 /-- The actual inverse, formed using the accepted inverse and the two concrete comparisons. -/
 def mateInverse : Target Q a γ i j M →ₗ[A] MixedModule.FE Q γ i j a M :=
-  (originalMateEquiv Q a γ i j hij hsym M).symm.toLinearMap
+  (mixedMateEquiv Q a γ i j hij hsym M).symm.toLinearMap
 
 theorem mateInverse_mate (z : MixedModule.FE Q γ i j a M) :
     mateInverse Q a γ i j hij hsym M (mate Q a γ i j M z) = z := by
-  rw [← originalMateEquiv_eq_mate Q a γ i j hij hsym M]
-  exact (originalMateEquiv Q a γ i j hij hsym M).symm_apply_apply z
+  rw [← mixedMateEquiv_eq_mate Q a γ i j hij hsym M]
+  exact (mixedMateEquiv Q a γ i j hij hsym M).symm_apply_apply z
 
 theorem mate_mateInverse (z : Target Q a γ i j M) :
     mate Q a γ i j M (mateInverse Q a γ i j hij hsym M z) = z := by
-  rw [← originalMateEquiv_eq_mate Q a γ i j hij hsym M]
-  exact (originalMateEquiv Q a γ i j hij hsym M).apply_symm_apply z
+  rw [← mixedMateEquiv_eq_mate Q a γ i j hij hsym M]
+  exact (mixedMateEquiv Q a γ i j hij hsym M).apply_symm_apply z
 
 end Categorification.KLR.KLRAlgebra.AbsentColour.MixedComparison

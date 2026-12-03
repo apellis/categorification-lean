@@ -54,7 +54,7 @@ theorem targetFunctor_map {M M' : ModuleCat.{max u v w} C} (f : M ⟶ M') :
     ((targetFunctor Q a γ i j).map f).hom = mateTargetMap Q a γ i j M M' f.hom := rfl
 
 /-- Defined from the original ordinary mate, not manufactured from an equivalence. -/
-def originalMate : sourceFunctor.{u,v,w} Q a γ i j ⟶ targetFunctor Q a γ i j where
+def mateTrans : sourceFunctor.{u,v,w} Q a γ i j ⟶ targetFunctor Q a γ i j where
   app M := ModuleCat.ofHom ((mate Q a γ i j M).comp (sourceEquiv Q a γ i j M).toLinearMap)
   naturality {M M'} f := by
     apply ModuleCat.hom_ext
@@ -64,14 +64,14 @@ def originalMate : sourceFunctor.{u,v,w} Q a γ i j ⟶ targetFunctor Q a γ i j
     rfl
 
 /-- Component equality under the explicit original-functor identification. -/
-theorem originalMate_app (M : ModuleCat.{max u v w} C) :
-    ((originalMate Q a γ i j).app M).hom =
+theorem mateTrans_app (M : ModuleCat.{max u v w} C) :
+    ((mateTrans Q a γ i j).app M).hom =
       (mate Q a γ i j M).comp (sourceEquiv Q a γ i j M).toLinearMap := rfl
 
 /-- The bundled component, returned to the unbundled source, is exactly the
 original ordinary Hom-equivalence applied to crossing followed by counit. -/
-theorem originalMate_app_homToRes (M : ModuleCat.{max u v w} C) :
-    (((originalMate Q a γ i j).app M).hom).comp
+theorem mateTrans_app_homToRes (M : ModuleCat.{max u v w} C) :
+    (((mateTrans Q a γ i j).app M).hom).comp
         (sourceEquiv Q a γ i j M).symm.toLinearMap =
       homToRes Q i a ({j} + γ)
         ((liftedCounit Q a γ i j M).comp
@@ -86,7 +86,7 @@ theorem originalMate_app_homToRes (M : ModuleCat.{max u v w} C) :
 variable (hij : i ≠ j) (hsym : KLRSymm Q)
 
 /-- The accepted inverse transported back through the canonical tensor identification. -/
-def originalInverse : targetFunctor.{u,v,w} Q a γ i j ⟶ sourceFunctor Q a γ i j where
+def mateTransInv : targetFunctor.{u,v,w} Q a γ i j ⟶ sourceFunctor Q a γ i j where
   app M := ModuleCat.ofHom ((sourceEquiv Q a γ i j M).symm.toLinearMap.comp
     (mateInverse Q a γ i j hij hsym M))
   naturality {M M'} f := by
@@ -110,8 +110,8 @@ def originalInverse : targetFunctor.{u,v,w} Q a γ i j ⟶ sourceFunctor Q a γ 
 
 /-- Natural isomorphism of the original composites on every removable-colour input. -/
 def mixedNatIso : sourceFunctor.{u,v,w} Q a γ i j ≅ targetFunctor Q a γ i j where
-  hom := originalMate Q a γ i j
-  inv := originalInverse Q a γ i j hij hsym
+  hom := mateTrans Q a γ i j
+  inv := mateTransInv Q a γ i j hij hsym
   hom_inv_id := by
     apply NatTrans.ext
     funext M
@@ -147,14 +147,14 @@ theorem mixedNatIso_inv_app (M : ModuleCat.{max u v w} C) :
 /-- Agreement with the accepted equivalence, after canonical rebundling. -/
 theorem mixedNatIso_hom_app_eq_equiv (M : ModuleCat.{max u v w} C) :
     ((mixedNatIso Q a γ i j hij hsym).hom.app M).hom =
-      (originalMateEquiv Q a γ i j hij hsym M).toLinearMap.comp
+      (mixedMateEquiv Q a γ i j hij hsym M).toLinearMap.comp
         (sourceEquiv Q a γ i j M).toLinearMap := by
-  rw [originalMateEquiv_eq_mate]
+  rw [mixedMateEquiv_eq_mate]
   rfl
 
 include hij hsym in
 /-- Invertibility of the original natural transformation, not an assumed mate. -/
-theorem originalMate_isIso : IsIso (originalMate.{u,v,w} Q a γ i j) := by
+theorem mateTrans_isIso : IsIso (mateTrans.{u,v,w} Q a γ i j) := by
   change IsIso (mixedNatIso Q a γ i j hij hsym).hom
   infer_instance
 

@@ -7,7 +7,7 @@ import Categorification.TwoRep.RouqSl2
 The existing positive and negative module equivalences are transported to the
 original induction/restriction composites. Their complete forward maps are the
 original mixed crossing mate and all categorical dotted ordinary cups or caps.
-Both maps and their inverses are natural. `actualSumInvFrom` and `actualSumInvTo`
+Both maps and their inverses are natural. `finiteSumInvFrom` and `finiteSumInvTo`
 provide every inverse equation in the finite-sum presentation.
 
 The equivalences assume `KLRSymm Q` over a commutative ring `k`, unit constant
@@ -82,21 +82,21 @@ variable (hsym : KLRSymm Q)
 local notation "wt" => RD.pair (RD.iY i) (Λ - Multiset.sum (Multiset.map RD.iX β₁))
 
 /-- Actual original-functor commutator at nonnegative KK weight (nonpositive source weight). -/
-def originalPositiveEquiv (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt) :
+def resIndCommutatorPos (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt) :
     ((restrictionFunctor Q i a β ⋙ inductionFunctor Q i a β).obj M × (Fin (wt).toNat → M)) ≃ₗ[S]
       (inductionFunctor Q i a β₁ ⋙ restrictionFunctor Q i a β₁).obj M :=
   ((feRebaseEquiv Q i a β M).symm.prodCongr (LinearEquiv.refl S _)).trans
     (PresentColour.positiveEquiv Q i β a M hsym hQ ha RD Λ hΛ hdeg hwt)
 
 /-- Actual original-functor commutator at nonpositive KK weight (nonnegative source weight). -/
-def originalNegativeEquiv (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0) :
+def resIndCommutatorNeg (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0) :
     (restrictionFunctor Q i a β ⋙ inductionFunctor Q i a β).obj M ≃ₗ[S]
       ((inductionFunctor Q i a β₁ ⋙ restrictionFunctor Q i a β₁).obj M × (Fin (-wt).toNat → M)) :=
   (feRebaseEquiv Q i a β M).symm.trans
     (PresentColour.negativeEquiv Q i β a M hsym hQ ha RD Λ hΛ hdeg hwt)
 
 include hsym hQ ha hΛ hdeg in
-theorem positive_original_mate (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt) (t : PresentColour.FE Q i β a M) :
+theorem positiveEquiv_crossing_eq_mixedMate (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt) (t : PresentColour.FE Q i β a M) :
     (PresentColour.positiveEquiv Q i β a M hsym hQ ha RD Λ hΛ hdeg) hwt (t, 0) = (mixedMate Q i a β M).hom (feRebase Q i a β M t) := by
   rw [mixedMate_rebase]
   obtain ⟨t, rfl⟩ := (PresentColour.indResEquiv Q i β a M).symm.surjective t
@@ -117,7 +117,7 @@ theorem positive_original_mate (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt) (t
   | tmul l n => exact PresentColour.positiveEquiv_crossing Q i β a M hsym hQ ha RD Λ hΛ hdeg hwt l n
 
 include hsym hQ ha hΛ hdeg in
-theorem negative_original_mate (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0) (t : PresentColour.FE Q i β a M) :
+theorem negativeEquiv_fst_eq_mixedMate (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0) (t : PresentColour.FE Q i β a M) :
     ((PresentColour.negativeEquiv Q i β a M hsym hQ ha RD Λ hΛ hdeg) hwt t).1 = (mixedMate Q i a β M).hom (feRebase Q i a β M t) := by
   rw [mixedMate_rebase]
   obtain ⟨t, rfl⟩ := (PresentColour.indResEquiv Q i β a M).symm.surjective t
@@ -135,34 +135,34 @@ theorem negative_original_mate (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0) (t
 
 
 /-- The forward crossing component of the actual equivalence is the original mixed mate. -/
-theorem originalPositiveEquiv_mate (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt)
+theorem resIndCommutatorPos_mate (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt)
     (t : (restrictionFunctor Q i a β ⋙ inductionFunctor Q i a β).obj M) :
-    originalPositiveEquiv Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt (t, 0) =
+    resIndCommutatorPos Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt (t, 0) =
       (mixedMate Q i a β M).hom t := by
   obtain ⟨t, rfl⟩ := (feRebaseEquiv Q i a β M).surjective t
   change (PresentColour.positiveEquiv Q i β a M hsym hQ ha RD Λ hΛ hdeg hwt)
     ((feRebaseEquiv Q i a β M).symm ((feRebaseEquiv Q i a β M) t), 0) = _
   rw [LinearEquiv.symm_apply_apply]
-  exact positive_original_mate Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt t
+  exact positiveEquiv_crossing_eq_mixedMate Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt t
 
 /-- The first component of the actual equivalence is the original mixed mate. -/
-theorem originalNegativeEquiv_mate (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0)
+theorem resIndCommutatorNeg_mate (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0)
     (t : (restrictionFunctor Q i a β ⋙ inductionFunctor Q i a β).obj M) :
-    (originalNegativeEquiv Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt t).1 =
+    (resIndCommutatorNeg Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt t).1 =
       (mixedMate Q i a β M).hom t := by
   obtain ⟨t, rfl⟩ := (feRebaseEquiv Q i a β M).surjective t
   change (PresentColour.negativeEquiv Q i β a M hsym hQ ha RD Λ hΛ hdeg hwt
     ((feRebaseEquiv Q i a β M).symm ((feRebaseEquiv Q i a β M) t))).1 = _
   rw [LinearEquiv.symm_apply_apply]
-  exact negative_original_mate Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt t
+  exact negativeEquiv_fst_eq_mixedMate Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt t
 
-local notation "Pos" => originalPositiveEquiv Q i a β hsym hQ ha RD Λ hΛ hdeg
-local notation "Neg" => originalNegativeEquiv Q i a β hsym hQ ha RD Λ hΛ hdeg
+local notation "Pos" => resIndCommutatorPos Q i a β hsym hQ ha RD Λ hΛ hdeg
+local notation "Neg" => resIndCommutatorNeg Q i a β hsym hQ ha RD Λ hΛ hdeg
 local notation "FEF" => (restrictionFunctor Q i a β ⋙ inductionFunctor Q i a β)
 local notation "EFF" => (inductionFunctor Q i a β₁ ⋙ restrictionFunctor Q i a β₁)
 
 /-- All finite-sum columns are the categorical dotted ordinary units. -/
-theorem originalPositiveEquiv_dots (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt)
+theorem resIndCommutatorPos_dots (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt)
     (v : Fin (wt).toNat → M) :
     Pos M hwt (0, v) = ∑ d : Fin (wt).toNat, (dottedUnit Q i a β₁ d).app M (v d) := by
   change PresentColour.positiveEquiv Q i β a M hsym hQ ha RD Λ hΛ hdeg hwt
@@ -174,7 +174,7 @@ theorem originalPositiveEquiv_dots (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt
   exact (LinearEquiv.symm_apply_eq _).mpr (dottedUnit_comparison Q i a β M d (v d)).symm
 
 /-- The entire positive commutator, not only individual generators. -/
-theorem originalPositiveEquiv_apply (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt)
+theorem resIndCommutatorPos_apply (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt)
     (z : (FEF).obj M × (Fin (wt).toNat → M)) :
     Pos M hwt z = (mixedMate Q i a β M).hom z.1 +
       ∑ d : Fin (wt).toNat, (dottedUnit Q i a β₁ d).app M (z.2 d) := by
@@ -185,11 +185,11 @@ theorem originalPositiveEquiv_apply (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ w
       conv_lhs => rw [hz]
       exact map_add _ _ _
     _ = _ := congrArg₂ (· + ·)
-      (originalPositiveEquiv_mate Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt z.1)
-      (originalPositiveEquiv_dots Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt z.2)
+      (resIndCommutatorPos_mate Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt z.1)
+      (resIndCommutatorPos_dots Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt z.2)
 
 /-- All finite-sum rows are the categorical dotted ordinary counits. -/
-theorem originalNegativeEquiv_dots (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0)
+theorem resIndCommutatorNeg_dots (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0)
     (t : (FEF).obj M) (d : Fin (-wt).toNat) :
     (Neg M hwt t).2 d = (dottedCounit Q i a β d).app M t := by
   obtain ⟨t, rfl⟩ := (feRebaseEquiv Q i a β M).surjective t
@@ -205,14 +205,14 @@ theorem originalNegativeEquiv_dots (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0
     rw [PresentColour.negativeEquiv_tmul]
     exact (dottedCounit_comparison Q i a β M d x m).symm
 
-theorem originalNegativeEquiv_apply (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0)
+theorem resIndCommutatorNeg_apply (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0)
     (t : (FEF).obj M) :
     Neg M hwt t = ((mixedMate Q i a β M).hom t,
       fun d : Fin (-wt).toNat => (dottedCounit Q i a β d).app M t) := by
   apply Prod.ext
-  · exact originalNegativeEquiv_mate Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt t
+  · exact resIndCommutatorNeg_mate Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt t
   · funext d
-    exact originalNegativeEquiv_dots Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt t d
+    exact resIndCommutatorNeg_dots Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt t d
 
 /-- The scalar-presentation comparison is natural for every module homomorphism. -/
 theorem feUnbase_natural {M M' : ModuleCat.{max u v w} S} (f : M ⟶ M') (t : (FEF).obj M) :
@@ -223,7 +223,7 @@ theorem feUnbase_natural {M M' : ModuleCat.{max u v w} S} (f : M ⟶ M') (t : (F
     BalancedTensor.extB fun _ _ => rfl
   exact DFunLike.congr_fun h t
 
-theorem originalPositiveEquiv_natural (hwt : 0 ≤ wt)
+theorem resIndCommutatorPos_natural (hwt : 0 ≤ wt)
     {M M' : ModuleCat.{max u v w} S} (f : M ⟶ M')
     (z : (FEF).obj M × (Fin (wt).toNat → M)) :
     (EFF).map f (Pos M hwt z) = Pos M' hwt ((FEF).map f z.1, fun d => f (z.2 d)) := by
@@ -235,7 +235,7 @@ theorem originalPositiveEquiv_natural (hwt : 0 ≤ wt)
     (feUnbase Q i a β M' ((FEF).map f z.1), fun d => f (z.2 d))
   rw [feUnbase_natural]
 
-theorem originalNegativeEquiv_natural (hwt : wt ≤ 0)
+theorem resIndCommutatorNeg_natural (hwt : wt ≤ 0)
     {M M' : ModuleCat.{max u v w} S} (f : M ⟶ M') (t : (FEF).obj M) :
     Neg M' hwt ((FEF).map f t) =
       ((EFF).map f (Neg M hwt t).1, fun d => f ((Neg M hwt t).2 d)) := by
@@ -244,20 +244,20 @@ theorem originalNegativeEquiv_natural (hwt : wt ≤ 0)
   rw [feUnbase_natural, PresentColour.negativeEquiv_natural]
   rfl
 
-theorem originalPositiveEquiv_symm_natural (hwt : 0 ≤ wt)
+theorem resIndCommutatorPos_symm_natural (hwt : 0 ≤ wt)
     {M M' : ModuleCat.{max u v w} S} (f : M ⟶ M') (t : (EFF).obj M) :
     (Pos M' hwt).symm ((EFF).map f t) =
       ((FEF).map f ((Pos M hwt).symm t).1, fun d => f (((Pos M hwt).symm t).2 d)) := by
   apply (Pos M' hwt).injective
-  rw [LinearEquiv.apply_symm_apply, ← originalPositiveEquiv_natural, LinearEquiv.apply_symm_apply]
+  rw [LinearEquiv.apply_symm_apply, ← resIndCommutatorPos_natural, LinearEquiv.apply_symm_apply]
 
-theorem originalNegativeEquiv_symm_natural (hwt : wt ≤ 0)
+theorem resIndCommutatorNeg_symm_natural (hwt : wt ≤ 0)
     {M M' : ModuleCat.{max u v w} S} (f : M ⟶ M')
     (z : (EFF).obj M × (Fin (-wt).toNat → M)) :
     (Neg M' hwt).symm ((EFF).map f z.1, fun d => f (z.2 d)) =
       (FEF).map f ((Neg M hwt).symm z) := by
   apply (Neg M' hwt).injective
-  rw [LinearEquiv.apply_symm_apply, originalNegativeEquiv_natural, LinearEquiv.apply_symm_apply]
+  rw [LinearEquiv.apply_symm_apply, resIndCommutatorNeg_natural, LinearEquiv.apply_symm_apply]
 
 /-- The inverse crossing column at nonnegative Kang–Kashiwara weight. -/
 def positiveInverseCrossing (hwt : 0 ≤ wt) :
@@ -266,7 +266,7 @@ def positiveInverseCrossing (hwt : 0 ≤ wt) :
   naturality M M' f := by
     ext t
     exact congrArg Prod.fst
-      (originalPositiveEquiv_symm_natural Q i a β hsym hQ ha RD Λ hΛ hdeg hwt f t)
+      (resIndCommutatorPos_symm_natural Q i a β hsym hQ ha RD Λ hΛ hdeg hwt f t)
 
 /-- The finite inverse rows; unused indices are zero. -/
 def positiveInverseDot (hwt : 0 ≤ wt) (d : ℕ) : EFF ⟶ 𝟭 (ModuleCat.{max u v w} S) := by
@@ -278,7 +278,7 @@ def positiveInverseDot (hwt : 0 ≤ wt) (d : ℕ) : EFF ⟶ 𝟭 (ModuleCat.{max
       naturality := fun M M' f => by
         ext t
         exact congrArg (fun z => z.2 ⟨d, hd⟩)
-          (originalPositiveEquiv_symm_natural Q i a β hsym hQ ha RD Λ hΛ hdeg hwt f t) }
+          (resIndCommutatorPos_symm_natural Q i a β hsym hQ ha RD Λ hΛ hdeg hwt f t) }
   else 0
 
 theorem positiveInverseDot_app (hwt : 0 ≤ wt) (d : ℕ) (hd : d < (wt).toNat)
@@ -288,11 +288,11 @@ theorem positiveInverseDot_app (hwt : 0 ≤ wt) (d : ℕ) (hd : d < (wt).toNat)
   simp only [positiveInverseDot, dite_eq_left hd]
   rfl
 
-theorem originalPositiveEquiv_single (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt)
+theorem resIndCommutatorPos_single (M : ModuleCat.{max u v w} S) (hwt : 0 ≤ wt)
     (d : Fin (wt).toNat) (m : M) :
     Pos M hwt (0, Pi.single d m) = (dottedUnit Q i a β₁ d).app M m := by
   classical
-  rw [originalPositiveEquiv_dots, Finset.sum_eq_single d]
+  rw [resIndCommutatorPos_dots, Finset.sum_eq_single d]
   · rw [Pi.single_eq_same]
   · intro b _ hb
     rw [Pi.single_eq_of_ne hb, map_zero]
@@ -309,7 +309,7 @@ private theorem positiveInverse_total (hwt : 0 ≤ wt) :
       ModuleCat.hom_comp, LinearMap.comp_apply, mixedMateNat_app]
     rw [← Fin.sum_univ_eq_sum_range]
     simp only [positiveInverseDot_app _ _ _ _ _ _ _ _ _ _ _ _ _ (Fin.isLt _)]
-    exact (originalPositiveEquiv_apply Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt
+    exact (resIndCommutatorPos_apply Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt
       ((Pos M hwt).symm t)).symm.trans ((Pos M hwt).apply_symm_apply t)
 
 private theorem positiveInverse_ff (hwt : 0 ≤ wt) :
@@ -321,7 +321,7 @@ private theorem positiveInverse_ff (hwt : 0 ≤ wt) :
     change ((Pos M hwt).symm ((mixedMateNat Q i a β).app M t)).1 = t
     rw [mixedMateNat_app]
     have h := (Pos M hwt).symm_apply_apply (t, 0)
-    rw [originalPositiveEquiv_mate] at h
+    rw [resIndCommutatorPos_mate] at h
     exact congrArg Prod.fst h
 
 private theorem positiveInverse_fg (hwt : 0 ≤ wt) :
@@ -335,7 +335,7 @@ private theorem positiveInverse_fg (hwt : 0 ≤ wt) :
       ((mixedMateNat Q i a β).app M t) = 0
     rw [positiveInverseDot_app _ _ _ _ _ _ _ _ _ _ _ _ _ hd, mixedMateNat_app]
     have h := (Pos M hwt).symm_apply_apply (t, 0)
-    rw [originalPositiveEquiv_mate] at h
+    rw [resIndCommutatorPos_mate] at h
     exact congrArg (fun z => z.2 ⟨d, hd⟩) h
 
 private theorem positiveInverse_gf (hwt : 0 ≤ wt) :
@@ -348,7 +348,7 @@ private theorem positiveInverse_gf (hwt : 0 ≤ wt) :
     change M at m
     change ((Pos M hwt).symm ((dottedUnit Q i a β₁ d).app M m)).1 = 0
     have h := (Pos M hwt).symm_apply_apply (0, Pi.single (⟨d, hd⟩ : Fin (wt).toNat) m)
-    rw [originalPositiveEquiv_single] at h
+    rw [resIndCommutatorPos_single] at h
     exact congrArg Prod.fst h
 
 private theorem positiveInverse_gg (hwt : 0 ≤ wt) :
@@ -361,7 +361,7 @@ private theorem positiveInverse_gg (hwt : 0 ≤ wt) :
     intro m
     change M at m
     have h := (Pos M hwt).symm_apply_apply (0, Pi.single (⟨d, hd⟩ : Fin (wt).toNat) m)
-    rw [originalPositiveEquiv_single] at h
+    rw [resIndCommutatorPos_single] at h
     have hh := congrArg (fun z => z.2 ⟨e, he⟩) h
     change (positiveInverseDot.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hwt e).app M
       ((dottedUnit Q i a β₁ d).app M m) = _
@@ -378,7 +378,7 @@ private theorem positiveInverse_gg (hwt : 0 ≤ wt) :
 
 /-- The actual finite-sum inverse, on the original functors and original dotted cups.
 This is the source nonpositive inversion, since source weight is minus KK weight. -/
-def actualSumInvFrom (hwt : 0 ≤ wt) :
+def finiteSumInvFrom (hwt : 0 ≤ wt) :
     SumInvFrom (mixedMateNat.{u,v,w} Q i a β) (dottedUnit Q i a β₁) (wt).toNat where
   f' := positiveInverseCrossing.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hwt
   g' := positiveInverseDot.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hwt
@@ -394,7 +394,7 @@ def negativeInverseCrossing (hwt : wt ≤ 0) :
   app M := ModuleCat.ofHom ((Neg M hwt).symm.toLinearMap.comp (LinearMap.inl S _ _))
   naturality M M' f := by
     ext t
-    have h := originalNegativeEquiv_symm_natural Q i a β hsym hQ ha RD Λ hΛ hdeg hwt f (t, 0)
+    have h := resIndCommutatorNeg_symm_natural Q i a β hsym hQ ha RD Λ hΛ hdeg hwt f (t, 0)
     change (Neg M' hwt).symm ((EFF).map f t, 0) = (FEF).map f ((Neg M hwt).symm (t, 0))
     have hz : (fun d : Fin (-wt).toNat => f ((0 : Fin (-wt).toNat → M) d)) = 0 := by
       funext d
@@ -412,7 +412,7 @@ def negativeInverseDot (hwt : wt ≤ 0) (d : ℕ) : 𝟭 (ModuleCat.{max u v w} 
       naturality := fun M M' f => by
         ext m
         change M at m
-        have h := originalNegativeEquiv_symm_natural Q i a β hsym hQ ha RD Λ hΛ hdeg hwt f
+        have h := resIndCommutatorNeg_symm_natural Q i a β hsym hQ ha RD Λ hΛ hdeg hwt f
           (0, Pi.single (⟨d, hd⟩ : Fin (-wt).toNat) m)
         have hs : (fun e => f ((Pi.single (⟨d, hd⟩ : Fin (-wt).toNat) m : Fin (-wt).toNat → M) e)) =
             Pi.single ⟨d, hd⟩ (f m) := by
@@ -430,7 +430,7 @@ theorem negativeInverseDot_app (hwt : wt ≤ 0) (d : ℕ) (hd : d < (-wt).toNat)
   simp only [negativeInverseDot, dite_eq_left hd]
   rfl
 
-theorem originalNegativeEquiv_symm_apply (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0)
+theorem resIndCommutatorNeg_symm_apply (M : ModuleCat.{max u v w} S) (hwt : wt ≤ 0)
     (z : (EFF).obj M × (Fin (-wt).toNat → M)) :
     (Neg M hwt).symm z =
       (negativeInverseCrossing.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hwt).app M z.1 +
@@ -460,10 +460,10 @@ private theorem negativeInverse_total (hwt : wt ≤ 0) :
     ModuleCat.hom_add, ModuleCat.hom_sum, LinearMap.add_apply, LinearMap.sum_apply,
     ModuleCat.hom_comp, LinearMap.comp_apply, mixedMateNat_app]
   rw [← Fin.sum_univ_eq_sum_range]
-  have h := originalNegativeEquiv_symm_apply Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt
+  have h := resIndCommutatorNeg_symm_apply Q i a β hsym hQ ha RD Λ hΛ hdeg M hwt
     (Neg M hwt t)
   rw [LinearEquiv.symm_apply_apply] at h
-  rw [originalNegativeEquiv_apply] at h
+  rw [resIndCommutatorNeg_apply] at h
   exact h.symm
 
 private theorem negativeInverse_ff (hwt : wt ≤ 0) :
@@ -473,7 +473,7 @@ private theorem negativeInverse_ff (hwt : wt ≤ 0) :
   apply LinearMap.ext
   intro t
   have h := (Neg M hwt).apply_symm_apply (t, 0)
-  rw [originalNegativeEquiv_apply] at h
+  rw [resIndCommutatorNeg_apply] at h
   exact congrArg Prod.fst h
 
 private theorem negativeInverse_fg (hwt : wt ≤ 0) :
@@ -485,7 +485,7 @@ private theorem negativeInverse_fg (hwt : wt ≤ 0) :
   apply LinearMap.ext
   intro t
   have h := (Neg M hwt).apply_symm_apply (t, 0)
-  rw [originalNegativeEquiv_apply] at h
+  rw [resIndCommutatorNeg_apply] at h
   exact congrArg (fun z => z.2 ⟨d, hd⟩) h
 
 private theorem negativeInverse_gf (hwt : wt ≤ 0) :
@@ -501,7 +501,7 @@ private theorem negativeInverse_gf (hwt : wt ≤ 0) :
     ((negativeInverseDot.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hwt d).app M m) = 0
   rw [negativeInverseDot_app _ _ _ _ _ _ _ _ _ _ _ _ _ hd, mixedMateNat_app]
   have h := (Neg M hwt).apply_symm_apply (0, Pi.single (⟨d, hd⟩ : Fin (-wt).toNat) m)
-  rw [originalNegativeEquiv_apply] at h
+  rw [resIndCommutatorNeg_apply] at h
   exact congrArg Prod.fst h
 
 private theorem negativeInverse_gg (hwt : wt ≤ 0) :
@@ -519,7 +519,7 @@ private theorem negativeInverse_gg (hwt : wt ≤ 0) :
     ((negativeInverseDot.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hwt d).app M m) = _
   rw [negativeInverseDot_app _ _ _ _ _ _ _ _ _ _ _ _ _ hd]
   have h := (Neg M hwt).apply_symm_apply (0, Pi.single (⟨d, hd⟩ : Fin (-wt).toNat) m)
-  rw [originalNegativeEquiv_apply] at h
+  rw [resIndCommutatorNeg_apply] at h
   have hh := congrArg (fun z => z.2 ⟨e, he⟩) h
   change (dottedCounit Q i a β e).app M _ = _ at hh
   rw [hh]
@@ -534,7 +534,7 @@ private theorem negativeInverse_gg (hwt : wt ≤ 0) :
       (fun h => hde (congrArg Fin.val h).symm) m
 
 /-- The source nonnegative inversion on the original functors, with all inverse equations. -/
-def actualSumInvTo (hwt : wt ≤ 0) :
+def finiteSumInvTo (hwt : wt ≤ 0) :
     SumInvTo (mixedMateNat.{u,v,w} Q i a β) (dottedCounit Q i a β) (-wt).toNat where
   f' := negativeInverseCrossing.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hwt
   g' := negativeInverseDot.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hwt
@@ -548,8 +548,8 @@ def actualSumInvTo (hwt : wt ≤ 0) :
 theorem inverseCrossing_zero_agree (hp : 0 ≤ wt) (hn : wt ≤ 0) :
     positiveInverseCrossing.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hp =
       negativeInverseCrossing Q i a β hsym hQ ha RD Λ hΛ hdeg hn := by
-  let p := actualSumInvFrom.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hp
-  let n := actualSumInvTo.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hn
+  let p := finiteSumInvFrom.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hp
+  let n := finiteSumInvTo.{u,v,w} Q i a β hsym hQ ha RD Λ hΛ hdeg hn
   change p.f' = n.f'
   calc
     p.f' = (n.f' ≫ mixedMateNat Q i a β) ≫ p.f' := by rw [n.ff, Category.id_comp]

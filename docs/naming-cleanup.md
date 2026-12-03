@@ -16,8 +16,9 @@ they go stale when a source is renumbered between versions.
    docstring.
 2. **Theorem numbers in module names.** 38 files, for example
    `WeightedKLR/RedStrands/Prop55*.lean` (Webster Prop 5.5), `Prop328*`, `Lemma39*`, `Thm317*`.
-3. **Process adjectives.** About 40 declarations containing "actual" or "original", for example
-   `actualRelativeDifferential`, `actualMate`, `originalMateEquiv_natural`.
+3. **Process adjectives.** Done on 2026-12-03: the 43 declarations containing "actual" or
+   "original" were renamed (for example `actualMate` → `bicatMate`,
+   `originalPositiveEquiv` → `resIndCommutatorPos`). New names must not reintroduce them.
 
 ## Procedure
 

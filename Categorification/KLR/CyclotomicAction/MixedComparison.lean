@@ -12,7 +12,7 @@ import Categorification.TwoRep.MateNat
 
 For `i ≠ j` the crossing `cross : F_i F_j ⟶ F_j F_i` of `CyclotomicAction` lands in modules over
 `R^Λ(γ + α_j + α_i)`, written with the weight `{i} + ({j} + γ)`. The library's blockwise mixed
-mate (`KLRAlgebra.AbsentColour.BicategoricalMixedMate.actualMate`) lands instead in modules over
+mate (`KLRAlgebra.AbsentColour.BicategoricalMixedMate.bicatMate`) lands instead in modules over
 `R^Λ({j} + ({i} + γ))`, transported along the weight isomorphism `κ`
 (`MixedMate.upperTransport`). This file identifies the two:
 
@@ -265,11 +265,11 @@ theorem mixedMate_isIso (hij : i ≠ j) (hsym : KLRSymm Q)
       (indResAdj Q a i (rfl : Si + γ = Si + γ)).counit) := by
   have hA : IsIso (mateNat (cyclotomicAdjunction.{u, v, w} Q i a (Sj + γ)).unit
       (crossingNat Q a γ i j) (cyclotomicAdjunction Q i a γ).counit) := by
-    have h3 : IsIso ((ObjectProperty.ι _).map (actualMate.{u, v, w} Q a γ i j)) :=
-      haveI := actualMate_isIso Q a γ i j hij hsym
+    have h3 : IsIso ((ObjectProperty.ι _).map (bicatMate.{u, v, w} Q a γ i j)) :=
+      haveI := bicatMate_isIso Q a γ i j hij hsym
       inferInstance
-    change IsIso (actualMate.{u, v, w} Q a γ i j).hom at h3
-    rw [actualMate, AdditiveCat.mate_hom] at h3
+    change IsIso (bicatMate.{u, v, w} Q a γ i j).hom at h3
+    rw [bicatMate, AdditiveCat.mate_hom] at h3
     exact h3
   let hN : ind.{u, v, w} Q a j h₄ ≅
       inductionFunctor Q j a (Si + γ) ⋙ MixedMate.upperTransport Q a γ i j :=

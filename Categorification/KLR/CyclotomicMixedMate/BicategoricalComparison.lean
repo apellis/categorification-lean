@@ -23,11 +23,11 @@ variable {I : Type u} [DecidableEq I] {k : Type v} [CommRing k]
   (γ : Multiset I) (i j : I)
 local notation "C" => CycKLR k Q a ((Singleton.singleton i : Multiset I) + γ)
 
-def actualMateNat : MixedNatIso.sourceFunctor.{u,v,w} Q a γ i j ⟶
-    MixedNatIso.targetFunctor Q a γ i j := (actualMate Q a γ i j).hom
+def bicatMateNat : MixedNatIso.sourceFunctor.{u,v,w} Q a γ i j ⟶
+    MixedNatIso.targetFunctor Q a γ i j := (bicatMate Q a γ i j).hom
 
-theorem actualMateNat_app (M : ModuleCat.{max u v w} C) :
-    ((actualMateNat Q a γ i j).app M).hom =
+theorem bicatMateNat_app (M : ModuleCat.{max u v w} C) :
+    ((bicatMateNat Q a γ i j).app M).hom =
       (mate Q a γ i j M).comp (MixedNatIso.sourceEquiv Q a γ i j M).toLinearMap := by
   have h := PrivateAdditiveMate.mate_app_homEquiv
     (L := ConcreteAdjunction.ind Q i a γ) (R := ConcreteAdjunction.res Q i a γ)

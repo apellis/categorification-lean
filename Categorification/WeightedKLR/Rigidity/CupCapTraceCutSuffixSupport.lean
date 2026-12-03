@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.KLR.MackeyIso
 import Categorification.KLR.MackeyBotCorner
+import Categorification.KLR.SeqSplit
 import Categorification.WeightedKLR.RedStrands.CutStandardMackeyLayer
 import Categorification.WeightedKLR.RedStrands.PartialStandardizationAction
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutMackeyPass
@@ -332,5 +333,59 @@ theorem cutMackeyLayerMap_suffixShuffle_unit (hQ : KLRSymm Q)
     · exact hsame.symm ▸ hx
     · exact congrArg (fun y : Filt (ν.card) => (Submodule.Quotient.mk y : Lay (ν.card)))
         (Subtype.ext hsame)
+
+omit [IsScalarTower k (cutFactorAlgebra Q Λ θ β) N] in
+private theorem cutLayer_mk_cast {n n' : ℕ} (hn : n = n')
+    {x y : CutStandard Q Λ θ β N} (hx : x ∈ Filt n) (hy : y ∈ Filt n')
+    (hxy : x = y) :
+    cast (congrArg (fun i => Lay i) hn) (Submodule.Quotient.mk ⟨x, hx⟩ : Lay n) =
+      (Submodule.Quotient.mk ⟨y, hy⟩ : Lay n') := by
+  subst n'
+  subst y
+  rfl
+
+/-- Read the cut suffix formula at the position of the loading split. In the
+trace comparison of Webster v3, Lemma 7.19, this position is `midPos`. -/
+theorem cutMackeyLayerMap_suffixShuffle_unit_at (hQ : KLRSymm Q)
+    (l : Seq (A + D)) (p : ℕ) (hp : p ≤ (A + D).card)
+    (q : MackeyQuad (Seq.prefixWt l p hp) (Seq.suffixWt l p hp) A D) (hβ : q.β = 0)
+    (w : List ℕ) (hw : ValidWord (Seq.suffixWt l p hp).card w)
+    (u : Shuffle (Seq.card_add' A D))
+    (hu : u.1 = (wordProd (A + D).card (shiftWord p w))⁻¹) (x : N)
+    (hx : act hQ (aff (e l * ψw (shiftWord p w))) (U x) ∈ Filt p) :
+    let ν := Seq.prefixWt l p hp
+    let i := Seq.prefixSeq l p hp
+    let j := Seq.suffixSeq l p hp
+    let x' : In := concatIdem (Q := S) (u.1 • l) • (show In from x)
+    let h₀ : q.β.card = 0 := by rw [hβ, Multiset.card_zero]
+    cast (congrArg (fun n => Lay n) (Seq.card_prefixWt l p hp))
+      (cutMackeyLayerMap Q Λ θ β N ν.card 0
+        (indMackeyLeftMap (Seq.prefixWt_add_suffixWt l p hp).symm In q h₀
+          (mackeySuffixTensor (Q := S) q i j w x'))) =
+      (Submodule.Quotient.mk ⟨_, hx⟩ : Lay p) := by
+  intro ν i j x' h₀
+  let h := (Seq.prefixWt_add_suffixWt l p hp).symm
+  have hs : seqCast h.symm (i.append j) = l := Seq.seqCast_append_prefixSeq_suffixSeq l p hp
+  have hn : ν.card = p := Seq.card_prefixWt l p hp
+  have hword :
+      (e (seqCast h.symm (i.append j)) * ψw (shiftWord ν.card w) : KLRAlgebra k S (A + D)) =
+        e l * ψw (shiftWord p w) := by
+    rw [hs, hn]
+  have hu' : u.1 = (wordProd (A + D).card (shiftWord ν.card w))⁻¹ := by
+    rw [hn]
+    exact hu
+  have hx' : act hQ (aff (e (seqCast h.symm (i.append j)) * ψw (shiftWord ν.card w)))
+      (U x) ∈ Filt (ν.card) := by
+    rw [hword, hn]
+    exact hx
+  have hcoef :
+      (concatIdem (Q := S) (u.1 • seqCast h.symm (i.append j)) • (show In from x) : In) = x' :=
+    congrArg (fun l' => concatIdem (Q := S) (u.1 • l') • (show In from x)) hs
+  have he := cutMackeyLayerMap_suffixShuffle_unit hQ h q hβ i j w hw u hu' x hx'
+  dsimp only at he
+  rw [hcoef] at he
+  refine (congrArg (cast (congrArg (fun n => Lay n) hn)) he).trans ?_
+  exact cutLayer_mk_cast hn hx' hx
+    (congrArg (fun z => act hQ (aff z) (U x)) hword)
 
 end Categorification.Stendhal

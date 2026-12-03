@@ -93,7 +93,9 @@ local notation "cutAffine" => affineToTensor Q (cutLabels j hj Λ) θ γ
 local notation "cutAct" => cutStandardAction Q (cutLabels j hj Λ) θ γ Y hQ
 local notation "top" => tensorOfKLR Q Λ (θ + γ)
 
-private theorem castCut_affine_ψw (w : List ℕ) :
+/-- Relabeling the affine cut diagram of a crossing word gives its original
+Stendhal diagram, as used in Webster v3, §7.3, proof of Lemma 7.19. -/
+theorem castCut_affine_ψw (w : List ℕ) :
     castCut (cutAffine (ψw w : KLRAlgebra k Sc (αC + δC))) = top (ψw w) := by
   induction w with
   | nil => simp only [ψw_nil, tensorOfKLR, map_one]

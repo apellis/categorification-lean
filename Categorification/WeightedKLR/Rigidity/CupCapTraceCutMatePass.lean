@@ -630,6 +630,80 @@ theorem mateTheta_leading_suffix_firstRed_pure_iff (g : G)
     hρ i hb hi y v).trans ?_
   rw [← hc]
 
+/-- For the supported cut shuffle in Webster v3, §7.3, proof of Lemma 7.19,
+the normalized Hom square is equivalent to the comparison of the plus passage
+with the pure cut Mackey class. The normalization scalar is the field value
+of `leadingTraceRescale`. The remaining diagrammatic input is the equality of
+these two classes, with the same coefficient on both sides. -/
+theorem mateTheta_leading_supportedShuffle_iff (g : G)
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (hsr : IsRedOrdered s)
+    (hs : PrefixInFirstBlock j hj θ s) (hr : j < ℓ)
+    (u : Shuffle (Seq.card_add' cutHeadWeight cutTailWeight)) (y : Dc) (v : L')
+    (hx : concatIdem (Q := stendhalQ Q (cutLabels j hj Λ)) (u.1 • cutLoading j hj θ γ s) •
+      (show CutInput Q (cutLabels j hj Λ) θ γ Rx from coef g y v) ≠ 0) :
+    let p := midPos j s
+    let d := (cutLeadingQuad j hj θ γ s hs).1.γ.card
+    let c := (leadingTraceRescale (j := j) (hj := hj) (θ := θ) hκ s : k)
+    let a := top (ψw (shufWord u).reverse)
+    let t := DG.TensorProductOver.tmul Dc (SC a y) g
+    let er := windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (redOrderedKLR k Q Λc ν₀)
+    ∃ (ρ : List ℕ) (i : Fin d → I),
+      IsReduced (Seq.suffixWt (cutLoading j hj θ γ s)
+        (midPos j s) (midPos_le_card_cut (j := j) s)).card (ρ ++ List.range' 0 d) ∧
+      u.1 = (wordProd (cutHeadWeight + cutTailWeight).card
+        (shiftWord p (ρ ++ List.range' 0 d)))⁻¹ ∧
+      (∏ b, Ring.inverse (cupScalar Q ν₀ (i b))) = c ∧
+      let z := plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ (normPass s (shiftWord p ρ) p d i)
+        (plusStandardUnit (N := Xw) hQ (coef g y v))
+      ((Πp (Θ t) ⟨s, hsr⟩ (toWindowCoef v)).val = c • (Πc (Δ t) ⟨s, hsr⟩ (toWindowCoef v)).val ↔
+        ((WTop s hsr) (Submodule.Quotient.mk
+          (EndCornerPart.mk (er z) (windowEndAt_redOrdered_idem Xw hQ s z)))).val =
+        c • cutResSuffixLayerValue (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj)
+          (θ := θ) (γ := γ) (ν₀ := ν₀) Xw ⟨s, hsr⟩ hs (ρ ++ List.range' 0 d) u
+          (show Rx from coef g y v)) := by
+  intro p d c a t er
+  let x : CutInput Q (cutLabels j hj Λ) θ γ Rx := coef g y v
+  have hδ : 0 < Multiset.card cutTailWeight := by
+    simp [stendhalWeight]
+    omega
+  have hn : (cutHeadWeight + cutTailWeight).card = m := by
+    rw [cutInputWeights_add]
+    simp [stendhalWeight, Nat.add_sub_of_le hj]
+  obtain ⟨ρ, _, hred, hρ, _, hu, hKLR⟩ :=
+    cutLoading_supportedShuffle_firstRedFactor Xw s hs hr hδ u x hx
+  obtain ⟨i, hb, hi, hp⟩ :=
+    cutLoading_supportedShuffle_firstRedColours Xw s hsr hs hδ ρ hred.validWord u hu x hx
+      (fun b => Ring.inverse (cupScalar Q ν₀ b))
+  have hc : (∏ b, Ring.inverse (cupScalar Q ν₀ (i b))) = c :=
+    hp.trans (leadingTraceRescale_val hκ s hs).symm
+  have hρ' (b : ℕ) (hb' : b ∈ shiftWord p ρ) : p < b ∧ b + 1 < m := by
+    rw [← hn]
+    exact hρ b hb'
+  have hshift : shiftWord p (ρ ++ List.range' 0 d) =
+      shiftWord p ρ ++ List.range' p d := by
+    simp only [shiftWord, List.map_append, List.map_add_range', Nat.add_zero]
+  have hlocal : firstRedSuffix s (shiftWord p ρ) d = ρ ++ List.range' 0 d := by
+    change List.map (· - p) (shiftWord p ρ) ++ List.range' 0 d = _
+    simp only [shiftWord, List.map_map, Function.comp_def, Nat.add_sub_cancel_left, List.map_id']
+  have hu' : u.1 = (wordProd (cutHeadWeight + cutTailWeight).card
+      (shiftWord p ρ ++ List.range' p d))⁻¹ :=
+    hu.trans (congrArg (fun w => (wordProd (cutHeadWeight + cutTailWeight).card w)⁻¹) hshift)
+  have ha : a = top (ψw (shiftWord p ρ ++ List.range' p d)) := by
+    change top (ψw (shufWord u).reverse) = _
+    rw [← castCut_affine_ψw (Λ := Λ) (hj := hj) (θ := θ) (γ := γ) (shufWord u).reverse,
+      hKLR, hshift, castCut_affine_ψw]
+  refine ⟨ρ, i, hred, hu, hc, ?_⟩
+  have hw : ValidWord (Seq.suffixWt (cutLoading j hj θ γ s)
+      (midPos j s) (midPos_le_card_cut (j := j) s)).card (firstRedSuffix s (shiftWord p ρ) d) := by
+    rw [hlocal]
+    exact hred.validWord
+  have h := mateTheta_leading_suffix_firstRed_pure_iff hQ L' hR hP hPL hκ X g s hsr hs
+    (shiftWord p ρ) d hρ' i hb hi hw u hu' y v
+  dsimp only at h
+  rw [← ha, hlocal] at h
+  rw [← hc]
+  exact h
+
 /-- Webster v3, §7.3, proof of Lemma 7.19. If the prefix cannot come from the
 first block, the leading cut corner vanishes. The normalized Hom square then
 commutes at this loading for every input and every scalar. -/

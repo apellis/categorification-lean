@@ -306,10 +306,8 @@ theorem mateTheta_suffix_firstRed (X : Type) [AddCommGroup X] [Module PF X]
   rw [kappaCut_apply]
   apply congrArg (TensorMate.postMap Spb g.toLin)
   apply congrArg (kappaRight j hj Q Λ Λc θ γ ν₀ hQ L')
-  refine (kPsi_kappaLeft_tmul_symm hQ L' hR hP hPL hκ
-    (capGen j hj Q Λ Λc (θ + γ) ν₀ s (midCPos j s) (toCapCoef v))
-    (top (ψw (ρ ++ List.range' p d)) • kCutUnit j hj Q Λ θ γ Dc hQ y)).trans ?_
-  exact kPsiLift_suffix_firstRed hQ L' hR hP hPL hκ s ρ d p hpos hρ i hb hi y v
+  exact (kPsi_kappaLeft_tmul_symm hQ L' hR hP hPL hκ _ _).trans
+    (kPsiLift_suffix_firstRed hQ L' hR hP hPL hκ s ρ d p hpos hρ i hb hi y v)
 
 section LeadingGenerators
 
@@ -457,8 +455,13 @@ theorem capHomPlusCut_mateTheta_identity (g : G)
   have h := (capHomPlusCut_mateTheta_suffix_firstRed hQ L' hR hP hPL hκ X g
     s hsr [] 0 (midPos j s) rfl (by simp) Fin.elim0 (fun a => Fin.elim0 a)
     (fun a => Fin.elim0 a) y v).2
-  simpa only [List.range'_zero, List.nil_append, normPass_identity, ← windowEndAt_eq,
-    windowEndAt_redOrdered_idem, e, u] using h
+  have hn : plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ
+      (normPass s [] (midPos j s) 0 (Fin.elim0 : Fin 0 → I)) u = e u :=
+    congrArg (fun z => plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ z u)
+      (normPass_identity s (midPos j s) Fin.elim0)
+  refine h.trans ?_
+  exact congrArg (fun t => (WTop s hsr) (Submodule.Quotient.mk t))
+    (EndCornerPart.ext ((congrArg e hn).trans (windowEndAt_redOrdered_idem Xw hQ s u)))
 
 
 set_option hygiene false in
@@ -521,23 +524,42 @@ theorem normPass_at_windowLoading (s : Seq (stendhalWeight ℓ (θ + γ)))
     rw [← mul_assoc, ← ψw_append, shiftWord_suffix_firstRed]
   have hScale : (P (normPass s (shiftWord p ρ) p d i)) u =
       c • P (mkp (botp (E s * (ψw σ * ψw τ)))) u := by
-    change P (mkp (botp (c • (E s * ψw (List.map (· + windowWidth) (shiftWord p ρ)) *
-      (ψw (List.range' (p + windowWidth) d) * ψw τ))))) u = _
-    rw [mul_assoc (E s), hWord, map_smul, map_smul, map_smul, LinearMap.smul_apply]
-  rw [hScale, map_smul, windowEndAt_eq, windowHomAt_apply, insertMap_e]
-  congr 1
-  change P (mkp (botp (e l))) (P (mkp (botp (E s * (ψw σ * ψw τ)))) u) = _
-  rw [← Module.End.mul_apply, ← map_mul P, ← map_mul mkp, ← map_mul botp, ← mul_assoc, hE]
+    have h1 : (c • (E s * ψw (List.map (· + windowWidth) (shiftWord p ρ)) *
+        (ψw (List.range' (p + windowWidth) d) * ψw τ)) : Rp) = c • (E s * (ψw σ * ψw τ)) :=
+      congrArg (c • ·) ((mul_assoc _ _ _).trans (congrArg (E s * ·) hWord))
+    refine (congrArg (fun z => P (mkp (botp z)) u) h1).trans ?_
+    have e1 := (botp).toLinearMap.map_smul c (E s * (ψw σ * ψw τ))
+    have e2 := (mkp).toLinearMap.map_smul c (botp (E s * (ψw σ * ψw τ)))
+    have e3 := P.toLinearMap.map_smul c (mkp (botp (E s * (ψw σ * ψw τ))))
+    exact (congrArg (fun z => P (mkp z) u) e1).trans
+      ((congrArg (fun z => P z u) e2).trans (LinearMap.congr_fun e3 u))
   have hc_e : windowAffineCast j hj Q Λ Λc θ γ ν₀ (e l) = e (windowLoading j hj θ γ ν₀ s w) := by
     rw [← windowAffine_e (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
       (θ := θ) (γ := γ) (ν₀ := ν₀) s w, windowAffine_eq_cast, insertMap_e]
   have hc_word (L : List ℕ) :
       windowAffineCast j hj Q Λ Λc θ γ ν₀ (ψw L) = ψw L := by
     induction L with
-    | nil => rw [ψw_nil, map_one]
+    | nil => rw [ψw_nil, map_one, ψw_nil]
     | cons q L ih => rw [ψw_cons, map_mul, windowAffineCast_ψ, ih, ψw_cons]
-  rw [plusActionCast_affineCast, map_mul (windowAffineCast j hj Q Λ Λc θ γ ν₀),
-    map_mul (windowAffineCast j hj Q Λ Λc θ γ ν₀), hc_e, hc_word, hc_word, mul_assoc]
+  have hcast : windowAffineCast j hj Q Λ Λc θ γ ν₀ (e l * (ψw σ * ψw τ)) =
+      e (windowLoading j hj θ γ ν₀ s w) * ψw σ * ψw τ := by
+    rw [map_mul, map_mul, hc_e, hc_word, hc_word, mul_assoc]
+  have hW : windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (e w) = P (mkp (botp (e l))) :=
+    congrArg (fun z => P (tensorOfKLR Q (plusLabels Λ Λc j hj) ((θ + γ) + ν₀) z))
+      (insertMap_e (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc) s (midPos_le j s) w)
+  have hprod : (e l : Rp) * (E s * (ψw σ * ψw τ)) = e l * (ψw σ * ψw τ) := by
+    rw [← mul_assoc, hE]
+  refine (congrArg (windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (e w)) hScale).trans ?_
+  refine ((windowEndAt j hj Q Λ Λc θ γ ν₀ Xw hQ s (e w)).map_smul c _).trans ?_
+  refine congrArg (c • ·) ?_
+  refine (LinearMap.congr_fun hW _).trans ?_
+  refine (LinearMap.congr_fun (map_mul P _ _) u).symm.trans ?_
+  refine (congrArg (fun z => P z u) (map_mul mkp _ _).symm).trans ?_
+  refine (congrArg (fun z => P (mkp z) u) (map_mul botp _ _).symm).trans ?_
+  refine (congrArg (fun z => P (mkp (botp z)) u) hprod).trans ?_
+  refine (LinearMap.congr_fun (plusActionCast_affineCast hQ X (e l * (ψw σ * ψw τ))) u).trans ?_
+  exact congrArg (fun z => cutStandardAction Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp hQ
+    (affineToTensor Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) z) u) hcast
 
 /-- Webster v3, Lemma 7.19, trace half. The normalized Hom square on a generator
 is equivalent to comparing two explicit classes in the cut Mackey layer, with

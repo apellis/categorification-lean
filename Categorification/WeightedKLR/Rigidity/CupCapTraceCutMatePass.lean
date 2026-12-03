@@ -851,40 +851,40 @@ private theorem windowTopCut_fullPrefix_unit_proj (s : Seq (stendhalWeight ℓ (
   let ep : EndCornerPart (WE s) er (windowEndAt_comm Xw hQ s)
       (windowEndAt_one_mul Xw hQ s) :=
     EndCornerPart.mk (er up) (windowEndAt_redOrdered_idem Xw hQ s up)
-  have hproj := plusWindowTopCutEquiv_mk_proj Xw hQ s hs hsc hsp hsr w ep
-  dsimp only at hproj hblock
-  rw [windowCommonCornerEquiv_of_prefixInFirstBlock Xw hQ s hs h hsc hsp w.1 hsr w.2] at hproj
+  have hproj := plusWindowTopCutEquiv_mk_proj (ν₀ := ν₀) Xw hQ s hs hsc hsp hsr w ep
+  have hEq := windowCommonCornerEquiv_of_prefixInFirstBlock Xw hQ s hs h hsc hsp w.1 hsr w.2
   have hN := card_windowPrefixWt (ν₀ := ν₀) (hj := hj) s
   have hC := Seq.card_prefixWt (cutLoading j hj θ γ s) (midPos j s + 0) (midPos_le_card_cut s)
   let uc := CutUnit x
   have hp' : up ∈ cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
-      (midPos j s + windowWidth) windowWidth := by
-    rw [hN]
-    exact hp
-  have hc' : uc ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx (midPos j s) 0 := by
-    change uc ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx (midPos j s + 0) 0
-    rw [← hC]
-    exact hc
+      (midPos j s + windowWidth) windowWidth :=
+    (congrArg (fun n => up ∈ cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp n
+      windowWidth) hN).mpr hp
+  have hc' : uc ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx (midPos j s) 0 :=
+    (congrArg (fun n => uc ∈ cutMackeyFilt Q (cutLabels j hj Λ) θ γ Rx n 0) hC).mp hc
   let bp := cutLayerIndexCast Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) PlusBlocks hN windowWidth
   let bc := cutLayerIndexCast Q (cutLabels j hj Λ) θ γ Rx hC 0
-  have hplus : bp.symm (Submodule.Quotient.mk ⟨up, hp⟩) = Submodule.Quotient.mk ⟨up, hp'⟩ := by
-    apply bp.injective
-    rw [LinearEquiv.apply_symm_apply]
-    exact (cutLayerIndexCast_mk hN up hp' hp).symm
+  have hplus : bp.symm (Submodule.Quotient.mk ⟨up, hp⟩) = Submodule.Quotient.mk ⟨up, hp'⟩ :=
+    bp.symm_apply_eq.mpr (cutLayerIndexCast_mk hN up hp' hp).symm
   have hcut : bc (Submodule.Quotient.mk ⟨uc, hc⟩) = Submodule.Quotient.mk ⟨uc, hc'⟩ :=
     cutLayerIndexCast_mk hC uc hc hc'
   have hred : (e w.1 : KLRAlgebra k (stendhalQ Q Λc) (stendhalWeight 2 ν₀)) *
       redOrderedKLR k Q Λc ν₀ = e w.1 := by
     change (e w.1 : KLRAlgebra k (stendhalQ Q Λc) _) * KLRAlgebra.eSum _
       (Finset.univ.filter fun z => IsRedOrdered z) = _
-    rw [e_mul_eSum, if_pos (Finset.mem_filter.mpr ⟨Finset.mem_univ _, w.2⟩)]
+    rw [e_mul_eSum]
+    exact ite_eq_left (Finset.mem_filter.mpr ⟨Finset.mem_univ _, w.2⟩)
+  have hact : WL s (redOrderedKLR k Q Λc ν₀) (Submodule.Quotient.mk ⟨up, hp'⟩) =
+      Submodule.Quotient.mk ⟨ep.val, plusWindowCornerFilt_top Xw hQ hsp s hs ep⟩ := rfl
   have hclass : Submodule.Quotient.mk ⟨ep.val, plusWindowCornerFilt_top Xw hQ hsp s hs ep⟩ =
-      WL s (redOrderedKLR k Q Λc ν₀) (bp.symm (Submodule.Quotient.mk ⟨up, hp⟩)) := by
-    rw [hplus] <;> rfl
+      WL s (redOrderedKLR k Q Λc ν₀) (bp.symm (Submodule.Quotient.mk ⟨up, hp⟩)) :=
+    hact.symm.trans (congrArg (WL s (redOrderedKLR k Q Λc ν₀)) hplus.symm)
   have hwindow : WL s (e w.1)
       (Submodule.Quotient.mk ⟨ep.val, plusWindowCornerFilt_top Xw hQ hsp s hs ep⟩) =
-      WL s (e w.1) (bp.symm (Submodule.Quotient.mk ⟨up, hp⟩)) := by
-    rw [hclass, windowLayerAct_mul, hred]
+      WL s (e w.1) (bp.symm (Submodule.Quotient.mk ⟨up, hp⟩)) :=
+    (congrArg (WL s (e w.1)) hclass).trans
+      ((windowLayerAct_mul Xw hQ s (e w.1) (redOrderedKLR k Q Λc ν₀) windowWidth _).trans
+        (congrArg (fun g => WL s g (bp.symm (Submodule.Quotient.mk ⟨up, hp⟩))) hred))
   let p : LinearMap.range (WL s (e w.1)) :=
     ⟨_, LinearMap.mem_range_self _
       (Submodule.Quotient.mk ⟨ep.val, plusWindowCornerFilt_top Xw hQ hsp s hs ep⟩)⟩
@@ -893,7 +893,7 @@ private theorem windowTopCut_fullPrefix_unit_proj (s : Seq (stendhalWeight ℓ (
   have hcoord := congrArg
     (fun z => (windowCommonCornerEquivOfBlock Xw hQ s hs h hsc hsp w.1 hsr w.2 z).1)
     (show p = p' from Subtype.ext hwindow)
-  refine hproj.trans (hcoord.trans (hblock.trans ?_))
+  refine hproj.trans ((congrArg (fun φ => (φ p).1) hEq).trans (hcoord.trans (hblock.trans ?_)))
   change WindowProj s w.1 (bc (Submodule.Quotient.mk ⟨uc, hc⟩)) = _
   rw [hcut]
   let cl := cutLayerAct (Λ := cutLabels j hj Λ) hQ (N := Rx)

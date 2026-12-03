@@ -166,6 +166,23 @@ theorem sum_dualBasis_dual (ψ : RightDualModule B M) :
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [smul_apply, op_unop, map_smul, smul_eq_mul]
 
+private noncomputable def ofDualBasisCoefficients :
+    (Fin (dualRank B M) → B) →ₗ[B] RightDualModule B M where
+  toFun c := ∑ i, c i • dualBasisCoord B M i
+  map_add' c c' := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun i _ => add_smul _ _ _
+  map_smul' b c := by
+    rw [Finset.smul_sum]
+    exact Finset.sum_congr rfl fun i _ => mul_smul _ _ _
+
+/-- The dual of a finitely generated projective right module is finitely generated
+as a left module. In Webster v3, Lemma 7.19, this applies to the outer source
+factor of the exterior Ext computation. -/
+instance finite : Module.Finite B (RightDualModule B M) :=
+  Module.Finite.of_surjective (ofDualBasisCoefficients B M)
+    (fun ψ => ⟨fun i => unop (ψ (dualBasisVec B M i)), sum_dualBasis_dual B M ψ⟩)
+
 /-- **The dual of a finitely generated projective right module is a projective left module.** -/
 instance projective : Module.Projective B (RightDualModule B M) := by
   let s : RightDualModule B M →ₗ[B] (Fin (dualRank B M) → B) :=
@@ -176,15 +193,8 @@ instance projective : Module.Projective B (RightDualModule B M) := by
       map_smul' := fun b ψ => funext fun i => by
         rw [smul_apply, unop_mul, unop_op]
         rfl }
-  let π : (Fin (dualRank B M) → B) →ₗ[B] RightDualModule B M :=
-    { toFun := fun c => ∑ i, c i • dualBasisCoord B M i
-      map_add' := fun c c' => by
-        rw [← Finset.sum_add_distrib]
-        exact Finset.sum_congr rfl fun i _ => add_smul _ _ _
-      map_smul' := fun b c => by
-        rw [Finset.smul_sum]
-        exact Finset.sum_congr rfl fun i _ => mul_smul _ _ _ }
-  exact Module.Projective.of_split s π (LinearMap.ext fun ψ => sum_dualBasis_dual B M ψ)
+  exact Module.Projective.of_split s (ofDualBasisCoefficients B M)
+    (LinearMap.ext fun ψ => sum_dualBasis_dual B M ψ)
 
 end DualBasis
 

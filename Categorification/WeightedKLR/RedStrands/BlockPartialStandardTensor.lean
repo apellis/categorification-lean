@@ -260,6 +260,14 @@ private def returnTensorMap {X Y : Type*} [AddCommGroup X] [Module Uᵐᵒᵖ X]
       TensorProductOver.addHom_ext fun _ _ => rfl
     exact DFunLike.congr_fun h x
 
+private theorem returnTensorMap_exact
+    {X Y Z : Type*} [AddCommGroup X] [Module Uᵐᵒᵖ X]
+    [AddCommGroup Y] [Module Uᵐᵒᵖ Y] [AddCommGroup Z] [Module Uᵐᵒᵖ Z]
+    (f : X →ₗ[Uᵐᵒᵖ] Y) (g : Y →ₗ[Uᵐᵒᵖ] Z) (h : Function.Exact f g)
+    (hg : Function.Surjective g) :
+    Function.Exact (returnTensorMap Q Λ t κ f) (returnTensorMap Q Λ t κ g) :=
+  TensorProductOver.exact_map_id_of_surjective (M := Rev) f g h hg
+
 /-- Apply the ordinary return braid to the retained-boundary quotient of the first
 braid column. Webster v3, §7.3, proof of Lemma 7.19, trace half, double-braid presentation. -/
 def returnBraidCutMk : RT Column →ₗ[Tᵐᵒᵖ] RT CutQuot :=
@@ -287,11 +295,10 @@ This is the ordinary tensor sequence at the return crossing in the double-braid
 presentation of Webster v3, Lemma 7.19. -/
 theorem returnBraidCutMk_exact :
     Function.Exact (returnBraidCutHigherMap Q Λ t a b κ) (returnBraidCutMk Q Λ t a b κ) := by
-  change Function.Exact
-    (TensorProductOver.map (LinearMap.id : Rev →ₗ[Uᵐᵒᵖᵐᵒᵖ] Rev) (Upper).subtype)
-    (TensorProductOver.map (LinearMap.id : Rev →ₗ[Uᵐᵒᵖᵐᵒᵖ] Rev) (braidCutMk Q Λ t a b κ))
-  exact TensorProductOver.exact_map_id_of_surjective (M := Rev) (Upper).subtype
-    (braidCutMk Q Λ t a b κ) (LinearMap.exact_subtype_mkQ Upper) (braidCutMk_surjective Q Λ t a b κ)
+  simpa only [returnBraidCutHigherMap, returnBraidCutMk] using
+    returnTensorMap_exact Q Λ t κ (X := ↥Upper) (Y := Column) (Z := CutQuot)
+      (Upper).subtype (braidCutMk Q Λ t a b κ)
+      (LinearMap.exact_subtype_mkQ Upper) (braidCutMk_surjective Q Λ t a b κ)
 
 universe w
 

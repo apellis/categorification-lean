@@ -99,6 +99,45 @@ theorem returnBraidCut_blackPass_slide (j : ℕ) (hj : j + 2 < m)
       _ = _ := by rw [hD, ← mul_assoc (E κ * A * E κ) D, mul_assoc (E κ * A) (E κ) D, hD]
   rw [hc, TensorProductOver.op_smul_tmul]
 
+/-- The intermediate corner crossing when the black strand starts on the right of the red
+pair. The two order projectors are those of the swapped intermediate row. -/
+def returnBlackPassFromRightCorner (j : ℕ) : U :=
+  ⟨E κ * F (ψ j * ψ (j + 1)) * E κ, F (ψ j * ψ (j + 1)), rfl⟩
+
+/-- The red/red/black orientation of the black pass in Webster v3, Lemma 6.9 and the proof
+of Lemma 7.19. Sliding the two black/red crossings through the seam leaves the crossing
+at `j` in the return coefficient. -/
+theorem returnBraidCut_blackPassFromRight_slide (j : ℕ) (hj : j + 2 < m)
+    (s : Seq μ) (hκ : redWord (sadj m j • s) = κ)
+    (hne : s.lbl ⟨j, by omega⟩ ≠ s.lbl ⟨j + 2, hj⟩)
+    (x : CutQuot) :
+    TensorProductOver.tmul Uᵐᵒᵖ
+        (returnCornerCut Q Λ t κ (F (ψ (j + 1) * ψ j * ψ (j + 1) * e s))) x =
+      TensorProductOver.tmul Uᵐᵒᵖ
+        (returnCornerCut Q Λ t κ (F (ψ j * e s)))
+        (op (returnBlackPassFromRightCorner Q Λ (ν := ν) κ j) • x) := by
+  have hbraid := KLRAlgebra.braid (k := k) (Q := stendhalQ Q Λ) j hj s
+  rw [ite_eq_right (fun hs => hne hs.1), sub_mul, sub_eq_zero] at hbraid
+  let A := F (ψ j * ψ (j + 1))
+  let D := F (ψ j * e s)
+  have hD : E κ * D = D := by
+    have h : redIdem k Q Λ κ * (ψ j * e s) = (ψ j * e s : R) := by
+      rw [ψ_mul_e, ← mul_assoc, redIdem_mul_e, ite_eq_left hκ]
+    exact (map_mul F _ _).symm.trans (congrArg F h)
+  have hv : F (ψ (j + 1) * ψ j * ψ (j + 1) * e s) = A * D := by
+    rw [← hbraid]
+    change F ((ψ j * ψ (j + 1) * ψ j) * e s) = F (ψ j * ψ (j + 1)) * F (ψ j * e s)
+    rw [mul_assoc (ψ j * ψ (j + 1)), map_mul]
+  have hc : returnCornerCut Q Λ t κ (F (ψ (j + 1) * ψ j * ψ (j + 1) * e s)) =
+      op (op (returnBlackPassFromRightCorner Q Λ (ν := ν) κ j)) • returnCornerCut Q Λ t κ D := by
+    apply Subtype.ext
+    change E κ * F (ψ (j + 1) * ψ j * ψ (j + 1) * e s) * E (redWord t) =
+      (E κ * A * E κ) * (E κ * D * E (redWord t))
+    calc
+      _ = (E κ * A) * D * E (redWord t) := by rw [hv, mul_assoc (E κ) A D]
+      _ = _ := by rw [hD, ← mul_assoc (E κ * A * E κ) D, mul_assoc (E κ * A) (E κ) D, hD]
+  rw [hc, TensorProductOver.op_smul_tmul]
+
 end BlackPass
 
 /-- A return diagram through a strictly higher intermediate loading gives zero in the

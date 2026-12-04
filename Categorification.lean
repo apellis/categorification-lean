@@ -98,6 +98,7 @@ import Categorification.Algebra.DerivedTensorDegreeZero
 import Categorification.Algebra.ExactDerivedTensor
 import Categorification.Algebra.IdempotentQuotientLayer
 import Categorification.Algebra.IdempotentQuotientLayerCorner
+import Categorification.Algebra.IndependentImages
 import Categorification.Algebra.InductionAlongAdjunction
 import Categorification.Algebra.InductionAlongConjugate
 import Categorification.Algebra.InductionAlongDerived
@@ -3845,6 +3846,7 @@ import Categorification.Algebra.EndCornerPartOrthSum
 import Categorification.Algebra.OrthogonalIdempotentRangeNatural
 import Categorification.Algebra.RightOrthogonalExtension
 import Categorification.Algebra.RightOrthogonalPullback
+import Categorification.Algebra.RightOrthogonalKerKilled
 import Categorification.WeightedKLR.Rigidity.GradedStandardResolutionTerms
 import Categorification.WeightedKLR.Rigidity.BlocksStandardAssocUnit
 import Categorification.WeightedKLR.Rigidity.BlocksStandardIterUnit

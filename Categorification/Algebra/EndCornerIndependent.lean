@@ -12,7 +12,7 @@ Used for Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half: the
 head-strand layer under the window idempotent splits over Mackey data and suffix loadings.
 
 Let `B i` be an independent family of `k`-submodules of `V`, each preserved by every `ψ(g)` and
-by the idempotent `ε`, and spanning `V`. Then the corner pieces `B i ∩ ε V` are independent
+by the idempotent `ε`, whose sum contains `ε V`. Then the corner pieces `B i ∩ ε V` are independent
 `R`-submodules of the corner `ε V` (`iSupIndep_endCornerSub`) and span it
 (`iSup_endCornerSub_eq_top`).
 -/
@@ -50,13 +50,14 @@ theorem iSupIndep_endCornerSub (hind : iSupIndep B) :
   exact EndCornerPart.ext (Submodule.disjoint_def.1 (hind i) _ h0 h1)
 
 include hB in
-/-- **The corner pieces of a spanning family stable under the idempotent span the corner.** -/
+/-- **The corner pieces of a family stable under the idempotent and containing its image span
+the corner.** -/
 theorem iSup_endCornerSub_eq_top (hidem : ε * ε = ε) (hε : ∀ i, ∀ v ∈ B i, ε v ∈ B i)
-    (htop : ⨆ i, B i = ⊤) :
+    (hεB : ∀ v, ε v ∈ ⨆ i, B i) :
     ⨆ i, endCornerSub ψ ε hcomm hone (B i) (hB i) = ⊤ := by
   have hεε : ∀ v, ε (ε v) = ε v := fun v => by rw [← Module.End.mul_apply, hidem]
   refine eq_top_iff.2 fun x _ => ?_
-  have hv : x.val ∈ ⨆ i, B i := htop ▸ Submodule.mem_top
+  have hv : x.val ∈ ⨆ i, B i := x.prop ▸ hεB x.val
   have key : ∀ v ∈ ⨆ i, B i, (EndCornerPart.mk (ε v) (hεε v) : EndCornerPart ψ ε hcomm hone) ∈
       ⨆ i, endCornerSub ψ ε hcomm hone (B i) (hB i) := by
     intro v hv

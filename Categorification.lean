@@ -3862,6 +3862,7 @@ import Categorification.WeightedKLR.Rigidity.PlusOuterTensorUnit
 import Categorification.WeightedKLR.Rigidity.SingCutEquivUnit
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerStendhalAction
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomSplit
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomAdd
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutDualCoefficient
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutExchange
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutNaturalCorner

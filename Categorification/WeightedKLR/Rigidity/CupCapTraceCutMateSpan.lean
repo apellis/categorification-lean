@@ -3,6 +3,7 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.CupCapTraceCutMateSuffix
+import Categorification.WeightedKLR.Rigidity.CupCapTraceCutCapHomAdd
 
 /-!
 # The normalized trace square on every input
@@ -191,6 +192,17 @@ local notation "capG" s:max v:max =>
 set_option hygiene false in
 local notation "tm" n:max g:max => DG.TensorProductOver.tmul Dc ((κS).symm n) g
 
+/- The same instance path for the semiring of the plus factor algebra as in
+`CupCapTraceCutMatePass` (the ring structure, rather than the algebra one), so that the types
+of its statements unify with the Hom mate without unfolding the Stendhal quotient. -/
+private abbrev plusFactorNonAssocSemiring : NonAssocSemiring PF := Semiring.toNonAssocSemiring
+
+attribute [local instance high] plusFactorNonAssocSemiring
+
+private abbrev plusFactorSemiring : Semiring PF := Ring.toSemiring
+
+attribute [local instance high] plusFactorSemiring
+
 omit [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L'] in
 private theorem midKLRAct_ψw_tmul (σ : List ℕ) (Z : Rp) (v : Lc) :
     midKLRAct hR (ψw σ) (Ind.tmul (midGen j hj Q Λ Λc (θ + γ) ν₀ (botp Z)) v) =
@@ -220,7 +232,7 @@ theorem kPsiLift_ψw_kCutUnit_capGen (s : Seq (stendhalWeight ℓ (θ + γ))) (�
     (y : Dc) (v : L') :
     ∃ a : Tp, kPsiLift Dc hQ hR hP hPL hκ (top (ψw σ) • kCutUnit j hj Q Λ θ γ Dc hQ y)
         (capG s v) = a • U y v := by
-  refine ⟨_, ?_⟩
+  refine ⟨mkp (botp (hflip ((σ.reverse.map C).prod * E s))), ?_⟩
   rw [kPsiLift_smul]
   change cutStandardLift Q (cutLabels j hj Λ) θ γ (kCapFamily Dc hQ hR hP hPL hκ)
     (isCutInputHom_kCapFamily Dc hQ hR hP hPL hκ)
@@ -263,7 +275,7 @@ omit [IsScalarTower k (TensorProductAlgebra k Q Λc ν₀) L'] in
 private theorem op_top_e_smul_capGen (s : Seq (stendhalWeight ℓ (θ + γ))) (v : L') :
     (op (top (e s)) • capG s v : Kσ) = capG s v :=
   (op_e_smul_capGen (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc) (ν₀ := ν₀) s s
-    (midCPos j s) (toCapCoef v)).trans (if_pos rfl)
+    (midCPos j s) (toCapCoef v)).trans (ite_eq_left rfl)
 
 /-- Webster v3, §7.3, proof of Lemma 7.19, trace half. The plus side of the Hom square at
 a loading `s` sees the `S`-factor only through `e(s)`. -/
@@ -271,21 +283,10 @@ theorem capHomPlusCut_mateTheta_e_smul (g : G) (n : KD) (s : Seq (stendhalWeight
     (hsr : IsRedOrdered s) (v : L') :
     Πp (Θ (tm (top (e s) • n) g)) ⟨s, hsr⟩ (toWindowCoef v) =
       Πp (Θ (tm n g)) ⟨s, hsr⟩ (toWindowCoef v) := by
-  let f₁ := Θ (tm (top (e s) • n) g)
-  let f₂ := Θ (tm n g)
-  have hcap : f₁ (capG s v) = f₂ (capG s v) := by
-    refine (mateTheta_tmul_symm_apply hQ L' hR hP hPL hκ X g _ _).trans ?_
-    refine Eq.trans ?_ (mateTheta_tmul_symm_apply hQ L' hR hP hPL hκ X g _ _).symm
-    rw [kPsiLift_smul, op_top_e_smul_capGen L']
-  have hx : capHomPlusPiEquiv hQ L' hR hP hPL hκ X f₁ s (toWindowCoef v) =
-      capHomPlusPiEquiv hQ L' hR hP hPL hκ X f₂ s (toWindowCoef v) :=
-    EndCornerPart.ext ((capHomPlusPiEquiv_capGen hQ L' hR hP hPL hκ X f₁ s v).trans
-      ((congrArg (PTE X) hcap).trans (capHomPlusPiEquiv_capGen hQ L' hR hP hPL hκ X f₂ s v).symm))
-  change (WTop s hsr) (Submodule.Quotient.mk
-      (capHomPlusPiEquiv hQ L' hR hP hPL hκ X f₁ s (toWindowCoef v))) =
-    (WTop s hsr) (Submodule.Quotient.mk
-      (capHomPlusPiEquiv hQ L' hR hP hPL hκ X f₂ s (toWindowCoef v)))
-  rw [hx]
+  refine capHomPlusCut_mateTheta_eq_of_capGen hQ L' hR hP hPL hκ X _ _ s hsr v ?_
+  refine (mateTheta_tmul_symm_apply hQ L' hR hP hPL hκ X g _ _).trans ?_
+  refine Eq.trans ?_ (mateTheta_tmul_symm_apply hQ L' hR hP hPL hκ X g _ _).symm
+  rw [kPsiLift_smul, op_top_e_smul_capGen L']
 
 /-- The cut side of the Hom square at a loading is the cut projection of the image of
 the `S`-factor under the map induced by `y ↦ y • g(1 ⊠ v)`. -/
@@ -307,7 +308,8 @@ theorem cutResProj_top_e_smul (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // Is
       (kCutStdAction j hj Q Λ θ γ Rx hQ (top (e s.1)) x) =
     cutLoadingProj (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ) (γ := γ)
       (ν₀ := ν₀) Xw hQ s.1 s.2 x
-  rw [kCutStdAction_e, cutLoadingProj_apply, cutLoadingProj_apply]
+  refine (congrArg (cutLoadingProj (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ)
+    (γ := γ) (ν₀ := ν₀) Xw hQ s.1 s.2) (LinearMap.congr_fun (kCutStdAction_e Rx hQ s.1) x)).trans ?_
   exact congrArg Submodule.Quotient.mk (Subtype.ext (cutLoadingAct_idem (Q := Q) (Λ := Λ)
     (Λc := Λc) (j := j) (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ s.1 x))
 
@@ -317,22 +319,29 @@ theorem cutResLoadingHomEquiv_e_smul (g : G) (n : KD)
     (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s}) (v : L') :
     (Πc (Δ (tm (top (e s.1) • n) g)) s (toWindowCoef v)).val =
       (Πc (Δ (tm n g)) s (toWindowCoef v)).val := by
-  rw [cutResLoadingHomEquiv_tmul_symm, cutResLoadingHomEquiv_tmul_symm, map_smul, map_smul]
-  exact cutResProj_top_e_smul hQ X s _
+  refine (cutResLoadingHomEquiv_tmul_symm hQ L' X g _ s v).trans
+    (Eq.trans ?_ (cutResLoadingHomEquiv_tmul_symm hQ L' X g n s v).symm)
+  let φ := ((kappaSFunctor j hj Q Λ θ γ hQ).map (rmul (ModuleCat.of Dc Rx)
+    (kbUnitEval (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ) (γ := γ)
+      (ν₀ := ν₀) L' X g v))).hom
+  let y : KCutStd j hj Q Λ θ γ Rx hQ := φ ((κS).symm n)
+  have hy : φ ((κS).symm (top (e s.1) • n)) = top (e s.1) • y :=
+    (congrArg φ (LinearEquiv.map_smul (κS).symm _ n)).trans (LinearMap.map_smul φ _ _)
+  exact (congrArg (fun z => CutProj s z) hy).trans (cutResProj_top_e_smul hQ X s y)
 
-theorem capHomPlusCut_add (f₁ f₂ : Kσ →ₗ[Tp] DG.TensorProductOver PF Spb X)
-    (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s}) (v : WindowCoef Q Λc ν₀ L') :
-    Πp (f₁ + f₂) s v = Πp f₁ s v + Πp f₂ s v := by
-  unfold capHomPlusCut plusWindowHomCutFamily plusWindowHomCut
-  rw [map_add]
-  simp only [Pi.add_apply, LinearMap.add_apply, LinearMap.comp_apply, map_add]
+/-- The leading cut component of the Hom mate is additive in its input. -/
+theorem capHomPlusCut_mateTheta_add (t₁ t₂ : DG.TensorProductOver Dc Sb G)
+    (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s}) (w : WindowCoef Q Λc ν₀ L') :
+    Πp (Θ (t₁ + t₂)) s w = Πp (Θ t₁) s w + Πp (Θ t₂) s w :=
+  (congrArg (fun f => Πp f s w) (AddMonoidHom.map_add _ t₁ t₂)).trans
+    (LinearMap.congr_fun (congrFun (capHomPlusCut_add hQ L' hR hP hPL hκ X (Θ t₁) (Θ t₂)) s) w)
 
-theorem capHomPlusCut_zero (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s})
-    (v : WindowCoef Q Λc ν₀ L') :
-    Πp (0 : Kσ →ₗ[Tp] DG.TensorProductOver PF Spb X) s v = 0 := by
-  unfold capHomPlusCut plusWindowHomCutFamily plusWindowHomCut
-  rw [map_zero]
-  simp only [Pi.zero_apply, LinearMap.zero_apply, LinearMap.comp_apply, map_zero]
+/-- The leading cut component of the Hom mate vanishes on the zero input. -/
+theorem capHomPlusCut_mateTheta_zero
+    (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s}) (w : WindowCoef Q Λc ν₀ L') :
+    Πp (Θ 0) s w = 0 :=
+  (congrArg (fun f => Πp f s w) (AddMonoidHom.map_zero _)).trans
+    (LinearMap.congr_fun (congrFun (capHomPlusCut_zero hQ L' hR hP hPL hκ X) s) w)
 
 /-- The normalized Hom square at a loading and a coefficient, for one input. -/
 def LeadingSquareAt (c : k) (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s})
@@ -342,11 +351,10 @@ def LeadingSquareAt (c : k) (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRe
 theorem leadingSquareAt_zero (c : k) (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s})
     (v : L') : LeadingSquareAt hQ L' hR hP hPL hκ X c s v 0 := by
   unfold LeadingSquareAt
-  rw [map_zero, map_zero, capHomPlusCut_zero hQ L' hR hP hPL hκ X]
-  change (0 : _) = c • ((cutResLoadingHomEquiv (Q := Q) (Λ := Λ) (Λc := Λc) (j := j)
-    (hj := hj) (θ := θ) (γ := γ) (ν₀ := ν₀) Xw hQ (WindowCoef Q Λc ν₀ L')) 0 s
-      (toWindowCoef v)).val
-  rw [map_zero]
+  refine (congrArg Subtype.val (capHomPlusCut_mateTheta_zero hQ L' hR hP hPL hκ X s
+    (toWindowCoef v))).trans ?_
+  have h0 : Πc (Δ 0) = 0 := (congrArg Πc (AddMonoidHom.map_zero _)).trans (AddEquiv.map_zero _)
+  refine Eq.trans ?_ (congrArg (fun z => c • (z s (toWindowCoef v)).val) h0).symm
   exact (smul_zero c).symm
 
 theorem leadingSquareAt_add (c : k) (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s})
@@ -355,8 +363,12 @@ theorem leadingSquareAt_add (c : k) (s : {s : Seq (stendhalWeight ℓ (θ + γ))
     (h₂ : LeadingSquareAt hQ L' hR hP hPL hκ X c s v t₂) :
     LeadingSquareAt hQ L' hR hP hPL hκ X c s v (t₁ + t₂) := by
   unfold LeadingSquareAt at h₁ h₂ ⊢
-  rw [map_add, map_add, capHomPlusCut_add hQ L' hR hP hPL hκ X, map_add]
-  simp only [Pi.add_apply, LinearMap.add_apply, EndCornerPart.val_add, smul_add, h₁, h₂]
+  refine (congrArg Subtype.val (capHomPlusCut_mateTheta_add hQ L' hR hP hPL hκ X t₁ t₂ s
+    (toWindowCoef v))).trans ?_
+  have hΔ : Πc (Δ (t₁ + t₂)) = Πc (Δ t₁) + Πc (Δ t₂) :=
+    (congrArg Πc (AddMonoidHom.map_add _ _ _)).trans (AddEquiv.map_add _ _ _)
+  refine Eq.trans ?_ (congrArg (fun z => c • (z s (toWindowCoef v)).val) hΔ).symm
+  exact (congrArg₂ (· + ·) h₁ h₂).trans (smul_add c _ _).symm
 
 /-- The coefficient map `y ↦ g(y ⊠ v)` intertwines the action of the input algebra of the
 cut. -/
@@ -378,8 +390,9 @@ theorem leadingSquareAt_e_smul_iff (c : k) (g : G) (n : KD)
     LeadingSquareAt hQ L' hR hP hPL hκ X c ⟨s, hsr⟩ v (tm (top (e s) • n) g) ↔
       LeadingSquareAt hQ L' hR hP hPL hκ X c ⟨s, hsr⟩ v (tm n g) := by
   unfold LeadingSquareAt
-  rw [capHomPlusCut_mateTheta_e_smul hQ L' hR hP hPL hκ X g n s hsr v,
-    cutResLoadingHomEquiv_e_smul hQ L' X g n ⟨s, hsr⟩ v]
+  exact Iff.of_eq (congrArg₂ (fun a b => a = c • b)
+    (congrArg Subtype.val (capHomPlusCut_mateTheta_e_smul hQ L' hR hP hPL hκ X g n s hsr v))
+    (cutResLoadingHomEquiv_e_smul hQ L' X g n ⟨s, hsr⟩ v))
 
 /-- Webster v3, §7.3, proof of Lemma 7.19, trace half. The normalized square at a loading
 whose prefix lies in the first block, on a suffix generator `ψ(u)⁻¹ 1 ⊗ x` with any
@@ -417,13 +430,14 @@ theorem leadingSquareAt_shuffle (g : G) (s : Seq (stendhalWeight ℓ (θ + γ)))
     rfl
   have he : (top (e s) • (top (ψw w) • kCutUnit j hj Q Λ θ γ Dc hQ x) : KD) =
       top (e s) • (top (ψw w) • kCutUnit j hj Q Λ θ γ Dc hQ y) := by
-    rw [hmul, hmul, kCutStd_smul_e_mul_ψw_unit, kCutStd_smul_e_mul_ψw_unit]
-    exact cutStandardAction_loadedWord_unit_eq_of_projection hQ l w x y hxy
+    exact (hmul x).trans <| (kCutStd_smul_e_mul_ψw_unit Dc hQ s w x).trans <|
+      (cutStandardAction_loadedWord_unit_eq_of_projection hQ l w x y hxy).trans
+        ((hmul y).trans (kCutStd_smul_e_mul_ψw_unit Dc hQ s w y)).symm
   suffices key : LeadingSquareAt hQ L' hR hP hPL hκ X c ⟨s, hsr⟩ v
       (tm (top (ψw w) • kCutUnit j hj Q Λ θ γ Dc hQ y) g) by
     have h1 := (leadingSquareAt_e_smul_iff hQ L' hR hP hPL hκ X c g _ s hsr v).mpr key
-    rw [← he] at h1
-    exact (leadingSquareAt_e_smul_iff hQ L' hR hP hPL hκ X c g _ s hsr v).mp h1
+    exact (leadingSquareAt_e_smul_iff hQ L' hR hP hPL hκ X c g _ s hsr v).mp
+      ((congrArg (fun n => LeadingSquareAt hQ L' hR hP hPL hκ X c ⟨s, hsr⟩ v (tm n g)) he).mpr h1)
   by_cases hx : ε • (show CutInput Q (cutLabels j hj Λ) θ γ Rx from coef g y v) ≠ 0
   · exact mateTheta_leading_supportedShuffle hQ L' hR hP hPL hκ X g s hsr hs hr u y v hx
   have hεy : ε • (show CutInput Q (cutLabels j hj Λ) θ γ Rx from coef g y v) =
@@ -440,15 +454,26 @@ theorem leadingSquareAt_shuffle (g : G) (s : Seq (stendhalWeight ℓ (θ + γ)))
       (congrArg (fun z => TensorMate.postMap Spb g.toLin
         (kappaRight j hj Q Λ Λc θ γ ν₀ hQ L' z)) ha))).trans ?_
     refine (plusTensorEquiv_postMap_kappaRight_unit hQ L' X g a y v).trans ?_
-    rw [hcoef, map_zero, map_zero, EndCornerPart.val_zero]
+    exact (congrArg (fun z => plusActionCast j hj Q Λ Λc θ γ ν₀ Xw hQ a
+      (plusStandardUnit (N := Xw) hQ z)) hcoef).trans
+        ((congrArg _ (LinearMap.map_zero _)).trans (LinearMap.map_zero _))
   have hp : Πp f ⟨s, hsr⟩ (toWindowCoef v) = 0 := by
     change (WTop s hsr) (Submodule.Quotient.mk
       (capHomPlusPiEquiv hQ L' hR hP hPL hκ X f s (toWindowCoef v))) = 0
-    rw [hz, Submodule.Quotient.mk_zero, map_zero]
-  have hc := cutResLoadingHomEquiv_tmul_unit hQ L' X g (top (ψw w)) y v ⟨s, hsr⟩
-  rw [hcoef, map_zero, smul_zero, map_zero] at hc
-  change (Πp f ⟨s, hsr⟩ (toWindowCoef v)).val = c • _
-  rw [hp, hc, EndCornerPart.val_zero, smul_zero]
+    refine (congrArg (fun z => (WTop s hsr) (Submodule.Quotient.mk z)) hz).trans ?_
+    exact (congrArg (WTop s hsr) (Submodule.Quotient.mk_zero _)).trans (LinearEquiv.map_zero _)
+  have hc0 := (cutResLoadingHomEquiv_tmul_unit hQ L' X g (top (ψw w)) y v ⟨s, hsr⟩).trans <|
+    (congrArg (fun z => cutResProj (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ)
+      (γ := γ) (ν₀ := ν₀) Xw hQ ⟨s, hsr⟩ (show KCutStd j hj Q Λ θ γ Rx hQ from
+        top (ψw w) • kCutUnit j hj Q Λ θ γ Rx hQ z)) hcoef).trans <|
+    (congrArg (cutResProj (Q := Q) (Λ := Λ) (Λc := Λc) (j := j) (hj := hj) (θ := θ)
+      (γ := γ) (ν₀ := ν₀) Xw hQ ⟨s, hsr⟩)
+      ((congrArg (fun z : KCutStd j hj Q Λ θ γ Rx hQ => top (ψw w) • z)
+        (LinearMap.map_zero (kCutUnit j hj Q Λ θ γ Rx hQ))).trans
+        (smul_zero (M := TensorProductAlgebra k Q Λ (θ + γ))
+          (A := KCutStd j hj Q Λ θ γ Rx hQ) _))).trans
+      (AddMonoidHom.map_zero _)
+  exact (congrArg Subtype.val hp).trans ((smul_zero c).symm.trans (congrArg (c • ·) hc0.symm))
 
 /-- The normalized square at a loading holds for every input once it holds on the suffix
 generators `ψ(u)⁻¹ 1 ⊗ x` of every shuffle `u`: both sides see the `S`-factor only through
@@ -470,7 +495,7 @@ theorem leadingSquareAt_of_shuffle (c : k) (s : Seq (stendhalWeight ℓ (θ + γ
       (show CutStandard Q (cutLabels j hj Λ) θ γ Dc from n)
     have hn : (top (e s) • n : KD) = ∑ u, top (e s) • (top (ψw (shufWord u).reverse) •
         kCutUnit j hj Q Λ θ γ Dc hQ (x u)) := by
-      refine (congrArg (fun φ => φ n) (kCutStdAction_e j hj Q Λ θ γ Dc hQ s)).trans
+      refine (congrArg (fun φ => φ n) (kCutStdAction_e Dc hQ s)).trans
         (hx.trans (Finset.sum_congr rfl fun u _ => ?_))
       have hm : (top (e s) • (top (ψw (shufWord u).reverse) •
           kCutUnit j hj Q Λ θ γ Dc hQ (x u)) : KD) =
@@ -479,8 +504,9 @@ theorem leadingSquareAt_of_shuffle (c : k) (s : Seq (stendhalWeight ℓ (θ + γ
         rw [← mul_smul]
         simp only [tensorOfKLR, map_mul]
         rfl
-      rw [hm, kCutStd_smul_e_mul_ψw_unit]
-    rw [hn]
+      exact (hm.trans (kCutStd_smul_e_mul_ψw_unit Dc hQ s _ (x u))).symm
+    refine (congrArg (fun n => LeadingSquareAt hQ L' hR hP hPL hκ X c ⟨s, hsr⟩ v (tm n g)) hn).mpr
+      ?_
     refine Finset.sum_induction _ (fun n => LeadingSquareAt hQ L' hR hP hPL hκ X c ⟨s, hsr⟩ v
       (tm n g)) (fun n₁ n₂ h₁ h₂ => ?_) ?_ (fun u _ => ?_)
     · change LeadingSquareAt hQ L' hR hP hPL hκ X c ⟨s, hsr⟩ v
@@ -507,19 +533,20 @@ theorem mateTheta_leading_square_of_prefixInFirstBlock (s : Seq (stendhalWeight 
 
 omit [DecidableEq I] in
 /-- A shuffle of two blocks whose second block is empty is the identity. -/
-theorem shuffle_eq_one_of_right_zero {n n' m : ℕ} {h : n + n' = m} (u : Shuffle h)
+theorem shuffle_eq_one_of_right_zero {n n' N : ℕ} {h : n + n' = N} (u : Shuffle h)
     (h0 : n' = 0) : u.1 = 1 := by
-  have hm (z : Fin m) : z.val < n := by omega
-  have hmono : StrictMono (u.1⁻¹ : Equiv.Perm (Fin m)) := by
+  have hm (z : Fin N) : z.val < n := by omega
+  have hmono : StrictMono (u.1⁻¹ : Equiv.Perm (Fin N)) := by
     intro z z' hz
     exact u.2.1 (show (⟨z.val, hm z⟩ : Fin n) < ⟨z'.val, hm z'⟩ from hz)
   have he := Subsingleton.elim (hmono.orderIsoOfSurjective _ u.1⁻¹.surjective)
     (OrderIso.refl _)
   have hinv : u.1⁻¹ = 1 := by
     ext x
-    exact congrArg Fin.val (congrArg (fun φ : Fin m ≃o Fin m => φ x) he)
+    exact congrArg Fin.val (congrArg (fun φ : Fin N ≃o Fin N => φ x) he)
   exact inv_eq_one.mp hinv
 
+omit [DecidableEq I] in
 /-- At the last cut `j = ℓ`, a loading whose prefix lies in the first block has no strands
 after the cut. -/
 theorem card_cutTailWeight_eq_zero (s : Seq (stendhalWeight ℓ (θ + γ)))
@@ -530,13 +557,13 @@ theorem card_cutTailWeight_eq_zero (s : Seq (stendhalWeight ℓ (θ + γ)))
   have hjl : j = ℓ := le_antisymm hj (not_lt.mp hr)
   have hmid : midPos j s = Multiset.card (stendhalWeight ℓ (θ + γ)) := by
     unfold midPos
-    rw [dif_neg hr]
+    rw [dite_eq_right hr]
   have hle := Multiset.card_le_card hs
   rw [Seq.card_prefixWt, hmid] at hle
   simp only [Multiset.card_map, stendhalWeight, Multiset.card_add, Multiset.card_map,
-    Multiset.card_univ, Fintype.card_fin, Multiset.card_add] at hle ⊢
+    Finset.card_val, Finset.card_univ, Fintype.card_fin, Multiset.card_add] at hle ⊢
   rw [hmid]
-  simp only [stendhalWeight, Multiset.card_add, Multiset.card_map, Multiset.card_univ,
+  simp only [stendhalWeight, Multiset.card_add, Multiset.card_map, Finset.card_val, Finset.card_univ,
     Fintype.card_fin]
   subst hjl
   omega
@@ -549,15 +576,18 @@ theorem mateTheta_leading_square_of_prefixInFirstBlock_last
     (hs : PrefixInFirstBlock j hj θ s) (hr : ¬ j < ℓ) (v : L')
     (t : DG.TensorProductOver Dc Sb G) :
     LeadingSquareAt hQ L' hR hP hPL hκ X 1 ⟨s, hsr⟩ v t := by
-  obtain ⟨h0, hfull⟩ := card_cutTailWeight_eq_zero (Λ := Λ) s hs hr
+  obtain ⟨h0, hfull⟩ := card_cutTailWeight_eq_zero s hs hr
   refine leadingSquareAt_of_shuffle hQ L' hR hP hPL hκ X _ s hsr v (fun g u x => ?_) t
   have hu : shufWord u = [] := by
     unfold shufWord
     rw [shuffle_eq_one_of_right_zero u h0]
     exact canWord_one _
-  unfold LeadingSquareAt
-  rw [hu, List.reverse_nil, one_smul]
-  exact mateTheta_leading_identity_fullPrefix hQ L' hR hP hPL hκ X g s hsr hs hfull x v
+  have key : ∀ w : List ℕ, w = [] → LeadingSquareAt hQ L' hR hP hPL hκ X 1 ⟨s, hsr⟩ v
+      (tm (top (ψw w.reverse) • kCutUnit j hj Q Λ θ γ Dc hQ x) g) := by
+    rintro w rfl
+    exact (mateTheta_leading_identity_fullPrefix hQ L' hR hP hPL hκ X g s hsr hs hfull x v).trans
+      (one_smul k _).symm
+  exact key _ hu
 
 /-- The normalization scalar of the trace square at a loading. -/
 def traceSquareScalar (s : {s : Seq (stendhalWeight ℓ (θ + γ)) // IsRedOrdered s}) : kˣ :=
@@ -572,16 +602,16 @@ theorem mateTheta_normalized_leading_square (t : DG.TensorProductOver Dc Sb G)
   obtain ⟨s, hsr⟩ := s
   by_cases hs : PrefixInFirstBlock j hj θ s
   · by_cases hr : j < ℓ
-    · have h := mateTheta_leading_square_of_prefixInFirstBlock hQ L' hR hP hPL hκ X s hsr hs hr
-        v t
-      unfold traceSquareScalar
-      rw [if_pos hr]
-      exact h
-    · have h := mateTheta_leading_square_of_prefixInFirstBlock_last hQ L' hR hP hPL hκ X s hsr
-        hs hr v t
-      unfold traceSquareScalar
-      rw [if_neg hr, Units.val_one]
-      exact h
+    · have hsc : (traceSquareScalar (Q := Q) (θ := θ) (γ := γ) (ν₀ := ν₀) (hj := hj) hκ
+          ⟨s, hsr⟩ : k) = (leadingTraceRescale (j := j) (hj := hj) (θ := θ) hκ s : k) :=
+        congrArg Units.val (ite_eq_left hr)
+      exact (mateTheta_leading_square_of_prefixInFirstBlock hQ L' hR hP hPL hκ X s hsr hs hr
+        v t).trans (congrArg (fun a : k => a • (Πc (Δ t) ⟨s, hsr⟩ v).val) hsc).symm
+    · have hsc : (traceSquareScalar (Q := Q) (θ := θ) (γ := γ) (ν₀ := ν₀) (hj := hj) hκ
+          ⟨s, hsr⟩ : k) = 1 :=
+        (congrArg Units.val (ite_eq_right hr)).trans Units.val_one
+      exact (mateTheta_leading_square_of_prefixInFirstBlock_last hQ L' hR hP hPL hκ X s hsr
+        hs hr v t).trans (congrArg (fun a : k => a • (Πc (Δ t) ⟨s, hsr⟩ v).val) hsc).symm
   · exact mateTheta_leading_of_not_prefixInFirstBlock hQ L' hR hP hPL hκ X t ⟨s, hsr⟩ hs _ v
 
 /-- **Webster v3, §7.3, Lemma 7.19, trace half at the cut.** The Hom mate

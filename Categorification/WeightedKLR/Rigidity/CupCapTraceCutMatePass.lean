@@ -437,6 +437,26 @@ theorem capHomPlusCut_mateTheta_suffix_firstRed (g : G)
   apply congrArg Submodule.Quotient.mk
   exact EndCornerPart.ext (hx.trans hw.symm)
 
+/-- The leading cut component of the Hom mate of `t` at a red-ordered loading depends on `t`
+only through the value of `Θ t` on the reflected cap generator of that loading (Webster v3,
+proof of Lemma 7.19, trace half). -/
+theorem capHomPlusCut_mateTheta_eq_of_capGen (t₁ t₂ : DG.TensorProductOver Dc Sb G)
+    (s : Seq (stendhalWeight ℓ (θ + γ))) (hsr : IsRedOrdered s) (v : L')
+    (h : Θ t₁ (capGen j hj Q Λ Λc (θ + γ) ν₀ s (midCPos j s) (toCapCoef v)) =
+      Θ t₂ (capGen j hj Q Λ Λc (θ + γ) ν₀ s (midCPos j s) (toCapCoef v))) :
+    Πp (Θ t₁) ⟨s, hsr⟩ (toWindowCoef v) = Πp (Θ t₂) ⟨s, hsr⟩ (toWindowCoef v) := by
+  let f₁ := Θ t₁
+  let f₂ := Θ t₂
+  let x₁ := capHomPlusPiEquiv hQ L' hR hP hPL hκ X f₁ s (toWindowCoef v)
+  let x₂ := capHomPlusPiEquiv hQ L' hR hP hPL hκ X f₂ s (toWindowCoef v)
+  have hx : x₁.val = x₂.val :=
+    (capHomPlusPiEquiv_capGen hQ L' hR hP hPL hκ X f₁ s v).trans <|
+      (congrArg (PTE X) h).trans (capHomPlusPiEquiv_capGen hQ L' hR hP hPL hκ X f₂ s v).symm
+  change (WTop s hsr) (Submodule.Quotient.mk x₁) = (WTop s hsr) (Submodule.Quotient.mk x₂)
+  apply congrArg (WTop s hsr)
+  apply congrArg Submodule.Quotient.mk
+  exact EndCornerPart.ext hx
+
 /-- With no outgoing strands and the identity suffix word, the normalized passage
 in the trace mate of Webster v3, Lemma 7.19 is the red-ordered window idempotent. -/
 theorem normPass_identity (s : Seq (stendhalWeight ℓ (θ + γ))) (p : ℕ) (i : Fin 0 → I) :

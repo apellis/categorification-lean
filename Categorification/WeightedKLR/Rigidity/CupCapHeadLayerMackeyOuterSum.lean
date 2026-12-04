@@ -284,8 +284,8 @@ theorem cutLayerAct_concat_cutInputOrderedOuterMap (q : QT) (t : Seq (q.val.γ +
         (castAlg S q.val.h₁ 1 ⊗ₜ castAlg S q.val.h₂ (e t))) = 0 := by
       rw [hc, Algebra.TensorProduct.tmul_mul_tmul, e_mul_e]
       simp [ht]
-    exact cutLayerAct_eq_zero Q Λ θ β N hQ _ (by rw [← map_mul, ← concat_mul, h0, map_zero, map_zero])
-      c₀ _
+    exact cutLayerAct_eq_zero Q Λ θ β N hQ _
+      (by rw [← map_mul, ← concat_mul, h0, map_zero, map_zero]) c₀ _
 
 include hQ in
 /-- **A top diagram `ζ ⊗ e(t₀)` preserves each suffix-fixed term.** -/

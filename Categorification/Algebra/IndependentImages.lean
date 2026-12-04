@@ -127,6 +127,20 @@ theorem iSup_map_eq_top (hf : Function.Surjective f) (htop : ⨆ i, A i = ⊤) :
     ⨆ i, (A i).map f = ⊤ := by
   rw [← Submodule.map_iSup, htop, Submodule.map_top, LinearMap.range_eq_top.2 hf]
 
+/-- Independence is preserved by pulling back along a linear equivalence. -/
+theorem iSupIndep_comap_symm (e : X ≃ₗ[R] Y) {ι : Type*} {A : ι → Submodule R X}
+    (hind : iSupIndep A) : iSupIndep fun i => (A i).comap e.symm.toLinearMap := by
+  refine (congrArg iSupIndep (funext fun i => ?_)).mp
+    (hind.map_orderIso (Submodule.orderIsoMapComap e))
+  exact Submodule.orderIsoMapComap_apply' e (A i)
+
+/-- Pulling back along a linear equivalence commutes with suprema. -/
+theorem iSup_comap_symm (e : X ≃ₗ[R] Y) {ι : Type*} (A : ι → Submodule R X) :
+    ⨆ i, (A i).comap e.symm.toLinearMap = (⨆ i, A i).comap e.symm.toLinearMap := by
+  exact (iSup_congr fun i => (Submodule.orderIsoMapComap_apply' e (A i)).symm).trans
+    (((Submodule.orderIsoMapComap e).map_iSup A).symm.trans
+      (Submodule.orderIsoMapComap_apply' e _))
+
 end Images
 
 end Categorification

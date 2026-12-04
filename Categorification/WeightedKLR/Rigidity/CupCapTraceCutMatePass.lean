@@ -21,6 +21,13 @@ set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 
+/- Library-suggestion triggers are computed for every theorem when a module is written. For
+the statements of this chain (deeply nested dependent types) that computation takes many minutes
+per theorem, so declarations with a `CupCap` name component are kept out of premise selection.
+This affects only suggestion tools, not elaboration or checking. -/
+run_cmd Lean.modifyEnv fun env =>
+  Lean.LibrarySuggestions.nameDenyListExt.addEntry env "CupCap"
+
 namespace Categorification.Stendhal.CupCap
 
 open CategoryTheory KLR KLRAlgebra TypeA MulOpposite InductionAlong TensorRepresented DG

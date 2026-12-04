@@ -245,19 +245,18 @@ theorem windowTopCut_suffix_proj (s : Seq (stendhalWeight ℓ (θ + γ)))
     (LinearMap.congr_fun (map_mul (WE s) (e w.1) (redOrderedKLR k Q Λc ν₀)) z).symm.trans
       ((congrArg (fun g => WE s g z) hred).trans hpass)
   let P := plusGen s h w.1 (ρ ++ List.range' 0 d) x
-  have hmem : c • P ∈ cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
-      (midPos j s + windowWidth) windowWidth :=
-    Submodule.smul_mem _ c hup
-  let z0 : SubLayer (cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
-      (midPos j s + windowWidth) windowWidth)
-      (cutMackeyFiltLower Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
-        (midPos j s + windowWidth) windowWidth) :=
-    Submodule.Quotient.mk ⟨ep.val, plusWindowCornerFilt_top Xw hQ hsp s hs ep⟩
-  have hstep : WL s (e w.1) z0 = Submodule.Quotient.mk ⟨c • P, hmem⟩ :=
+  let A := cutMackeyFilt Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+      (midPos j s + windowWidth) windowWidth
+  let B := cutMackeyFiltLower Q (plusBlockLabels Λ Λc j hj) θ (ν₀ + γ) Bp
+      (midPos j s + windowWidth) windowWidth
+  have hmem : c • P ∈ A := Submodule.smul_mem _ c hup
+  let z0 : SubLayer A B :=
+    Submodule.Quotient.mk (⟨ep.val, plusWindowCornerFilt_top Xw hQ hsp s hs ep⟩ : A)
+  have hstep : WL s (e w.1) z0 = (Submodule.Quotient.mk (⟨c • P, hmem⟩ : A) : SubLayer A B) :=
     congrArg Submodule.Quotient.mk (Subtype.ext hval)
-  have hsmul : (Submodule.Quotient.mk ⟨c • P, hmem⟩ : SubLayer _ _) =
-      c • Submodule.Quotient.mk ⟨P, hup⟩ :=
-    Submodule.Quotient.mk_smul _ c ⟨P, hup⟩
+  have hsmul : (Submodule.Quotient.mk (⟨c • P, hmem⟩ : A) : SubLayer A B) =
+      c • (Submodule.Quotient.mk (⟨P, hup⟩ : A) : SubLayer A B) :=
+    Submodule.Quotient.mk_smul _ c (⟨P, hup⟩ : A)
   have hidem : WL s (e w.1) (WL s (e w.1) z0) = WL s (e w.1) z0 :=
     (windowLayerAct_mul Xw hQ s (e w.1) (e w.1) windowWidth z0).trans
       (congrArg (fun g => WL s g z0) (e_mul_self w.1))
@@ -267,12 +266,15 @@ theorem windowTopCut_suffix_proj (s : Seq (stendhalWeight ℓ (θ + γ)))
   let EB := windowCommonCornerEquivOfBlock Xw hQ s hs h hsc hsp w.1 hsr w.2
   let t0 : LinearMap.range (WL s (e w.1)) :=
     ⟨WL s (e w.1) (Submodule.Quotient.mk ⟨P, hup⟩), LinearMap.mem_range_self _ _⟩
+  have ht : (⟨WL s (e w.1) z0, LinearMap.mem_range_self _ _⟩ :
+      LinearMap.range (WL s (e w.1))) = c • t0 := Subtype.ext hA
   have hcoord : (EB ⟨WL s (e w.1) z0, LinearMap.mem_range_self _ _⟩).1 = c • (EB t0).1 :=
-    (congrArg (fun t => (EB t).1) (show (⟨WL s (e w.1) z0, LinearMap.mem_range_self _ _⟩ :
-      LinearMap.range (WL s (e w.1))) = c • t0 from Subtype.ext hA)).trans
-      (congrArg Subtype.val (EB.map_smul c t0))
-  exact hproj.trans ((congrArg (fun φ => (φ ⟨WL s (e w.1) z0, LinearMap.mem_range_self _ _⟩).1)
-    hEq).trans (hcoord.trans (congrArg (c • ·) hblock)))
+    (congrArg (fun t => (EB t).1) ht).trans (congrArg Subtype.val (EB.map_smul c t0))
+  refine hproj.trans ?_
+  refine ((congrArg (fun φ => (φ ⟨WL s (e w.1) z0, LinearMap.mem_range_self _ _⟩).1)
+    hEq).trans ?_)
+  refine hcoord.trans ?_
+  exact congrArg (c • ·) hblock
 
 /-- Webster v3, §7.3, proof of Lemma 7.19, trace half. For a cut shuffle `u` supported on
 the coefficient `g(y ⊠ v)`, the normalized Hom square commutes on the generator
@@ -311,13 +313,21 @@ theorem mateTheta_leading_supportedShuffle (g : G)
   have hshift : shiftWord p (ρ ++ List.range' 0 d) =
       shiftWord p ρ ++ List.range' p d := by
     simp only [shiftWord, List.map_append, List.map_add_range', Nat.add_zero]
-  have ha : top (ψw (shufWord u).reverse) = top (ψw (shiftWord p ρ ++ List.range' p d)) := by
-    rw [← castCut_affine_ψw (Λ := Λ) (hj := hj) (θ := θ) (γ := γ) (shufWord u).reverse,
-      hKLR, hshift, castCut_affine_ψw]
-  rw [ha]
+  have ha : top (ψw (shufWord u).reverse) = top (ψw (shiftWord p ρ ++ List.range' p d)) :=
+    (castCut_affine_ψw (Λ := Λ) (hj := hj) (θ := θ) (γ := γ) (shufWord u).reverse).symm.trans <|
+      (congrArg (fun z => castLabelsTensorProductAlgebra Q (Nat.add_sub_of_le hj) Λ (θ + γ)
+        (affineToTensor Q (cutLabels j hj Λ) θ γ z)) hKLR).trans <|
+        (congrArg (fun w => castLabelsTensorProductAlgebra Q (Nat.add_sub_of_le hj) Λ (θ + γ)
+          (affineToTensor Q (cutLabels j hj Λ) θ γ (ψw w : KLRAlgebra k
+          (stendhalQ Q (cutLabels j hj Λ)) (cutHeadWeight + cutTailWeight)))) hshift).trans
+          (castCut_affine_ψw (Λ := Λ) (hj := hj) (θ := θ) (γ := γ) _)
+  refine (congrArg (fun a => (Πp (Θ (DG.TensorProductOver.tmul Dc (SC a y) g))
+        ⟨s, hsr⟩ (toWindowCoef v)).val =
+      c • (Πc (Δ (DG.TensorProductOver.tmul Dc (SC a y) g)) ⟨s, hsr⟩ (toWindowCoef v)).val)
+    ha).mpr ?_
   have hPlus := (capHomPlusCut_mateTheta_suffix_firstRed hQ L' hR hP hPL hκ X g s hsr
     (shiftWord p ρ) d p rfl hρ' i hb hi y v).2
-  rw [hPlus]
+  refine (congrArg (fun z => z.val) hPlus).trans ?_
   apply cutCorner_val_eq_smul_of_windowProj hQ X s
   intro w
   have hcc := cutResLoadingHomEquiv_tmul_unit hQ L' X g
@@ -331,8 +341,9 @@ theorem mateTheta_leading_supportedShuffle (g : G)
     (congrArg (fun w' => CutProj ⟨s, hsr⟩ (show KCutStd j hj Q Λ θ γ Rx hQ from
       top (ψw w') • kCutUnit j hj Q Λ θ γ Rx hQ (coef g y v))) hshift.symm).trans hk.symm
   have hW := windowTopCut_suffix_proj hQ X s hsr hs w ρ i hred.validWord u hu (coef g y v) hx
-  rw [hc] at hW
-  exact hW.trans (congrArg (fun z => c • WindowProj s w.1 z) (hcc.trans hk').symm)
+  refine hW.trans ((congrArg (fun t : k => t • WindowProj s w.1
+    (CutRes s hsr hs (ρ ++ List.range' 0 d) u (coef g y v))) hc).trans ?_)
+  exact congrArg (fun z => c • WindowProj s w.1 z) (hcc.trans hk').symm
 
 end LeadingGenerators
 

@@ -33,6 +33,7 @@ import Categorification.Algebra.DerivedTensorSyzygyChain
 import Categorification.Algebra.DualTensorAdjunction
 import Categorification.Algebra.EndCornerPart
 import Categorification.Algebra.EndCornerConj
+import Categorification.Algebra.EndCornerPieces
 import Categorification.Algebra.EndCornerIndependent
 import Categorification.Algebra.Graded.DegreewiseLayerCount
 import Categorification.Algebra.Graded.HomogeneousLayerCount
@@ -3826,6 +3827,7 @@ import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyCutAction
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyInnerSum
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyInnerAction
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyInnerFiltration
+import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyOuterConj
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyOuterSum
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerWindowSuffix
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerWindowPrefix

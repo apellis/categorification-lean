@@ -3,6 +3,7 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.Algebra.EndCornerPart
+import Categorification.Algebra.RightOrthogonalKerKilled
 
 /-!
 # Transporting a corner along a linear isomorphism
@@ -106,5 +107,42 @@ def endCornerSubConjEquiv (F : Submodule k V) (hF : ∀ g : R, ∀ v ∈ F, ψ g
       change Φ.symm (Φ v) ∈ F
       rw [LinearEquiv.symm_apply_apply]
       exact hv))
+
+section KerKilled
+
+open IsRightOrthogonal
+
+variable {Rb : Type u} [Ring Rb] (ρ : R →+* Rb) (hρ : Function.Surjective ρ)
+  (hV : ∀ a, ρ a = 0 → ∀ x : EndCornerPart ψ (ψ e) hcomm hone, a • x = 0)
+
+include hV in
+/-- The kernel of `ρ` kills the corner of the conjugate action when it kills the corner. -/
+theorem conjEnd_ker_smul (a : R) (ha : ρ a = 0)
+    (x : EndCornerPart (conjEnd ψ Φ) (conjEnd ψ Φ e) (conjEnd_comm ψ Φ e hcomm)
+      (conjEnd_one_mul ψ Φ e hone)) : a • x = 0 := by
+  let E := endCornerConjEquiv ψ Φ e hcomm hone
+  have h0 : a • E.symm x = 0 := hV a ha (E.symm x)
+  rw [← E.apply_symm_apply x, ← E.map_smul, h0, map_zero]
+
+variable {L : Type u} [AddCommGroup L] [Module Rb L]
+
+/-- **Right orthogonality of a corner piece is that of the corner piece of its image.** -/
+theorem kerKilled_endCornerSub_of_conj {F : Submodule k V} (hF : ∀ g : R, ∀ v ∈ F, ψ g v ∈ F)
+    {F' : Submodule k W} (hF' : ∀ g : R, ∀ y ∈ F', conjEnd ψ Φ g y ∈ F')
+    (hFF' : F.map Φ.toLinearMap = F')
+    (h :
+      letI := moduleOfKerKilled ρ hρ (endCornerSub (conjEnd ψ Φ) (conjEnd ψ Φ e)
+          (conjEnd_comm ψ Φ e hcomm) (conjEnd_one_mul ψ Φ e hone) F' hF')
+        (ker_smul_submodule _ (conjEnd_ker_smul ψ Φ e hcomm hone ρ hV))
+      IsRightOrthogonal Rb L (endCornerSub (conjEnd ψ Φ) (conjEnd ψ Φ e)
+        (conjEnd_comm ψ Φ e hcomm) (conjEnd_one_mul ψ Φ e hone) F' hF')) :
+    letI := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone F hF)
+      (ker_smul_submodule _ hV)
+    IsRightOrthogonal Rb L (endCornerSub ψ (ψ e) hcomm hone F hF) :=
+  kerKilled_of_linearEquiv _ _
+    ((endCornerSubConjEquiv ψ Φ e hcomm hone F hF).trans
+      (LinearEquiv.ofEq _ _ (endCornerSub_congr _ _ hF' hFF'))).symm h
+
+end KerKilled
 
 end Categorification

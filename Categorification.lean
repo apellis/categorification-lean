@@ -32,6 +32,7 @@ import Categorification.Algebra.DerivedTensorStratifyingQuotient
 import Categorification.Algebra.DerivedTensorSyzygyChain
 import Categorification.Algebra.DualTensorAdjunction
 import Categorification.Algebra.EndCornerPart
+import Categorification.Algebra.EndCornerIndependent
 import Categorification.Algebra.Graded.DegreewiseLayerCount
 import Categorification.Algebra.Graded.HomogeneousLayerCount
 import Categorification.Algebra.BalancedTensorEndAction

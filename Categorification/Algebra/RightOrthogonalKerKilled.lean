@@ -219,6 +219,27 @@ theorem kerKilled_of_filtration (hM : ∀ a, ρ a = 0 → ∀ x : M, a • x = 0
   · rw [h0]; exact e.map_top
   · rw [hn]; exact e.map_bot
 
+omit hM in
+/-- **Right orthogonality over the quotient of the top of a finite filtration by
+`R`-submodules.** -/
+theorem kerKilled_of_filtration_zero (hM : ∀ a, ρ a = 0 → ∀ x : M, a • x = 0)
+    (Fl : ℕ → Submodule R M) (hanti : ∀ m, Fl (m + 1) ≤ Fl m) (n : ℕ) (hn : Fl n = ⊥)
+    (hlay : ∀ m, m < n →
+      letI := moduleOfKerKilled ρ hρ ((Fl m).map (Fl (m + 1)).mkQ)
+        (ker_smul_layer ρ (Fl m) (Fl (m + 1)) hM)
+      IsRightOrthogonal Rb L ((Fl m).map (Fl (m + 1)).mkQ)) :
+    letI := moduleOfKerKilled ρ hρ (Fl 0) (ker_smul_submodule (Fl 0) hM)
+    IsRightOrthogonal Rb L (Fl 0) := by
+  letI := moduleOfKerKilled ρ hρ M hM
+  let e := submoduleKerKilledOrderIso (ρ := ρ) (hρ := hρ) hM
+  letI := fun m => moduleOfKerKilled ρ hρ ((Fl m).map (Fl (m + 1)).mkQ)
+    (ker_smul_layer ρ (Fl m) (Fl (m + 1)) hM)
+  letI := moduleOfKerKilled ρ hρ (Fl 0) (ker_smul_submodule (Fl 0) hM)
+  have h := of_filtration_zero (fun m => e (Fl m)) (fun m => e.monotone (hanti m)) n
+    (by rw [hn]; exact e.map_bot)
+    fun m hm => (hlay m hm).of_linearEquiv (layerOfKerKilledEquiv ρ hρ hM (Fl m) (Fl (m + 1))).symm
+  exact h.of_linearEquiv (submoduleOfKerKilledEquiv hM (Fl 0))
+
 end IsRightOrthogonal
 
 end KerKilled

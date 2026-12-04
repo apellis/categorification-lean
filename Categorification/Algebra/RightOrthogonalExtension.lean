@@ -170,11 +170,11 @@ theorem of_filtration_step (m : ℕ) (hm : IsRightOrthogonal C L (Fl (m + 1)))
     (hlay.of_linearEquiv (layerEquiv Fl m).symm)
 
 include hanti in
-/-- **Right orthogonality is closed under finite filtrations**: if `G = F_0 ⊇ F_1 ⊇ … ⊇ F_n = 0`
-and every layer `F_m / F_{m+1}`, `m < n`, is right orthogonal to `L`, then so is `G`. -/
-theorem of_filtration (n : ℕ) (h0 : Fl 0 = ⊤) (hn : Fl n = ⊥)
+/-- **The top of a finite filtration with right orthogonal layers is right orthogonal**: if
+`F_n = 0` and every layer `F_m / F_{m+1}`, `m < n`, is right orthogonal to `L`, then so is `F_0`. -/
+theorem of_filtration_zero (n : ℕ) (hn : Fl n = ⊥)
     (hlay : ∀ m, m < n → IsRightOrthogonal C L ((Fl m).map (Fl (m + 1)).mkQ)) :
-    IsRightOrthogonal C L G := by
+    IsRightOrthogonal C L (Fl 0) := by
   have key : ∀ d, d ≤ n → IsRightOrthogonal C L (Fl (n - d)) := by
     intro d
     induction d with
@@ -189,7 +189,16 @@ theorem of_filtration (n : ℕ) (h0 : Fl 0 = ⊤) (hn : Fl n = ⊥)
       rw [hnd] at h1
       exact of_filtration_step Fl hanti _ h1 (hlay _ (by omega))
   have h := key n le_rfl
-  rw [Nat.sub_self, h0] at h
+  rwa [Nat.sub_self] at h
+
+include hanti in
+/-- **Right orthogonality is closed under finite filtrations**: if `G = F_0 ⊇ F_1 ⊇ … ⊇ F_n = 0`
+and every layer `F_m / F_{m+1}`, `m < n`, is right orthogonal to `L`, then so is `G`. -/
+theorem of_filtration (n : ℕ) (h0 : Fl 0 = ⊤) (hn : Fl n = ⊥)
+    (hlay : ∀ m, m < n → IsRightOrthogonal C L ((Fl m).map (Fl (m + 1)).mkQ)) :
+    IsRightOrthogonal C L G := by
+  have h := of_filtration_zero Fl hanti n hn hlay
+  rw [h0] at h
   exact h.of_linearEquiv Submodule.topEquiv
 
 end Filtration

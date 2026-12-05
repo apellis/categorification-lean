@@ -78,6 +78,24 @@ theorem kerKilled_endCornerSub_piece_of_not_good
     infer_instance
   exact of_subsingleton
 
+omit [Module k M] in
+/-- The corner of a stable submodule killed by the idempotent is right orthogonal to
+everything. -/
+theorem kerKilled_endCornerSub_of_idem_eq_zero (B : Submodule k L)
+    (hB : ∀ g : R, ∀ y ∈ B, ψ g y ∈ B) (hkill : ∀ y ∈ B, ψ e y = 0) :
+    letI := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone B hB)
+      (ker_smul_submodule _ hV)
+    IsRightOrthogonal Rb Lc (endCornerSub ψ (ψ e) hcomm hone B hB) := by
+  let _ := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone B hB)
+    (ker_smul_submodule _ hV)
+  have : Subsingleton (endCornerSub ψ (ψ e) hcomm hone B hB) := by
+    refine ⟨fun y z => Subtype.ext ?_⟩
+    have h0 : ∀ w : endCornerSub ψ (ψ e) hcomm hone B hB,
+        (w : EndCornerPart ψ (ψ e) hcomm hone) = 0 := fun w =>
+      EndCornerPart.ext ((w : EndCornerPart ψ (ψ e) hcomm hone).prop.symm.trans (hkill _ w.2))
+    rw [h0 y, h0 z]
+  exact of_subsingleton
+
 end Categorification
 
 namespace Categorification

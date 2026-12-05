@@ -6,11 +6,21 @@ recorded in [the Theorem 2.19 roadmap](thm-2-19-roadmap.md).
 
 ## Current Webster priorities
 
-Finish the trace half of v3 Lemma 7.19 before extending the §8 calculations. The affine
-Mackey layers now have a comparison with the cut coefficient. The next steps are the
-ordered-loading quotient, the leading Hom-square identity on admissible loadings, and the
-ambient trace acyclicity argument. The latter uses the double-braid projective presentation
-and singleton spectator tests in the printed proof. [Webster v3, §7.3](https://arxiv.org/pdf/1309.3796v3#page=82)
+Finish the trace half of v3 Lemma 7.19 before extending the §8 calculations. The exchange map at
+the cut is bijective (`exchangeCut_bijective`) under the route hypotheses of the reflected cap
+adjunction only, and all Ext groups from the cap coefficients to the lower head-strand layers
+vanish (`allExtVanish_headLayer`). The remaining input of the derived exchange
+(`traceCutExchangeIso`) is the off-zero Tor condition `hv`, reduced to positive-degree Ext
+vanishing from `K^σ` (`traceCutTorVanishesOffZero_of_subsingleton_ext`). Its two open steps:
+
+1. the leading quotient of the window corner of `S₊(E^*)` has no positive Ext from the cap
+   coefficients (its middle factor is the injective field dual);
+2. the change of rings `Extⁿ_{T⁺}(K^σ, M) ≅ Extⁿ_{T̃^{μμ*}}(L, e_win M)`, from
+   `K ≅ L ⊗ e T^{λ⁺}` (`capCoeEquiv`), freeness of `e T̃^{λ⁺}` over the window algebra, and the
+   homological epimorphism `T̃ → T` (`isZero_derivedTensorHomology_tensorProductAlgebra`,
+   route hypothesis `AllFiniteDeltaInjective`), through the derived tensor–Hom adjunction.
+
+[Webster v3, §7.3](https://arxiv.org/pdf/1309.3796v3#page=82)
 
 The counts below are distinct numbered results whose current proof routes use the input.
 Other inputs of those results are held fixed.

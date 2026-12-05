@@ -12,7 +12,7 @@ Let `ψ` act on `L`, and let `L` contain independent pieces `π(range u_x)` such
 on the piece `x` through the piece itself when `x` is good and by zero otherwise. If the image of
 the idempotent `ψ(e)` lies in the sum of the pieces, the corner of `ψ(e)` is right orthogonal over
 a quotient of the acting ring as soon as the corners of the good pieces are
-(`kerKilled_endCorner_of_pieces`).
+(`kerKilled_endCornerSub_piece_of_not_good`, `kerKilled_endCorner_of_iSupIndep`).
 
 In the trace half of Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, the pieces are the
 window-induced pieces of an inner Mackey layer and the good ones have the prefix loading of the
@@ -61,36 +61,50 @@ theorem endCornerSub_piece_eq_bot (x : ι) (hx : ¬ good x) :
   rw [← y.prop, ← hv, hact x e v, ite_eq_right_iff.2 fun h => (hx h).elim]
   rfl
 
-include hact he in
-/-- **The corner is right orthogonal when the corners of the good pieces are.** -/
-theorem kerKilled_endCorner_of_pieces [Finite ι]
-    (hind : iSupIndep fun x => (LinearMap.range (u x)).map π)
-    (hπ : Function.Surjective π) (M₀ : Submodule k M)
-    (hM₀ : ⨆ x, (LinearMap.range (u x)).map π = M₀.map π)
-    (T : M → M) (hT : ∀ m, ψ e (π m) = π (T m)) (hT₀ : ∀ m, T m ∈ M₀)
-    (hgood : ∀ x, good x →
-      letI := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone
-        ((LinearMap.range (u x)).map π) (piece_mem_of_ite ψ π u good dact hact x))
+include hact in
+/-- The corner of a piece that is not good is right orthogonal to everything. -/
+theorem kerKilled_endCornerSub_piece_of_not_good
+    (hB : ∀ x, ∀ g : R, ∀ y ∈ (LinearMap.range (u x)).map π,
+      ψ g y ∈ (LinearMap.range (u x)).map π) (x : ι) (hx : ¬ good x) :
+    letI := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone
+      ((LinearMap.range (u x)).map π) (hB x)) (ker_smul_submodule _ hV)
+    IsRightOrthogonal Rb Lc (endCornerSub ψ (ψ e) hcomm hone
+      ((LinearMap.range (u x)).map π) (hB x)) := by
+  let _ := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone
+    ((LinearMap.range (u x)).map π) (hB x)) (ker_smul_submodule _ hV)
+  have : Subsingleton (endCornerSub ψ (ψ e) hcomm hone ((LinearMap.range (u x)).map π)
+      (hB x)) := by
+    rw [endCornerSub_piece_eq_bot ψ π u good dact hact e hcomm hone x hx]
+    infer_instance
+  exact of_subsingleton
+
+end Categorification
+
+namespace Categorification
+
+open IsRightOrthogonal
+
+variable {k : Type*} [CommRing k] {R Rb : Type u} [Ring R] [Ring Rb] {L : Type u}
+  [AddCommGroup L] [Module k L] (ψ : R →ₙ+* Module.End k L) (e : R) (he : e * e = e)
+  (hcomm : ∀ g, ψ e * ψ g = ψ g * ψ e) (hone : ψ 1 * ψ e = ψ e)
+  (ρ : R →+* Rb) (hρ : Function.Surjective ρ)
+  (hV : ∀ a, ρ a = 0 → ∀ x : EndCornerPart ψ (ψ e) hcomm hone, a • x = 0)
+  {Lc : Type u} [AddCommGroup Lc] [Module Rb Lc]
+  {ι : Type*} [Finite ι] (P : ι → Submodule k L) (hB : ∀ x, ∀ g : R, ∀ y ∈ P x, ψ g y ∈ P x)
+
+include he in
+/-- **The corner is right orthogonal when the corners of the pieces of an independent
+decomposition are.** It suffices that the pieces are independent, stable and contain the image
+of the idempotent. -/
+theorem kerKilled_endCorner_of_iSupIndep (hind : iSupIndep P) (hεB : ∀ v, ψ e v ∈ ⨆ x, P x)
+    (hall : ∀ x,
+      letI := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone (P x) (hB x))
         (ker_smul_submodule _ hV)
-      IsRightOrthogonal Rb Lc (endCornerSub ψ (ψ e) hcomm hone
-        ((LinearMap.range (u x)).map π) (piece_mem_of_ite ψ π u good dact hact x))) :
+      IsRightOrthogonal Rb Lc (endCornerSub ψ (ψ e) hcomm hone (P x) (hB x))) :
     letI := moduleOfKerKilled ρ hρ (EndCornerPart ψ (ψ e) hcomm hone) hV
-    IsRightOrthogonal Rb Lc (EndCornerPart ψ (ψ e) hcomm hone) := by
-  have hB := piece_mem_of_ite ψ π u good dact hact
-  refine kerKilled_of_iSupIndep hV (iSupIndep_endCornerSub ψ (ψ e) hcomm hone _ hB hind)
-    (iSup_endCornerSub_eq_top ψ (ψ e) hcomm hone _ hB (by rw [← map_mul, he])
-      (fun x => hB x e) fun v => ?_) fun x => ?_
-  · obtain ⟨m, rfl⟩ := hπ v
-    rw [hT m, hM₀]
-    exact Submodule.mem_map_of_mem (hT₀ m)
-  · by_cases hx : good x
-    · exact hgood x hx
-    · let _ := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone
-        ((LinearMap.range (u x)).map π) (hB x)) (ker_smul_submodule _ hV)
-      have : Subsingleton (endCornerSub ψ (ψ e) hcomm hone ((LinearMap.range (u x)).map π)
-          (hB x)) := by
-        rw [endCornerSub_piece_eq_bot ψ π u good dact hact e hcomm hone x hx]
-        infer_instance
-      exact of_subsingleton
+    IsRightOrthogonal Rb Lc (EndCornerPart ψ (ψ e) hcomm hone) :=
+  kerKilled_of_iSupIndep hV (iSupIndep_endCornerSub ψ (ψ e) hcomm hone P hB hind)
+    (iSup_endCornerSub_eq_top ψ (ψ e) hcomm hone P hB (by rw [← map_mul, he])
+      (fun x => hB x e) hεB) hall
 
 end Categorification

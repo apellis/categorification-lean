@@ -3867,6 +3867,8 @@ import Categorification.Algebra.OrthogonalIdempotentRangeNatural
 import Categorification.Algebra.RightOrthogonalExtension
 import Categorification.Algebra.RightOrthogonalPullback
 import Categorification.Algebra.RightOrthogonalKerKilled
+import Categorification.Algebra.ExtensionClosed
+import Categorification.Algebra.ExtVanishingClosed
 import Categorification.WeightedKLR.Rigidity.GradedStandardResolutionTerms
 import Categorification.WeightedKLR.Rigidity.BlocksStandardAssocUnit
 import Categorification.WeightedKLR.Rigidity.BlocksStandardIterUnit

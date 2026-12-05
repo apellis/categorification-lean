@@ -122,12 +122,12 @@ abbrev innerImageFilt (d : ℕ) : Submodule k Y := (Lo (p.card + 1 - d)).map f
 variable (e : R) (he : e * e = e) (hcomm : ∀ g, ψ e * ψ g = ψ g * ψ e) (hone : ψ 1 * ψ e = ψ e)
   {Rb : Type} [Ring Rb] (ρ : R →+* Rb) (hρ : Function.Surjective ρ)
   (hV : ∀ a, ρ a = 0 → ∀ x : EndCornerPart ψ (ψ e) hcomm hone, a • x = 0)
-  {L : Type} [AddCommGroup L] [Module Rb L]
+  {Orth : ∀ (G : Type) [AddCommGroup G] [Module Rb G], Prop} (hOrth : ExtensionClosed Rb Orth)
 
 omit [IsScalarTower k (cutFactorAlgebra Q Λ θ β) N] in
-include he hB in
-/-- **The corner of the image of a suffix-fixed term is right orthogonal when its corners on the
-images of the inner Mackey layers are.** -/
+include he hB hOrth in
+/-- **An extension-closed property holds for the corner of the image of a suffix-fixed term when
+it holds for its corners on the images of the inner Mackey layers.** -/
 theorem kerKilled_endCornerSub_range_of_innerLayers
     (hlay : ∀ c, c ≤ p.card →
       letI := moduleOfKerKilled ρ hρ
@@ -135,11 +135,11 @@ theorem kerKilled_endCornerSub_range_of_innerLayers
           (innerLower_mem Q Λ θ β N q t h h₁ ψ B hB c) e hcomm hone)
         (layerCorner_ker_smul ψ e he hcomm hone ρ hV (innerStep_mem Q Λ θ β N q t h h₁ ψ B hB c)
           (innerLower_mem Q Λ θ β N q t h h₁ ψ B hB c))
-      IsRightOrthogonal Rb L (LayerCorner ψ (innerStep_mem Q Λ θ β N q t h h₁ ψ B hB c)
+      Orth (LayerCorner ψ (innerStep_mem Q Λ θ β N q t h h₁ ψ B hB c)
           (innerLower_mem Q Λ θ β N q t h h₁ ψ B hB c) e hcomm hone)) :
     letI := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone (LinearMap.range f)
       (range_mem_of_topParabolic Q Λ θ β N q t h h₁ ψ B hB)) (ker_smul_submodule _ hV)
-    IsRightOrthogonal Rb L (endCornerSub ψ (ψ e) hcomm hone (LinearMap.range f)
+    Orth (endCornerSub ψ (ψ e) hcomm hone (LinearMap.range f)
       (range_mem_of_topParabolic Q Λ θ β N q t h h₁ ψ B hB)) := by
   have hH : ∀ d, ∀ g, ∀ y ∈ innerImageFilt Q Λ θ β N q t h (p := p) d,
       ψ g y ∈ innerImageFilt Q Λ θ β N q t h (p := p) d :=
@@ -157,7 +157,7 @@ theorem kerKilled_endCornerSub_range_of_innerLayers
   have hlay' : ∀ d, d < p.card + 1 →
       letI := moduleOfKerKilled ρ hρ (LayerCorner ψ (hH d) (hH (d + 1)) e hcomm hone)
         (layerCorner_ker_smul ψ e he hcomm hone ρ hV (hH d) (hH (d + 1)))
-      IsRightOrthogonal Rb L (LayerCorner ψ (hH d) (hH (d + 1)) e hcomm hone) := by
+      Orth (LayerCorner ψ (hH d) (hH (d + 1)) e hcomm hone) := by
     intro d hd
     have e1 : p.card + 1 - d = (p.card - d) + 1 := by omega
     have e2 : p.card - d = p.card + 1 - (d + 1) := by omega
@@ -165,7 +165,7 @@ theorem kerKilled_endCornerSub_range_of_innerLayers
       (congrArg (fun i => (Lo i).map f) e1).symm
     have hL : (Lo (p.card - d)).map f = innerImageFilt Q Λ θ β N q t h (p := p) (d + 1) :=
       congrArg (fun i => (Lo i).map f) e2
-    exact kerKilled_of_linearEquiv
+    exact hOrth.kerKilled_of_linearEquiv
       (layerCorner_ker_smul ψ e he hcomm hone ρ hV
         (innerStep_mem Q Λ θ β N q t h h₁ ψ B hB (p.card - d))
         (innerLower_mem Q Λ θ β N q t h h₁ ψ B hB (p.card - d)))
@@ -174,9 +174,9 @@ theorem kerKilled_endCornerSub_range_of_innerLayers
         (innerLower_mem Q Λ θ β N q t h h₁ ψ B hB (p.card - d)) e hcomm hone (hH d) (hH (d + 1))
         hU hL)
       (hlay (p.card - d) (Nat.sub_le _ _))
-  have key := kerKilled_endCornerSub_of_filtration ψ e he hcomm hone ρ hρ hV
-    (L := L) (innerImageFilt Q Λ θ β N q t h (p := p)) hH hanti (p.card + 1) hbot hlay'
-  exact kerKilled_of_linearEquiv (ker_smul_submodule _ hV) (ker_smul_submodule _ hV)
+  have key := kerKilled_endCornerSub_of_filtration ψ e he hcomm hone ρ hρ hV hOrth
+    (innerImageFilt Q Λ θ β N q t h (p := p)) hH hanti (p.card + 1) hbot hlay'
+  exact hOrth.kerKilled_of_linearEquiv (ker_smul_submodule _ hV) (ker_smul_submodule _ hV)
     (LinearEquiv.ofEq _ _ (endCornerSub_congr ψ (hH 0)
       (range_mem_of_topParabolic Q Λ θ β N q t h h₁ ψ B hB) h0)) key
 

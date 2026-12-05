@@ -9,9 +9,10 @@ import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyInnerPieces
 
 For the trace half of Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19: on a window-induced
 piece of an inner Mackey layer whose prefix loading is the fixed one, the algebra acts through the
-window algebra on the window induction. So the corner of the piece is right orthogonal as soon as
-every surjective image of the window induction, linear along `ρ` and with the kernel of the window
-loadings applied after the idempotent, is (`layerPieceCornerOrthogonal_windowPiece`).
+window algebra on the window induction. So a property holds for the corner of the piece as soon
+as it holds for every surjective image of the window induction, linear along `ρ` and with the
+kernel of the window loadings applied after the idempotent
+(`layerPieceCornerSatisfies_windowPiece`).
 
 Webster's proof does not spell this out. No new hypothesis.
 -/
@@ -91,21 +92,21 @@ variable (e₀ : R) (he : e₀ * e₀ = e₀) (hcomm : ∀ g, ψ e₀ * ψ g = �
   (hone : ψ 1 * ψ e₀ = ψ e₀)
   {Rb : Type} [Ring Rb] (ρ : R →+* Rb) (hρ : Function.Surjective ρ)
   (hV : ∀ a, ρ a = 0 → ∀ x : EndCornerPart ψ (ψ e₀) hcomm hone, a • x = 0)
-  {L : Type} [AddCommGroup L] [Module Rb L]
+  {Orth : ∀ (G : Type) [AddCommGroup G] [Module Rb G], Prop} (hOrth : ExtensionClosed Rb Orth)
 
 include hQ hBD in
-/-- **The corner of a window-induced piece of prefix loading `P`.** It is right orthogonal when
-every surjective image of the window induction is that is linear along `ρ` for the action of `D`
-and has the kernel of the window loadings applied after `D(e₀)`. -/
-theorem layerPieceCornerOrthogonal_windowPiece (x : IX)
+/-- **The corner of a window-induced piece of prefix loading `P`.** It has a property `Orth` when
+every surjective image of the window induction has it that is linear along `ρ` for the action of
+`D` and has the kernel of the window loadings applied after `D(e₀)`. -/
+theorem layerPieceCornerSatisfies_windowPiece (x : IX)
     (hx : seqCast x.1.val.h₁.symm P = x.2.2)
     (hcrit : ∀ (P' : Type) [AddCommGroup P'] [Module Rb P'] (φ : JX x →+ P'),
       Function.Surjective φ →
       (∀ g v, φ ((castAlg S x.1.val.h₂).symm (D g) • v) = ρ g • φ v) →
       (∀ v, φ v = 0 ↔ eSum S (cutInputOrderedWindowLoadings θ β q t h h₁ x.1 x.2.2) •
         ((castAlg S x.1.val.h₂).symm (D e₀) • v) = 0) →
-      IsRightOrthogonal Rb L P') :
-    LayerPieceCornerOrthogonal ψ e₀ he hcomm hone ρ hρ hV (L := L) hG hF PX[x]
+      Orth P') :
+    LayerPieceCornerSatisfies ψ e₀ he hcomm hone ρ hρ hV (Orth := Orth) hG hF PX[x]
       (windowPiece_mem Q Λ θ β N q t h hQ h₁ ψ B hB c P D hBD x) := by
   have hr : LinearMap.range (π ∘ₗ uX x) = PX[x] := LinearMap.range_comp _ _
   have hu : ∀ g v, ψc g ((π ∘ₗ uX x) v) = (π ∘ₗ uX x) ((castAlg S x.1.val.h₂).symm (D g) • v) :=
@@ -114,8 +115,8 @@ theorem layerPieceCornerOrthogonal_windowPiece (x : IX)
   have hB' : ∀ g : R, ∀ y ∈ LinearMap.range (π ∘ₗ uX x), ψc g y ∈ LinearMap.range (π ∘ₗ uX x) := by
     rintro g _ ⟨v, rfl⟩
     exact (congrArg (· ∈ LinearMap.range (π ∘ₗ uX x)) (hu g v)).mpr (LinearMap.mem_range_self _ _)
-  refine layerPieceCornerOrthogonal_congr ψ e₀ he hcomm hone ρ hρ hV hG hF hr hB' _
-    (layerPieceCornerOrthogonal_range ψ e₀ he hcomm hone ρ hρ hV hG hF (π ∘ₗ uX x) hB'
+  refine layerPieceCornerSatisfies_congr ψ e₀ he hcomm hone ρ hρ hV hG hF hr hB' _
+    (layerPieceCornerSatisfies_range ψ e₀ he hcomm hone ρ hρ hV hG hF (π ∘ₗ uX x) hB'
       (fun g v => (castAlg S x.1.val.h₂).symm (D g) • v) hu
       fun P' _ _ φ hs hφ hk => hcrit P' φ hs hφ fun v => (hk v).trans ?_)
   exact cutInputOrderedWindow_eq_zero_iff Q Λ θ β N q t h h₁ x.1 x.2.2 x.2.1 hQ _

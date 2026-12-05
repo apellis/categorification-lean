@@ -3,7 +3,7 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.Algebra.EndCornerPart
-import Categorification.Algebra.RightOrthogonalKerKilled
+import Categorification.Algebra.ExtensionClosed
 
 /-!
 # Transporting a corner along a linear isomorphism
@@ -124,9 +124,12 @@ theorem conjEnd_ker_smul (a : R) (ha : ρ a = 0)
   have h0 : a • E.symm x = 0 := hV a ha (E.symm x)
   rw [← E.apply_symm_apply x, ← E.map_smul, h0, map_zero]
 
-variable {L : Type u} [AddCommGroup L] [Module Rb L]
+variable {Orth : ∀ (G : Type u) [AddCommGroup G] [Module Rb G], Prop}
+  (hOrth : ExtensionClosed Rb Orth)
 
-/-- **Right orthogonality of a corner piece is that of the corner piece of its image.** -/
+include hOrth in
+/-- **An extension-closed property of a corner piece is that of the corner piece of its
+image.** -/
 theorem kerKilled_endCornerSub_of_conj {F : Submodule k V} (hF : ∀ g : R, ∀ v ∈ F, ψ g v ∈ F)
     {F' : Submodule k W} (hF' : ∀ g : R, ∀ y ∈ F', conjEnd ψ Φ g y ∈ F')
     (hFF' : F.map Φ.toLinearMap = F')
@@ -134,12 +137,12 @@ theorem kerKilled_endCornerSub_of_conj {F : Submodule k V} (hF : ∀ g : R, ∀ 
       letI := moduleOfKerKilled ρ hρ (endCornerSub (conjEnd ψ Φ) (conjEnd ψ Φ e)
           (conjEnd_comm ψ Φ e hcomm) (conjEnd_one_mul ψ Φ e hone) F' hF')
         (ker_smul_submodule _ (conjEnd_ker_smul ψ Φ e hcomm hone ρ hV))
-      IsRightOrthogonal Rb L (endCornerSub (conjEnd ψ Φ) (conjEnd ψ Φ e)
+      Orth (endCornerSub (conjEnd ψ Φ) (conjEnd ψ Φ e)
         (conjEnd_comm ψ Φ e hcomm) (conjEnd_one_mul ψ Φ e hone) F' hF')) :
     letI := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone F hF)
       (ker_smul_submodule _ hV)
-    IsRightOrthogonal Rb L (endCornerSub ψ (ψ e) hcomm hone F hF) :=
-  kerKilled_of_linearEquiv _ _
+    Orth (endCornerSub ψ (ψ e) hcomm hone F hF) :=
+  hOrth.kerKilled_of_linearEquiv _ _
     ((endCornerSubConjEquiv ψ Φ e hcomm hone F hF).trans
       (LinearEquiv.ofEq _ _ (endCornerSub_congr _ _ hF' hFF'))).symm h
 

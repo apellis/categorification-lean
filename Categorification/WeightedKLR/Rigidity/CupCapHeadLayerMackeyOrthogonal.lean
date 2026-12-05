@@ -6,17 +6,18 @@ import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyOuterConj
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyWindowPieces
 
 /-!
-# The lower head-strand layers are right orthogonal to the cap coefficients
+# Ext vanishing from the cap coefficients to the lower head-strand layers
 
 For the trace half of Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19: the window corner
 of the outer Mackey layer `c < N` of `𝕊(S_+ X)` at the end of the window is the direct sum of
 its parts on the suffix-fixed terms. On a term whose suffix is not the common suffix `t₀` of the
 window loadings the window acts by zero, and on the others, moved to the cut `|ν|`
-(`windowCutAct_outerMap`), its corner is right orthogonal to the cap coefficients
-(`kerKilled_endCornerSub_range_window`). So the window corners of the outer layers `c < N` are
-right orthogonal (`kerKilled_windowLayerCorner`), hence so are the head-strand layers `m ≥ 1`
-(`isRightOrthogonal_headLayer`), and the route hypothesis `HeadLayersRightOrthogonal` holds for
-the cap coefficients (`headLayersRightOrthogonal_windowCoef`).
+(`windowCutAct_outerMap`), all Ext groups from the cap coefficients to its corner vanish
+(`kerKilled_endCornerSub_range_window`). So they vanish on the window corners of the outer layers
+`c < N` (`kerKilled_windowLayerCorner`), hence on the head-strand layers `m ≥ 1`
+(`allExtVanish_headLayer`). In particular these layers are right orthogonal to the cap
+coefficients (`isRightOrthogonal_headLayer`), and the route hypothesis `HeadLayersRightOrthogonal`
+holds for them (`headLayersRightOrthogonal_windowCoef`).
 
 Webster's proof does not spell this out. No new hypothesis.
 -/
@@ -125,6 +126,11 @@ local notation:max "hG[" c "]" =>
 set_option hygiene false in
 local notation:max "hF[" c "]" => fun (g : Rw) v hv => windowEndAt_mem_lower X hQ s c g v hv
 set_option hygiene false in
+local notation "AE" => AllExtVanish (StendhalAlgebra k Q Λc ν₀) (WindowCoef Q Λc ν₀ L')
+set_option hygiene false in
+local notation "hAE" => AllExtVanish.extensionClosed (StendhalAlgebra k Q Λc ν₀)
+  (WindowCoef Q Λc ν₀ L')
+set_option hygiene false in
 local notation "good" p:max => windowSuffixLoading j hj θ γ ν₀ s = seqCast p.1.val.h₂ p.2
 
 theorem windowLayerHomAt_comm (c : ℕ) (g : Rw) : ψV[c] eR * ψV[c] g = ψV[c] g * ψV[c] eR :=
@@ -164,21 +170,21 @@ theorem windowLayerHomAt_idem_eq_zero (c : ℕ) (p : OI c) (hp : ¬ good p) :
 
 variable {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λc ν₀) L']
 
-/-- **The window corner of a suffix-fixed term with the common suffix is right orthogonal to
-the cap coefficients** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half):
+/-- **All Ext groups from the cap coefficients to the window corner of a suffix-fixed term with
+the common suffix vanish** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half):
 moved to the cut `|ν|`, it is the corner of the image of the term
 (`kerKilled_endCornerSub_range_window`). -/
-theorem layerPieceCornerOrthogonal_windowOuterPiece (c : ℕ) (hc : c < N) (p : OI c)
+theorem layerPieceCornerSatisfies_windowOuterPiece (c : ℕ) (hc : c < N) (p : OI c)
     (hp : good p)
     (hL' : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : L'), ¬ IsCapGood ν₀ w →
       TensorProductAlgebra.mk Q Λc ν₀ (cupMap k Q Λc ν₀ (e w)) • v = 0) :
-    LayerPieceCornerOrthogonal WE eR redOrderedKLR_mul_self (windowEndAt_comm X hQ s)
-      (windowEndAt_one_mul X hQ s) π hπ hE (L := WindowCoef Q Λc ν₀ L')
+    LayerPieceCornerSatisfies WE eR redOrderedKLR_mul_self (windowEndAt_comm X hQ s)
+      (windowEndAt_one_mul X hQ s) π hπ hE (Orth := AE)
       (G := GV[c]) (F := FV[c]) hG[c] hF[c]
       (windowOuterPiece j hj Q Λ Λc θ γ ν₀ X hQ s c p)
       (fun g _ hy => windowLayerAct_mem_windowOuterPiece X hQ s g c p hy) :=
   kerKilled_endCornerSub_of_conj ψV[c] (LC[c]).symm eR (windowLayerHomAt_comm X hQ s c)
-    (windowLayerHomAt_one_mul X hQ s c) π hπ (windowLayerHomAt_ker_smul X hQ s c)
+    (windowLayerHomAt_one_mul X hQ s c) π hπ (windowLayerHomAt_ker_smul X hQ s c) hAE
     (fun g _ hy => windowLayerAct_mem_windowOuterPiece X hQ s g c p hy)
     (windowCutAct_mem_range X hQ s c p) (windowOuterPiece_map_symm X hQ s c p)
     (kerKilled_endCornerSub_range_window Q θ (ν₀ + γ) Bp p.1 p.2
@@ -191,39 +197,39 @@ theorem layerPieceCornerOrthogonal_windowOuterPiece (c : ℕ) (hc : c < N) (p : 
       (windowPrefixLoading j hj s) (fun _ => rfl) (windowCutAct_comm X hQ s c)
       (windowCutAct_one_mul X hQ s c) (windowCutAct_ker_smul X hQ s c) hc hL')
 
-/-- **The window corner of the outer Mackey layer `c < N` at the end of the window is right
-orthogonal to the cap coefficients** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19,
-trace half): it is the direct sum of its parts on the suffix-fixed terms, which vanish or are
-right orthogonal (`layerPieceCornerOrthogonal_windowOuterPiece`). -/
+/-- **All Ext groups from the cap coefficients to the window corner of the outer Mackey layer
+`c < N` at the end of the window vanish** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19,
+trace half): it is the direct sum of its parts on the suffix-fixed terms, which are zero or have
+this property (`layerPieceCornerSatisfies_windowOuterPiece`). -/
 theorem kerKilled_windowLayerCorner (c : ℕ) (hc : c < N)
     (hL' : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : L'), ¬ IsCapGood ν₀ w →
       TensorProductAlgebra.mk Q Λc ν₀ (cupMap k Q Λc ν₀ (e w)) • v = 0) :
-    LayerCornerOrthogonal WE eR redOrderedKLR_mul_self (windowEndAt_comm X hQ s)
-      (windowEndAt_one_mul X hQ s) π hπ hE (L := WindowCoef Q Λc ν₀ L')
+    LayerCornerSatisfies WE eR redOrderedKLR_mul_self (windowEndAt_comm X hQ s)
+      (windowEndAt_one_mul X hQ s) π hπ hE (Orth := AE)
       (G := GV[c]) (F := FV[c]) hG[c] hF[c] := by
   classical
   exact kerKilled_layerCorner_of_pieces WE eR redOrderedKLR_mul_self (windowEndAt_comm X hQ s)
-    (windowEndAt_one_mul X hQ s) π hπ hE (G := GV[c]) (F := FV[c]) hG[c] hF[c]
+    (windowEndAt_one_mul X hQ s) π hπ hE hAE (G := GV[c]) (F := FV[c]) hG[c] hF[c]
     (windowOuterPiece j hj Q Λ Λc θ γ ν₀ X hQ s c)
     (fun p g _ hy => windowLayerAct_mem_windowOuterPiece X hQ s g c p hy)
     (fun p => good p) (iSupIndep_windowOuterPiece X hQ s c)
     (fun v => windowLayerAct_mem_iSup_windowOuterPiece X hQ s eR c v)
     (fun p hp => windowLayerHomAt_idem_eq_zero X hQ s c p hp)
-    (fun p hp => layerPieceCornerOrthogonal_windowOuterPiece X hQ s c hc p hp hL')
+    (fun p hp => layerPieceCornerSatisfies_windowOuterPiece X hQ s c hc p hp hL')
 
-/-- **The head-strand layers `m ≥ 1` of `e'_s S_+(X)` are right orthogonal to the cap
-coefficients** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half): for `m ≤ N`
+/-- **All Ext groups from the cap coefficients to the head-strand layers `m ≥ 1` of `e'_s S_+(X)`
+vanish** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half): for `m ≤ N`
 the layer is the window corner of the outer Mackey layer `N - m`
 (`headLayerCutMackeyCornerEquiv`, `kerKilled_windowLayerCorner`), and beyond it is zero. -/
-theorem isRightOrthogonal_headLayer (m : ℕ) (hm : 1 ≤ m)
+theorem allExtVanish_headLayer (m : ℕ) (hm : 1 ≤ m)
     (hL' : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : L'), ¬ IsCapGood ν₀ w →
       TensorProductAlgebra.mk Q Λc ν₀ (cupMap k Q Λc ν₀ (e w)) • v = 0) :
     letI := headLayerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
       (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m
-    IsRightOrthogonal (StendhalAlgebra k Q Λc ν₀) (WindowCoef Q Λc ν₀ L')
-      (headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m) := by
+    AE (headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m) := by
   by_cases hmN : m ≤ N
-  · exact kerKilled_of_linearEquiv _ _ (headLayerCutMackeyCornerEquiv X hQ s m hmN).symm
+  · exact ExtensionClosed.kerKilled_of_linearEquiv hAE _ _
+      (headLayerCutMackeyCornerEquiv X hQ s m hmN).symm
       (kerKilled_windowLayerCorner X hQ s (N - m) (by omega) hL')
   · let _ := headLayerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
       (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m
@@ -238,7 +244,19 @@ theorem isRightOrthogonal_headLayer (m : ℕ) (hm : 1 ≤ m)
     have : Subsingleton (headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m) := by
       exact Submodule.subsingleton_iff_eq_bot.2
         ((congrArg (Submodule.map _) hF).trans (Submodule.map_bot _))
-    exact of_subsingleton
+    exact ExtensionClosed.of_subsingleton hAE
+
+/-- **The head-strand layers `m ≥ 1` of `e'_s S_+(X)` are right orthogonal to the cap
+coefficients** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half): all Ext
+groups from the cap coefficients to them vanish (`allExtVanish_headLayer`). -/
+theorem isRightOrthogonal_headLayer (m : ℕ) (hm : 1 ≤ m)
+    (hL' : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : L'), ¬ IsCapGood ν₀ w →
+      TensorProductAlgebra.mk Q Λc ν₀ (cupMap k Q Λc ν₀ (e w)) • v = 0) :
+    letI := headLayerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m
+    IsRightOrthogonal (StendhalAlgebra k Q Λc ν₀) (WindowCoef Q Λc ν₀ L')
+      (headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m) :=
+  (allExtVanish_headLayer X hQ s m hm hL').isRightOrthogonal
 
 /-- **The route hypothesis `HeadLayersRightOrthogonal` holds for the cap coefficients**
 (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half): the head-strand layers
@@ -250,5 +268,21 @@ theorem headLayersRightOrthogonal_windowCoef
       (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s (WindowCoef Q Λc ν₀ L') :=
   headLayersRightOrthogonal_of_stendhal X hQ s fun m hm =>
     isRightOrthogonal_headLayer X hQ s m hm hL'
+
+open CategoryTheory CategoryTheory.Abelian in
+/-- **The projection of the window corner of `S₊ X` to its leading quotient induces a bijection
+on every Ext group from the cap coefficients** (Webster, arXiv:1309.3796v3, §7.3, proof of
+Lemma 7.19, trace half, Claim B): all Ext groups from the cap coefficients to the lower
+head-strand layers vanish (`allExtVanish_headLayer`). No route hypothesis. -/
+theorem plusWindowCorner_ext_bijective_windowCoef (n : ℕ)
+    (hL' : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : L'), ¬ IsCapGood ν₀ w →
+      TensorProductAlgebra.mk Q Λc ν₀ (cupMap k Q Λc ν₀ (e w)) • v = 0) :
+    letI := windowCornerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+      (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s
+    Function.Bijective ((Ext.mk₀ (ModuleCat.ofHom (headFiltStendhal (j := j) (hj := hj) (Q := Q)
+      (Λ := Λ) (Λc := Λc) (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s 1).mkQ)).postcomp
+      (ModuleCat.of (StendhalAlgebra k Q Λc ν₀) (WindowCoef Q Λc ν₀ L')) (add_zero n)) :=
+  plusWindowCorner_ext_bijective X hQ s n fun m hm _ =>
+    ⟨allExtVanish_headLayer X hQ s m hm hL' n, allExtVanish_headLayer X hQ s m hm hL' (n + 1)⟩
 
 end Categorification.Stendhal.CupCap

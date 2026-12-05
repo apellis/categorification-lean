@@ -10,7 +10,8 @@ import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
 
 For a `C`-module `L`, the property of a `C`-module `G` that `Extⁿ_C(L, G) = 0` for every `n`
 (`AllExtVanish C L G`) is invariant under isomorphisms, holds for zero modules and is closed
-under extensions (`AllExtVanish.extensionClosed`), by the long exact Ext sequence.
+under extensions (`AllExtVanish.extensionClosed`), by the long exact Ext sequence. It implies right
+orthogonality (`AllExtVanish.isRightOrthogonal`).
 
 In the trace half of B. Webster, *Knot invariants and higher representation theory*,
 arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, this assembles the vanishing of all Ext groups
@@ -68,6 +69,26 @@ theorem extensionClosed : ExtensionClosed C (fun G _ _ => AllExtVanish C L G) wh
         (Subsingleton.elim _ _)
       rw [← hx₁, Subsingleton.elim x₁ 0, Ext.zero_comp]
     exact (h0 a).trans (h0 b).symm
+
+/-- **Vanishing of all Ext groups gives right orthogonality**: `Ext⁰` is `Hom`, and the vanishing
+of `Ext¹` splits every extension. -/
+theorem isRightOrthogonal {G : Type u} [AddCommGroup G] [Module C G] (h : AllExtVanish C L G) :
+    IsRightOrthogonal C L G where
+  hom_eq_zero g := by
+    have h0 := h 0
+    have h1 := (Ext.mk₀_bijective (ModuleCat.of C L) (ModuleCat.of C G)).1
+      (Subsingleton.elim (Ext.mk₀ (ModuleCat.ofHom g)) (Ext.mk₀ 0))
+    exact congrArg ModuleCat.Hom.hom h1
+  exists_lift E _ _ F eF g := by
+    let K := F.mkQ.shortComplexKer
+    have hK : K.ShortExact := LinearMap.shortExact_shortComplexKer F.mkQ_surjective
+    have h1 : Subsingleton (Ext (ModuleCat.of C L) K.X₁ 1) :=
+      of_iso ((LinearEquiv.ofEq _ _ (Submodule.ker_mkQ F)).trans eF).toModuleIso (h 1)
+    obtain ⟨x₂, hx₂⟩ := Ext.covariant_sequence_exact₃ (ModuleCat.of C L) hK
+      (Ext.mk₀ (ModuleCat.ofHom g)) (zero_add 1) (Subsingleton.elim _ _)
+    obtain ⟨f, rfl⟩ := (Ext.mk₀_bijective _ _).2 x₂
+    rw [Ext.mk₀_comp_mk₀] at hx₂
+    exact ⟨f.hom, congrArg ModuleCat.Hom.hom ((Ext.mk₀_bijective _ _).1 hx₂)⟩
 
 end AllExtVanish
 

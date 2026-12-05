@@ -20,7 +20,7 @@ otherwise.
 
 So the window corner of a term whose suffix is not `t₀` is zero, and the window corner of the
 other terms is right orthogonal as soon as its image at the cut `|ν|` is
-(`kerKilled_headLayerMackeyCornerPiece_of_cut`).
+(`layerPieceCornerOrthogonal_windowOuterPiece`).
 
 Webster's proof does not spell this out. No new hypothesis.
 -/

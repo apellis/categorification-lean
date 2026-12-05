@@ -3,7 +3,7 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.CupCapHeadLayerMackeyInnerFiltration
-import Categorification.Algebra.EndCornerPieces
+import Categorification.WeightedKLR.Rigidity.CupCapLayerCornerPieces
 
 /-!
 # The corner of an inner Mackey layer from its window-induced pieces
@@ -16,7 +16,9 @@ pieces whose prefix loading is not `P` have zero corner. This file supplies the 
 `kerKilled_endCorner_of_iSupIndep` and `kerKilled_endCornerSub_piece_of_not_good` for the
 window-induced pieces: the action on a piece (`windowPiece_ite`), stability
 (`windowPiece_mem`), independence (`iSupIndep_windowPieceImage`) and that the idempotent maps into
-their sum (`windowIdem_mem_iSup_windowPiece`).
+their sum (`windowIdem_mem_iSup_windowPiece`), and kills the pieces of another prefix loading
+(`windowIdem_eq_zero_of_ne`). Hence the corner of the layer is right orthogonal when the corners of
+the pieces of prefix loading `P` are (`layerCornerOrthogonal_innerLayer`).
 
 Webster's proof does not spell this out. No new hypothesis.
 -/
@@ -211,5 +213,31 @@ theorem windowIdem_mem_iSup_windowPiece (v) : ψc e₀ v ∈ ⨆ x : IX, PX[x] :
   (cutInputOrderedNestedMap_surjective Q Λ θ β N q t h p.card c v).elim fun m hm =>
     (congrArg (fun w => ψc e₀ w ∈ ⨆ x : IX, PX[x]) hm).mp
       (windowIdem_nestedMap_mem_iSup_windowPiece Q Λ θ β N q t h hQ h₁ ψ B hB c e₀ m)
+
+include hQ hBD in
+/-- The window idempotent kills a window-induced piece whose prefix loading is not `P`. -/
+theorem windowIdem_eq_zero_of_ne (x : IX) (hx : ¬ seqCast x.1.val.h₁.symm P = x.2.2) :
+    ∀ y ∈ PX[x], ψc e₀ y = 0 :=
+  idem_eq_zero_of_not_good ψc π (J := JX) uX gX dX hP e₀ x hx
+
+variable (he : e₀ * e₀ = e₀) (hcomm : ∀ g, ψ e₀ * ψ g = ψ g * ψ e₀) (hone : ψ 1 * ψ e₀ = ψ e₀)
+  {Rb : Type} [Ring Rb] (ρ : R →+* Rb) (hρ : Function.Surjective ρ)
+  (hV : ∀ a, ρ a = 0 → ∀ x : EndCornerPart ψ (ψ e₀) hcomm hone, a • x = 0)
+  {L : Type} [AddCommGroup L] [Module Rb L]
+
+include hQ hBD he in
+/-- **The corner of an inner Mackey layer is right orthogonal when the corners of its
+window-induced pieces of prefix loading `P` are.** -/
+theorem layerCornerOrthogonal_innerLayer
+    (hgood : ∀ x : IX, seqCast x.1.val.h₁.symm P = x.2.2 →
+      LayerPieceCornerOrthogonal ψ e₀ he hcomm hone ρ hρ hV (L := L) hG hF PX[x]
+        (windowPiece_mem Q Λ θ β N q t h hQ h₁ ψ B hB c P D hBD x)) :
+    LayerCornerOrthogonal ψ e₀ he hcomm hone ρ hρ hV (L := L) hG hF :=
+  kerKilled_layerCorner_of_pieces ψ e₀ he hcomm hone ρ hρ hV hG hF (fun x : IX => PX[x])
+    (windowPiece_mem Q Λ θ β N q t h hQ h₁ ψ B hB c P D hBD)
+    (fun x : IX => seqCast x.1.val.h₁.symm P = x.2.2)
+    (iSupIndep_windowPieceImage Q Λ θ β N q t h hQ h₁ c)
+    (windowIdem_mem_iSup_windowPiece Q Λ θ β N q t h hQ h₁ ψ B hB c e₀)
+    (windowIdem_eq_zero_of_ne Q Λ θ β N q t h hQ h₁ ψ B hB c P D hBD e₀) hgood
 
 end Categorification.Stendhal.CupCap

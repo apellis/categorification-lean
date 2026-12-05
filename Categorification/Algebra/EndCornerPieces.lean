@@ -3,16 +3,17 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.Algebra.EndCornerIndependent
-import Categorification.Algebra.RightOrthogonalKerKilled
+import Categorification.Algebra.ExtensionClosed
 
 /-!
-# Right orthogonality of a corner from pieces on which the action is diagonal
+# Extension-closed properties of a corner from pieces on which the action is diagonal
 
 Let `ψ` act on `L`, and let `L` contain independent pieces `π(range u_x)` such that `ψ(g)` acts
 on the piece `x` through the piece itself when `x` is good and by zero otherwise. If the image of
-the idempotent `ψ(e)` lies in the sum of the pieces, the corner of `ψ(e)` is right orthogonal over
-a quotient of the acting ring as soon as the corners of the good pieces are
-(`kerKilled_endCornerSub_piece_of_not_good`, `kerKilled_endCorner_of_iSupIndep`).
+the idempotent `ψ(e)` lies in the sum of the pieces, a property of modules over a quotient of the
+acting ring that is closed under extensions (`ExtensionClosed`), such as right orthogonality or
+the vanishing of all Ext groups from a fixed module, holds for the corner of `ψ(e)` as soon as it
+holds for the corners of the good pieces (`kerKilled_endCornerSub_piece_of_not_good`, `kerKilled_endCorner_of_iSupIndep`).
 
 In the trace half of Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, the pieces are the
 window-induced pieces of an inner Mackey layer and the good ones have the prefix loading of the
@@ -47,7 +48,8 @@ theorem piece_mem_of_ite (x : ι) :
 variable (e : R) (he : e * e = e) (hcomm : ∀ g, ψ e * ψ g = ψ g * ψ e) (hone : ψ 1 * ψ e = ψ e)
   (ρ : R →+* Rb) (hρ : Function.Surjective ρ)
   (hV : ∀ a, ρ a = 0 → ∀ x : EndCornerPart ψ (ψ e) hcomm hone, a • x = 0)
-  {Lc : Type u} [AddCommGroup Lc] [Module Rb Lc]
+  {Orth : ∀ (G : Type u) [AddCommGroup G] [Module Rb G], Prop}
+  (hOrth : ExtensionClosed Rb Orth)
 
 include hact in
 /-- The idempotent kills a piece that is not good. -/
@@ -68,14 +70,14 @@ theorem endCornerSub_piece_eq_bot (x : ι) (hx : ¬ good x) :
   rw [← y.prop, ← hv, hact x e v, ite_eq_right_iff.2 fun h => (hx h).elim]
   rfl
 
-include hact in
-/-- The corner of a piece that is not good is right orthogonal to everything. -/
+include hact hOrth in
+/-- A property closed under extensions holds for the corner of a piece that is not good. -/
 theorem kerKilled_endCornerSub_piece_of_not_good
     (hB : ∀ x, ∀ g : R, ∀ y ∈ (LinearMap.range (u x)).map π,
       ψ g y ∈ (LinearMap.range (u x)).map π) (x : ι) (hx : ¬ good x) :
     letI := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone
       ((LinearMap.range (u x)).map π) (hB x)) (ker_smul_submodule _ hV)
-    IsRightOrthogonal Rb Lc (endCornerSub ψ (ψ e) hcomm hone
+    Orth (endCornerSub ψ (ψ e) hcomm hone
       ((LinearMap.range (u x)).map π) (hB x)) := by
   let _ := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone
     ((LinearMap.range (u x)).map π) (hB x)) (ker_smul_submodule _ hV)
@@ -83,16 +85,17 @@ theorem kerKilled_endCornerSub_piece_of_not_good
       (hB x)) := by
     rw [endCornerSub_piece_eq_bot ψ π u good dact hact e hcomm hone x hx]
     infer_instance
-  exact of_subsingleton
+  exact hOrth.of_subsingleton
 
 omit [Module k M] in
-/-- The corner of a stable submodule killed by the idempotent is right orthogonal to
-everything. -/
+include hOrth in
+/-- A property closed under extensions holds for the corner of a stable submodule killed by the
+idempotent. -/
 theorem kerKilled_endCornerSub_of_idem_eq_zero (B : Submodule k L)
     (hB : ∀ g : R, ∀ y ∈ B, ψ g y ∈ B) (hkill : ∀ y ∈ B, ψ e y = 0) :
     letI := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone B hB)
       (ker_smul_submodule _ hV)
-    IsRightOrthogonal Rb Lc (endCornerSub ψ (ψ e) hcomm hone B hB) := by
+    Orth (endCornerSub ψ (ψ e) hcomm hone B hB) := by
   let _ := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone B hB)
     (ker_smul_submodule _ hV)
   have : Subsingleton (endCornerSub ψ (ψ e) hcomm hone B hB) := by
@@ -101,7 +104,7 @@ theorem kerKilled_endCornerSub_of_idem_eq_zero (B : Submodule k L)
         (w : EndCornerPart ψ (ψ e) hcomm hone) = 0 := fun w =>
       EndCornerPart.ext ((w : EndCornerPart ψ (ψ e) hcomm hone).prop.symm.trans (hkill _ w.2))
     rw [h0 y, h0 z]
-  exact of_subsingleton
+  exact hOrth.of_subsingleton
 
 end Categorification
 
@@ -114,21 +117,22 @@ variable {k : Type*} [CommRing k] {R Rb : Type u} [Ring R] [Ring Rb] {L : Type u
   (hcomm : ∀ g, ψ e * ψ g = ψ g * ψ e) (hone : ψ 1 * ψ e = ψ e)
   (ρ : R →+* Rb) (hρ : Function.Surjective ρ)
   (hV : ∀ a, ρ a = 0 → ∀ x : EndCornerPart ψ (ψ e) hcomm hone, a • x = 0)
-  {Lc : Type u} [AddCommGroup Lc] [Module Rb Lc]
+  {Orth : ∀ (G : Type u) [AddCommGroup G] [Module Rb G], Prop}
+  (hOrth : ExtensionClosed Rb Orth)
   {ι : Type*} [Finite ι] (P : ι → Submodule k L) (hB : ∀ x, ∀ g : R, ∀ y ∈ P x, ψ g y ∈ P x)
 
-include he in
-/-- **The corner is right orthogonal when the corners of the pieces of an independent
-decomposition are.** It suffices that the pieces are independent, stable and contain the image
+include he hOrth in
+/-- **An extension-closed property holds for the corner when it holds for the corners of the
+pieces of an independent decomposition.** It suffices that the pieces are independent, stable and contain the image
 of the idempotent. -/
 theorem kerKilled_endCorner_of_iSupIndep (hind : iSupIndep P) (hεB : ∀ v, ψ e v ∈ ⨆ x, P x)
     (hall : ∀ x,
       letI := moduleOfKerKilled ρ hρ (endCornerSub ψ (ψ e) hcomm hone (P x) (hB x))
         (ker_smul_submodule _ hV)
-      IsRightOrthogonal Rb Lc (endCornerSub ψ (ψ e) hcomm hone (P x) (hB x))) :
+      Orth (endCornerSub ψ (ψ e) hcomm hone (P x) (hB x))) :
     letI := moduleOfKerKilled ρ hρ (EndCornerPart ψ (ψ e) hcomm hone) hV
-    IsRightOrthogonal Rb Lc (EndCornerPart ψ (ψ e) hcomm hone) :=
-  kerKilled_of_iSupIndep hV (iSupIndep_endCornerSub ψ (ψ e) hcomm hone P hB hind)
+    Orth (EndCornerPart ψ (ψ e) hcomm hone) :=
+  hOrth.kerKilled_of_iSupIndep hV (iSupIndep_endCornerSub ψ (ψ e) hcomm hone P hB hind)
     (iSup_endCornerSub_eq_top ψ (ψ e) hcomm hone P hB (by rw [← map_mul, he])
       (fun x => hB x e) hεB) hall
 

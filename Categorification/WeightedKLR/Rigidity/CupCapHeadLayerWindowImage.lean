@@ -14,8 +14,8 @@ Lemma 7.19, each inner Mackey term is the image of a module induced from a nonem
 and the window, by a map that is linear along the Stendhal quotient and whose kernel is the kernel
 of the projector to red-ordered loadings. Such an image is the induced module of the quotient of
 the coefficients by the kernel of the ordered projector of the window factor
-(`indMapRight_mkQ_eq_zero_iff_redOrdered`), so it is right orthogonal to the cap coefficients
-(`isRightOrthogonal_of_windowInd_image`).
+(`indMapRight_mkQ_eq_zero_iff_redOrdered`), so all Ext groups from the cap coefficients to it
+vanish (`allExtVanish_of_windowInd_image`).
 -/
 
 noncomputable section
@@ -102,16 +102,16 @@ private def orderedKer : Submodule D N where
 variable {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λc (γ + η)) L']
 
 include hQ hφs hφ hker in
-/-- **The ordered image of a window-induced module is right orthogonal to the cap
-coefficients** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half). Let
+/-- **All Ext groups from the cap coefficients to the ordered image of a window-induced module
+vanish** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half). Let
 `φ : Ind N → P` be surjective onto a module over the Stendhal algebra of the window, linear along
 the Stendhal quotient, with kernel the kernel of the projector to red-ordered loadings. If the
-black block is nonempty, `P` is right orthogonal to the cap coefficients supported at the cap
-loadings. -/
-theorem isRightOrthogonal_of_windowInd_image (hγ : γ ≠ 0)
+black block is nonempty, all Ext groups to `P` from the cap coefficients supported at the cap
+loadings vanish. -/
+theorem allExtVanish_of_windowInd_image (hγ : γ ≠ 0)
     (hL' : ∀ (w : Seq (stendhalWeight 2 (γ + η))) (v : L'), ¬ IsCapGood (γ + η) w →
       TensorProductAlgebra.mk Q Λc (γ + η) (cupMap k Q Λc (γ + η) (e w)) • v = 0) :
-    IsRightOrthogonal Tw (WindowCoef Q Λc (γ + η) L') P := by
+    AllExtVanish Tw (WindowCoef Q Λc (γ + η) L') P := by
   have hsym : KLRSymm S := stendhalQ_symm (Q := Q) (Λ := Λc) hQ
   let K := orderedKer N hQ φ hφ hker
   let ψ : J N →ₗ[Rw] J (N ⧸ K) :=
@@ -147,8 +147,9 @@ theorem isRightOrthogonal_of_windowInd_image (hγ : γ ≠ 0)
   have hM (a : Rw) (y : J (N ⧸ K)) :
       stendhalOfKLR Q Λc (γ + η) (castAlg S (windowWeight_eq γ η) a) • y = a • y :=
     moduleOfKerKilled_smul ρ hρ (J (N ⧸ K)) hkill a y
-  have hJ := isRightOrthogonal_windowInd_of_stendhalAction (N ⧸ K) hQ hγ hL' hM
-  refine hJ.of_linearEquiv (linearEquivOfKerKilled ρ hρ e fun a y => ?_)
+  have hJ := allExtVanish_windowInd_of_stendhalAction (N ⧸ K) hQ hγ hL' hM
+  refine (AllExtVanish.extensionClosed _ _).of_linearEquiv hJ
+    (linearEquivOfKerKilled ρ hρ e fun a y => ?_)
   rw [moduleOfKerKilled_smul ρ hρ (J (N ⧸ K)) hkill a y]
   exact hequiv a y
 

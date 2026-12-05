@@ -14,9 +14,9 @@ window `(η, μ, μ*)`, with all strands read in the labels of `λ⁺`, and the 
 the window acts through `windowElement`. The relabelling `𝐢 ↦ c ∘ 𝐢` along the window colours
 `c` (`windowColourRelabel`) gives `windowElement` (`relabelHom_windowColourRelabel`), and it
 identifies these inductions with inductions in the labels of `(μ, μ*)`. So the criterion
-`isRightOrthogonal_of_windowInd_image` applies to them
-(`isRightOrthogonal_of_windowInd_relabel_image`), also with the kernel of the window loadings of
-an inner Mackey piece (`isRightOrthogonal_of_windowInd_relabel_loadings`).
+`allExtVanish_of_windowInd_image` applies to them
+(`allExtVanish_of_windowInd_relabel_image`), also with the kernel of the window loadings of
+an inner Mackey piece (`allExtVanish_of_windowInd_relabel_loadings`).
 
 Webster's proof does not spell this out. No new hypothesis.
 -/
@@ -156,15 +156,15 @@ variable (b η ν₀ : Multiset I) {γ' δ' : Multiset C}
   {L' : Type} [AddCommGroup L'] [Module (TensorProductAlgebra k Q Λc ν₀) L']
 
 include hγ' hδ' hQ hφs hφ hker in
-/-- **The ordered image of a window-induced module in the labels of `λ⁺` is right orthogonal to
-the cap coefficients** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half). The
+/-- **All Ext groups from the cap coefficients to the ordered image of a window-induced module in
+the labels of `λ⁺` vanish** (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half). The
 module is induced from a nonempty black block `b` and the rest `(η, μ, μ*)` of the window, read
 along the window colours, and the affine KLR algebra of the window acts through
 `windowElement`. -/
-theorem isRightOrthogonal_of_windowInd_relabel_image (hb : b ≠ 0) (hν : b + η = ν₀)
+theorem allExtVanish_of_windowInd_relabel_image (hb : b ≠ 0) (hν : b + η = ν₀)
     (hL' : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : L'), ¬ IsCapGood ν₀ w →
       TensorProductAlgebra.mk Q Λc ν₀ (cupMap k Q Λc ν₀ (e w)) • v = 0) :
-    IsRightOrthogonal (StendhalAlgebra k Q Λc ν₀) (WindowCoef Q Λc ν₀ L') P := by
+    AllExtVanish (StendhalAlgebra k Q Λc ν₀) (WindowCoef Q Λc ν₀ L') P := by
   subst hν hγ' hδ'
   have hb1 : (b.map (Sum.inl : I → I ⊕ Fin 2)).map (windowColour j hj) = b.map Sum.inl := by
     rw [Multiset.map_map]
@@ -201,7 +201,7 @@ theorem isRightOrthogonal_of_windowInd_relabel_image (hb : b ≠ 0) (hν : b + �
       change tensorRelabel R₁ R₂ (c • d) • n = c • (tensorRelabel R₁ R₂ d • n)
       rw [map_smul, smul_assoc]⟩
   let rI := relabelInd R₁ R₂ R happ (LinearEquiv.refl k N) (fun _ _ => rfl)
-  refine isRightOrthogonal_of_windowInd_image N hQ (φ.comp rI.toAddMonoidHom)
+  refine allExtVanish_of_windowInd_image N hQ (φ.comp rI.toAddMonoidHom)
     (hφs.comp rI.surjective) (fun a x => ?_) (fun x => ?_) hb hL'
   · have hs : rI (a • x) = relabelHom R a • rI x :=
       relabelInd_smul R₁ R₂ R happ (LinearEquiv.refl k N) (fun _ _ => rfl) a x
@@ -221,22 +221,22 @@ include hγ' hδ' hQ hφs hφ in
 /-- **The criterion with the window loadings of an inner Mackey piece**: the kernel may be
 given by a set `T` of loadings applied after the window element of the red-ordered idempotent,
 as long as `T` is empty or consists of all red-ordered loadings. -/
-theorem isRightOrthogonal_of_windowInd_relabel_loadings (T : Finset (Seq (γ' + δ')))
+theorem allExtVanish_of_windowInd_relabel_loadings (T : Finset (Seq (γ' + δ')))
     (hT : T.Nonempty → T = Finset.univ.filter (IsRedOrdered (μ := γ' + δ')))
     (hkerT : ∀ x : Ind Sp γ' δ' N, φ x = 0 ↔ eSum Sp T •
       ((castAlg Sp h₂).symm (windowElement j hj Q Λ Λc ν₀ (redOrderedKLR k Q Λc ν₀)) • x) = 0)
     (hb : b ≠ 0) (hν : b + η = ν₀)
     (hL' : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : L'), ¬ IsCapGood ν₀ w →
       TensorProductAlgebra.mk Q Λc ν₀ (cupMap k Q Λc ν₀ (e w)) • v = 0) :
-    IsRightOrthogonal (StendhalAlgebra k Q Λc ν₀) (WindowCoef Q Λc ν₀ L') P := by
+    AllExtVanish (StendhalAlgebra k Q Λc ν₀) (WindowCoef Q Λc ν₀ L') P := by
   rcases T.eq_empty_or_nonempty with hT0 | hTn
   · have : Subsingleton P := ⟨fun y y' => by
       obtain ⟨x, rfl⟩ := hφs y
       obtain ⟨x', rfl⟩ := hφs y'
       rw [(hkerT x).2 (by rw [hT0, eSum_empty, zero_smul]),
         (hkerT x').2 (by rw [hT0, eSum_empty, zero_smul])]⟩
-    exact IsRightOrthogonal.of_subsingleton
-  refine isRightOrthogonal_of_windowInd_relabel_image b η ν₀ hγ' hδ' h₂ N hQ φ hφs hφ
+    exact (AllExtVanish.extensionClosed _ _).of_subsingleton
+  refine allExtVanish_of_windowInd_relabel_image b η ν₀ hγ' hδ' h₂ N hQ φ hφs hφ
     (fun x => (hkerT x).trans ?_) hb hν hL'
   rw [smul_smul, hT hTn, eSum_redOrdered_mul_windowElement]
 

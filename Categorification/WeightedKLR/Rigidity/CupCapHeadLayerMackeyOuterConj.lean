@@ -18,9 +18,9 @@ concatenation `Z_g = ι_{π,W}(e(pre s) ⊗ ρ(g))` of the prefix idempotent and
 when the fixed suffix of the term is the common suffix `t₀` of the window loadings, and by zero
 otherwise.
 
-So the window corner of a term whose suffix is not `t₀` is zero, and the window corner of the
-other terms is right orthogonal as soon as its image at the cut `|ν|` is
-(`layerPieceCornerOrthogonal_windowOuterPiece`).
+So the window corner of a term whose suffix is not `t₀` is zero, and an extension-closed property
+holds for the window corner of the other terms as soon as it holds for its image at the cut `|ν|`
+(`layerPieceCornerSatisfies_windowOuterPiece`).
 
 Webster's proof does not spell this out. No new hypothesis.
 -/

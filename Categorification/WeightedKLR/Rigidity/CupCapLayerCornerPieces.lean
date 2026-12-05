@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.WeightedKLR.Rigidity.CupCapCornerFiltrationOrthogonal
 import Categorification.Algebra.EndCornerPieces
+import Categorification.Algebra.EndCornerImage
 
 /-!
 # Right orthogonality of a layer corner from pieces
@@ -14,7 +15,9 @@ kills the pieces that are not good. Then the corner of the layer is right orthog
 quotient of the acting ring as soon as the corners of the good pieces are
 (`kerKilled_layerCorner_of_pieces`). The two orthogonality statements are definitions
 (`LayerPieceCornerOrthogonal`, `LayerCornerOrthogonal`) so that statements about concrete layers
-do not elaborate the module structures again.
+do not elaborate the module structures again. The corner of the image of a map `u` along which the
+action is intertwined is right orthogonal when every surjective image of the source, linear along
+`ρ` and with the kernel of `v ↦ e u(v)`, is (`layerPieceCornerOrthogonal_range`).
 
 In the trace half of Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, the layers are those of
 the inner Mackey filtration of a suffix-fixed term, the pieces are their window-induced pieces,
@@ -75,5 +78,40 @@ theorem kerKilled_layerCorner_of_pieces (good : ι → Prop) (hind : iSupIndep P
         kerKilled_endCornerSub_of_idem_eq_zero (subLayerHom ψ hG hF) e
           (subLayerHom_comm ψ hG hF e hcomm) (subLayerHom_one_mul ψ hG hF e hone) ρ hρ
           (layerCorner_ker_smul ψ e he hcomm hone ρ hV hG hF) (P x) (hP x) (hkill x hx)
+
+/-- Right orthogonality of the corner of a piece depends only on the piece. -/
+theorem layerPieceCornerOrthogonal_congr {B B' : Submodule k (SubLayer G F)} (h : B = B')
+    (hB : ∀ g : R, ∀ y ∈ B, subLayerHom ψ hG hF g y ∈ B)
+    (hB' : ∀ g : R, ∀ y ∈ B', subLayerHom ψ hG hF g y ∈ B')
+    (hBo : LayerPieceCornerOrthogonal ψ e he hcomm hone ρ hρ hV (L := L) hG hF B hB) :
+    LayerPieceCornerOrthogonal ψ e he hcomm hone ρ hρ hV (L := L) hG hF B' hB' := by
+  subst h
+  exact hBo
+
+/-- **The corner of the image of an intertwining map.** Let `u : J → G/F` intertwine maps
+`a(g)` of `J` with the action. The corner of the image of `u` is right orthogonal if every
+surjective image `φ` of `J`, linear along `ρ` and with the kernel of `v ↦ e u(v)`, is. -/
+theorem layerPieceCornerOrthogonal_range {J : Type*} [AddCommGroup J] [Module k J]
+    (u : J →ₗ[k] SubLayer G F)
+    (hB : ∀ g : R, ∀ y ∈ LinearMap.range u, subLayerHom ψ hG hF g y ∈ LinearMap.range u)
+    (a : R → J → J) (hu : ∀ g v, subLayerHom ψ hG hF g (u v) = u (a g v))
+    (hcrit : ∀ (P : Type u) [AddCommGroup P] [Module Rb P] (φ : J →+ P),
+      Function.Surjective φ → (∀ g v, φ (a g v) = ρ g • φ v) →
+      (∀ v, φ v = 0 ↔ u (a e v) = 0) → IsRightOrthogonal Rb L P) :
+    LayerPieceCornerOrthogonal ψ e he hcomm hone ρ hρ hV (L := L) hG hF
+      (LinearMap.range u) hB := by
+  have hk : ∀ a, ρ a = 0 → ∀ x : endCornerSub (subLayerHom ψ hG hF)
+      (subLayerHom ψ hG hF e) (subLayerHom_comm ψ hG hF e hcomm)
+      (subLayerHom_one_mul ψ hG hF e hone) (LinearMap.range u) hB, a • x = 0 :=
+    ker_smul_submodule _ (layerCorner_ker_smul ψ e he hcomm hone ρ hV hG hF)
+  let _ := moduleOfKerKilled ρ hρ (endCornerSub (subLayerHom ψ hG hF)
+    (subLayerHom ψ hG hF e) (subLayerHom_comm ψ hG hF e hcomm)
+    (subLayerHom_one_mul ψ hG hF e hone) (LinearMap.range u) hB) hk
+  let φ := endCornerImageMap (subLayerHom ψ hG hF) e (subLayerHom_comm ψ hG hF e hcomm)
+    (subLayerHom_one_mul ψ hG hF e hone) u hB he
+  refine hcrit _ φ (endCornerImageMap_surjective _ _ _ _ u hB he) (fun g v => ?_) (fun v => ?_)
+  · exact (endCornerImageMap_act _ _ _ _ u hB he a hu g v).trans
+      (moduleOfKerKilled_smul ρ hρ _ hk g (φ v)).symm
+  · exact (endCornerImageMap_eq_zero_iff _ _ _ _ u hB he v).trans (by rw [hu])
 
 end Categorification

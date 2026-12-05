@@ -105,6 +105,40 @@ theorem castAlg_symm_redOrderedKLR (b η : Multiset I) :
   refine (AlgEquiv.symm_apply_eq _).2 ((key (windowWeight_eq b η)).symm.trans ?_)
   simp only [eSum]
 
+omit [DecidableEq I] in
+/-- The window colours keep a loading red-ordered. -/
+theorem isRedOrdered_map_windowColour {μ : Multiset (I ⊕ Fin 2)} (t : Seq μ)
+    (ht : IsRedOrdered t) : IsRedOrdered (Seq.map (windowColour j hj) t) := by
+  intro a b' r r' hab ha hb
+  rw [Seq.map_lbl, congrFun (windowColour_eq_comp (I := I) (j := j) (hj := hj)),
+    Function.comp_apply] at ha hb
+  rcases hta : t.lbl (Fin.cast (Multiset.card_map _ μ) a) with i | r₀ <;> rw [hta] at ha
+  · simp at ha
+  rcases htb : t.lbl (Fin.cast (Multiset.card_map _ μ) b') with i | r₀' <;> rw [htb] at hb
+  · simp at hb
+  have h₀ := ht _ _ r₀ r₀' hab hta htb
+  simp only [Sum.map_inr, Sum.inr.injEq] at ha hb
+  subst ha hb
+  rw [Fin.lt_def] at h₀ ⊢
+  simp only [Fin.val_natAdd, Fin.val_castAdd]
+  omega
+
+open Classical in
+/-- The window element of the red-ordered idempotent is a sum of red-ordered idempotents. -/
+theorem eSum_redOrdered_mul_windowElement {ν₀ : Multiset I} {μ : Multiset C}
+    (h₂ : μ = (stendhalWeight 2 ν₀).map (windowColour j hj)) :
+    eSum Sp (Finset.univ.filter (IsRedOrdered (μ := μ))) *
+        (castAlg Sp h₂).symm (windowElement j hj Q Λ Λc ν₀ (redOrderedKLR k Q Λc ν₀)) =
+      (castAlg Sp h₂).symm (windowElement j hj Q Λ Λc ν₀ (redOrderedKLR k Q Λc ν₀)) := by
+  subst h₂
+  change eSum Sp _ * windowElement j hj Q Λ Λc ν₀ (redOrderedKLR k Q Λc ν₀) =
+    windowElement j hj Q Λ Λc ν₀ (redOrderedKLR k Q Λc ν₀)
+  rw [redOrderedKLR, map_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun t ht => ?_
+  rw [windowElement_e, eSum_mul_e]
+  exact ite_eq_left_iff.2 fun h => (h (Finset.mem_filter.2 ⟨Finset.mem_univ _,
+    isRedOrdered_map_windowColour t (Finset.mem_filter.1 ht).2⟩)).elim
+
 variable (b η ν₀ : Multiset I) {γ' δ' : Multiset C}
   (hγ' : b.map Sum.inl = γ') (hδ' : (stendhalWeight 2 η).map (windowColour j hj) = δ')
   (h₂ : γ' + δ' = (stendhalWeight 2 ν₀).map (windowColour j hj))
@@ -179,5 +213,29 @@ theorem isRightOrthogonal_of_windowInd_relabel_image (hb : b ≠ 0) (hν : b + �
     change φ (rI x) = 0 ↔ _
     rw [hker, ← castAlg_symm_redOrderedKLR, ← ha, ← hkey, ← hs, AlgEquiv.symm_apply_apply]
     exact LinearEquiv.map_eq_zero_iff rI
+
+open Classical in
+include hγ' hδ' hQ hφs hφ in
+/-- **The criterion with the window loadings of an inner Mackey piece**: the kernel may be
+given by a set `T` of loadings applied after the window element of the red-ordered idempotent,
+as long as `T` is empty or consists of all red-ordered loadings. -/
+theorem isRightOrthogonal_of_windowInd_relabel_loadings (T : Finset (Seq (γ' + δ')))
+    (hT : T.Nonempty → T = Finset.univ.filter (IsRedOrdered (μ := γ' + δ')))
+    (hkerT : ∀ x : Ind Sp γ' δ' N, φ x = 0 ↔ eSum Sp T •
+      ((castAlg Sp h₂).symm (windowElement j hj Q Λ Λc ν₀ (redOrderedKLR k Q Λc ν₀)) • x) = 0)
+    (hb : b ≠ 0) (hν : b + η = ν₀)
+    (hL' : ∀ (w : Seq (stendhalWeight 2 ν₀)) (v : L'), ¬ IsCapGood ν₀ w →
+      TensorProductAlgebra.mk Q Λc ν₀ (cupMap k Q Λc ν₀ (e w)) • v = 0) :
+    IsRightOrthogonal (StendhalAlgebra k Q Λc ν₀) (WindowCoef Q Λc ν₀ L') P := by
+  rcases T.eq_empty_or_nonempty with hT0 | hTn
+  · have : Subsingleton P := ⟨fun y y' => by
+      obtain ⟨x, rfl⟩ := hφs y
+      obtain ⟨x', rfl⟩ := hφs y'
+      rw [(hkerT x).2 (by rw [hT0, eSum_empty, zero_smul]),
+        (hkerT x').2 (by rw [hT0, eSum_empty, zero_smul])]⟩
+    exact IsRightOrthogonal.of_subsingleton
+  refine isRightOrthogonal_of_windowInd_relabel_image b η ν₀ hγ' hδ' h₂ N hQ φ hφs hφ
+    (fun x => (hkerT x).trans ?_) hb hν hL'
+  rw [smul_smul, hT hTn, eSum_redOrdered_mul_windowElement]
 
 end Categorification.Stendhal.CupCap

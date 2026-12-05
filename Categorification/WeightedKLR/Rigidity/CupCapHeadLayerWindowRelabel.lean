@@ -12,10 +12,11 @@ In the trace half of Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, the
 pieces of the inner Mackey layers are modules induced from a black block `b` and the rest of the
 window `(η, μ, μ*)`, with all strands read in the labels of `λ⁺`, and the affine KLR algebra of
 the window acts through `windowElement`. The relabelling `𝐢 ↦ c ∘ 𝐢` along the window colours
-`c` (`windowColourRelabel`) gives `windowElement` (`relabelHom_windowColourRelabel`), and it identifies these
-inductions with inductions in the labels of `(μ, μ*)`. So the criterion
+`c` (`windowColourRelabel`) gives `windowElement` (`relabelHom_windowColourRelabel`), and it
+identifies these inductions with inductions in the labels of `(μ, μ*)`. So the criterion
 `isRightOrthogonal_of_windowInd_image` applies to them
-(`isRightOrthogonal_of_windowInd_relabel_image`).
+(`isRightOrthogonal_of_windowInd_relabel_image`), also with the kernel of the window loadings of
+an inner Mackey piece (`isRightOrthogonal_of_windowInd_relabel_loadings`).
 
 Webster's proof does not spell this out. No new hypothesis.
 -/
@@ -58,7 +59,8 @@ theorem stendhalQ_windowColour (a b : I ⊕ Fin 2) :
 
 variable (j hj Q Λ Λc) in
 /-- **Relabelling the window strands into `λ⁺`**: `𝐢 ↦ c ∘ 𝐢` for the window colours `c`. -/
-def windowColourRelabel (μ : Multiset (I ⊕ Fin 2)) : SeqRelabel k S Sp μ (μ.map (windowColour j hj)) :=
+def windowColourRelabel (μ : Multiset (I ⊕ Fin 2)) :
+    SeqRelabel k S Sp μ (μ.map (windowColour j hj)) :=
   SeqRelabel.ofInjectiveOf windowColour_injective Sp S (fun a b _ => stendhalQ_windowColour a b) μ
 
 omit [DecidableEq I] in

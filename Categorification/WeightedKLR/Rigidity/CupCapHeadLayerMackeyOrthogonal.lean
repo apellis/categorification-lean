@@ -255,8 +255,11 @@ theorem isRightOrthogonal_headLayer (m : ℕ) (hm : 1 ≤ m)
     letI := headLayerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
       (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m
     IsRightOrthogonal (StendhalAlgebra k Q Λc ν₀) (WindowCoef Q Λc ν₀ L')
-      (headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m) :=
-  (allExtVanish_headLayer X hQ s m hm hL').isRightOrthogonal
+      (headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m) := by
+  let _ := headLayerStendhalModule (j := j) (hj := hj) (Q := Q) (Λ := Λ) (Λc := Λc)
+    (θ := θ) (γ := γ) (ν₀ := ν₀) X hQ s m
+  have h : AE (headLayer j hj Q Λ Λc θ γ ν₀ X hQ s m) := allExtVanish_headLayer X hQ s m hm hL'
+  exact AllExtVanish.isRightOrthogonal h
 
 /-- **The route hypothesis `HeadLayersRightOrthogonal` holds for the cap coefficients**
 (Webster, arXiv:1309.3796v3, §7.3, proof of Lemma 7.19, trace half): the head-strand layers

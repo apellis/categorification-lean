@@ -50,6 +50,13 @@ variable (e : R) (he : e * e = e) (hcomm : ∀ g, ψ e * ψ g = ψ g * ψ e) (ho
   {Lc : Type u} [AddCommGroup Lc] [Module Rb Lc]
 
 include hact in
+/-- The idempotent kills a piece that is not good. -/
+theorem idem_eq_zero_of_not_good (x : ι) (hx : ¬ good x) :
+    ∀ y ∈ (LinearMap.range (u x)).map π, ψ e y = 0 := by
+  rintro _ ⟨_, ⟨v, rfl⟩, rfl⟩
+  exact (hact x e v).trans (ite_eq_right_iff.2 fun h => (hx h).elim)
+
+include hact in
 /-- The corner of a piece that is not good is zero. -/
 theorem endCornerSub_piece_eq_bot (x : ι) (hx : ¬ good x) :
     endCornerSub ψ (ψ e) hcomm hone ((LinearMap.range (u x)).map π)

@@ -2100,6 +2100,25 @@ lake exe cache get
 lake build
 ```
 
+### Prebuilt outputs
+
+Each kernel-checked build of `master` publishes its build outputs, together with those of
+`string-diagrams-lean`, `lie-lean` and `dg-lean`, as assets of the release
+[`build-cache`](https://github.com/apellis/categorification-lean/releases/tag/build-cache); the
+newest 40 commits are kept. A project that requires this library at such a commit (or at a later
+commit that changes only Markdown files) can fetch them after Mathlib's cache:
+
+```sh
+lake exe cache get
+curl -fsSLO https://raw.githubusercontent.com/apellis/categorification-lean/master/scripts/build-cache/fetch.sh
+bash fetch.sh
+lake build
+```
+
+`fetch.sh` (in [`scripts/build-cache`](scripts/build-cache)) needs `curl`, `tar` and `zstd`. It
+works from a checkout of this repository as well. Lake checks the fetched outputs against their
+traces and rebuilds any that do not match the checked-out sources.
+
 ## License
 
 Released under the Apache License 2.0; see [`LICENSE`](LICENSE).

@@ -13,6 +13,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Writing releases: master builds publish their outputs (step "Publish build cache").
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -129,3 +132,12 @@ jobs:
             .lake/packages/StringDiagrams/.lake/build
             .lake/packages/DG/.lake/build
           key: ${{ steps.key.outputs.prefix }}-${{ github.sha }}
+
+      # Downstream users fetch these outputs with scripts/build-cache/fetch.sh. Only kernel-checked
+      # master builds are published. A failure here does not fail the build.
+      - name: Publish build cache
+        if: github.event_name == 'push' && steps.scope.outputs.docs_only != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/build-cache/publish.sh "${{ github.sha }}"

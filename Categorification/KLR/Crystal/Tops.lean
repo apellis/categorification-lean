@@ -27,8 +27,10 @@ have the same `ε_i` and the same top, in the following one-step forms:
 
 Iterating `top_crystalE` (resp. `top_crystalF` with `n = 1`) shows that `ẽ_i^n M` and
 `HW(soc Δ_{i^n} M)` (resp. `f̃_i^n N` and `hd Ind (N ⊠ L(i^n))`) have the same `ε_i` and the same
-top, hence are isomorphic; the iterated statements themselves require transporting modules along
-the reassociations `R((μ + i) + i) ≅ R(μ + (i + i))` (`CastMod`), which is not carried out here.
+top, hence are isomorphic. The iterated statements, which transport modules along the
+reassociations `R((μ + i) + i) ≅ R(μ + (i + i))` (`CastMod`), are `KLRAlgebra.lemma_3_13_hw`,
+`KLRAlgebra.lemma_3_13_soc` and `KLRAlgebra.lemma_3_13_hd` in
+`Categorification.KLR.Crystal.Lemma313`.
 -/
 
 noncomputable section

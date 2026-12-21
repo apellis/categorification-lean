@@ -78,9 +78,9 @@ namespace Categorification.KLR
 open Categorification.Graded DirectSum MvPolynomial TypeA
 open scoped TensorProduct
 
-universe u
+universe v u
 
-variable {I : Type u} [DecidableEq I]
+variable {I : Type v} [DecidableEq I]
 
 namespace KLRAlgebra
 
@@ -91,7 +91,7 @@ variable {K : Type u} [Field K] {Q : I → I → MvPolynomial (Fin 2) K} (G : Gr
 section ResSubGrading
 
 variable {μ ν' : Multiset I}
-  {M : Type u} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
+  {M : Type (max v u)} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
   [IsScalarTower K (KLRAlgebra K Q (μ + ν')) M]
   (ℳ : ℤ → Submodule K M) [Decomposition ℳ] [SetLike.GradedSMul (G.grade (μ + ν')) ℳ]
 
@@ -190,7 +190,7 @@ variable {i : I} {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i)
   {P : I → I → MvPolynomial (Fin 2) K}
   (hPQ : ∀ a b, a ≠ b → Q a b = P b a * rename ![1, 0] (P a b))
   (hP : ∀ a b, a ≠ b → P a b ≠ 0)
-  {M : Type u} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
+  {M : Type (max v u)} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
   [IsScalarTower K (KLRAlgebra K Q (μ + ν')) M]
   (ℳ : ℤ → Submodule K M) [Decomposition ℳ] [SetLike.GradedSMul (G.grade (μ + ν')) ℳ]
   (hnil : ∀ a, SmulNilpotent (x a : KLRAlgebra K Q (μ + ν')) M)
@@ -272,7 +272,7 @@ end StairPoly
 section HWGrading
 
 variable {μ ν' : Multiset I}
-  {M : Type u} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
+  {M : Type (max v u)} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
   [IsScalarTower K (KLRAlgebra K Q (μ + ν')) M]
   (S : Submodule (TensorKLR Q μ ν') (ResSub Q μ ν' M))
 
@@ -350,7 +350,7 @@ end OneTmulψ
 section HWDecomposition
 
 variable {i : I} {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i)
-  {M : Type u} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
+  {M : Type (max v u)} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
   [IsScalarTower K (KLRAlgebra K Q (μ + ν')) M]
   (ℳ : ℤ → Submodule K M) [Decomposition ℳ] [SetLike.GradedSMul (G.grade (μ + ν')) ℳ]
   (S : Submodule (TensorKLR Q μ ν') (ResSub Q μ ν' M))
@@ -434,7 +434,7 @@ variable {i : I} {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i)
   {P : I → I → MvPolynomial (Fin 2) K}
   (hPQ : ∀ a b, a ≠ b → Q a b = P b a * rename ![1, 0] (P a b))
   (hP : ∀ a b, a ≠ b → P a b ≠ 0)
-  {M : Type u} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
+  {M : Type (max v u)} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
   [IsScalarTower K (KLRAlgebra K Q (μ + ν')) M]
   (ℳ : ℤ → Submodule K M) [Decomposition ℳ] [SetLike.GradedSMul (G.grade (μ + ν')) ℳ]
   (hnil : ∀ a, SmulNilpotent (x a : KLRAlgebra K Q (μ + ν')) M)
@@ -596,7 +596,7 @@ variable {i : I} {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i)
   {P : I → I → MvPolynomial (Fin 2) K}
   (hPQ : ∀ a b, a ≠ b → Q a b = P b a * rename ![1, 0] (P a b))
   (hP : ∀ a b, a ≠ b → P a b ≠ 0)
-  {M : Type u} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
+  {M : Type (max v u)} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
   [IsScalarTower K (KLRAlgebra K Q (μ + ν')) M]
   (ℳ : ℤ → Submodule K M) [Decomposition ℳ] [SetLike.GradedSMul (G.grade (μ + ν')) ℳ]
   (S : Submodule (TensorKLR Q μ ν') (ResSub Q μ ν' M))
@@ -653,7 +653,7 @@ section KL
 
 variable (Γ : SimpleGraph I) [DecidableRel Γ.Adj] {i : I} {μ ν' : Multiset I}
   (hν' : ∀ a ∈ ν', a = i)
-  {M : Type u} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K (klQ (k := K) Γ) (μ + ν')) M]
+  {M : Type (max v u)} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K (klQ (k := K) Γ) (μ + ν')) M]
   [IsScalarTower K (KLRAlgebra K (klQ (k := K) Γ) (μ + ν')) M]
   (ℳ : ℤ → Submodule K M) [Decomposition ℳ]
   [SetLike.GradedSMul ((klGradingDatum K Γ).grade (μ + ν')) ℳ]

@@ -51,7 +51,8 @@ copies of `ẽ_i^n M` as an `R(μ)`-module. Conversely let `W = soc(e_i^n M)`.
    iterated), and `ψ_{w_0} W ⊆ HW(W) ⊆ S`. Hence `W ⊆ S`.
 
 Step 2 is where the argument uses that `M` is simple; it replaces the use of Kato's theorem in
-Kleshchev's book. The grading shift `{-n(n-1)/2}` of the paper is not formalized here.
+Kleshchev's book. The graded statement, with the shift `{-n(n-1)/2}`, is
+`KLRAlgebra.lemma_3_14_graded` in `Categorification.KLR.Crystal.Lemma314Graded`.
 -/
 
 noncomputable section
@@ -61,9 +62,9 @@ namespace Categorification.KLR
 open Equiv MvPolynomial TypeA MulOpposite Categorification.NilHecke
 open scoped TensorProduct
 
-universe u
+universe v u
 
-variable {I : Type u} [DecidableEq I]
+variable {I : Type v} [DecidableEq I]
 
 /-! ### Elementary symmetric polynomials of two blocks of variables -/
 
@@ -206,7 +207,7 @@ variable {K : Type u} [Field K] {Q : I → I → MvPolynomial (Fin 2) K}
 section Socle
 
 variable {μ ν' : Multiset I}
-  {M : Type u} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
+  {M : Type (max v u)} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
   [IsScalarTower K (KLRAlgebra K Q (μ + ν')) M]
 
 variable (Q μ ν' M) in
@@ -311,7 +312,7 @@ variable {i : I} {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i)
   {P : I → I → MvPolynomial (Fin 2) K}
   (hPQ : ∀ a b, a ≠ b → Q a b = P b a * rename ![1, 0] (P a b))
   (hP : ∀ a b, a ≠ b → P a b ≠ 0)
-  {M : Type u} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
+  {M : Type (max v u)} [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M]
   [IsScalarTower K (KLRAlgebra K Q (μ + ν')) M]
   (hnil : ∀ a, SmulNilpotent (x a : KLRAlgebra K Q (μ + ν')) M)
 

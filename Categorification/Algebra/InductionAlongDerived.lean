@@ -20,10 +20,11 @@ Let `φ : A →ₙ+* B` be a nonunital ring map and `e = φ 1`. Induction along 
   `(A, B)`-bimodule `e B` (`RCorner φ`).
 
 The bimodule `e B` is a direct summand of `B` as a right `B`-module, so it is projective on
-the side over which one tensors (`RCorner.projective`). Hence restriction is exact and its
-derived functor is the degreewise tensor product (`resFunctor_preservesFiniteLimits`,
-`resFunctor_preservesFiniteColimits`). For induction, `B e` is projective as a right
-`A`-module only under a hypothesis on `φ`; given it, induction is exact
+the side over which one tensors (`RCorner.projective`), and restriction is exact
+(`resFunctor_preservesFiniteLimits`, `resFunctor_preservesFiniteColimits`; these hold for
+modules in every universe, since restriction is a right adjoint that preserves surjections). For
+induction, `B e` is projective as a right `A`-module only under a hypothesis on `φ`; given it,
+induction is exact
 (`functor_preservesFiniteLimits`, `functor_preservesFiniteColimits`).
 -/
 
@@ -33,7 +34,7 @@ namespace Categorification.InductionAlong
 
 open CategoryTheory DG MulOpposite
 
-universe u
+universe u w
 
 variable {A B : Type u} [Ring A] [Ring B] (φ : A →ₙ+* B)
 
@@ -226,16 +227,43 @@ def resOrdIso : ordTensor A B (RCorner φ) ≅ resFunctor.{u, u} φ :=
     ModuleCat.hom_ext (LinearMap.toAddMonoidHom_injective
       (TensorProductOver.addHom_ext fun _ _ => Res.ext (map_smul g.hom _ _).symm))
 
-/-- Restriction is exact. -/
-instance resFunctor_preservesFiniteLimits :
-    Limits.PreservesFiniteLimits (resFunctor.{u, u} φ) :=
-  Limits.preservesFiniteLimits_of_natIso (resOrdIso φ)
-
-/-- Restriction is exact. -/
-instance resFunctor_preservesFiniteColimits :
-    Limits.PreservesFiniteColimits (resFunctor.{u, u} φ) :=
-  Limits.preservesFiniteColimits_of_natIso (resOrdIso φ)
-
 end Res
+
+/-! ### Exactness of restriction in every module universe -/
+
+section ResExact
+
+variable {φ}
+
+/-- Restriction takes surjections to surjections: a preimage `m` of `n = φ(1) n` gives the
+preimage `φ(1) m` in the restriction. -/
+theorem Res.map_surjective {M N : Type w} [AddCommGroup M] [Module B M] [AddCommGroup N]
+    [Module B N] (f : M →ₗ[B] N) (hf : Function.Surjective f) :
+    Function.Surjective (Res.map (φ := φ) f) := by
+  intro n
+  obtain ⟨m, hm⟩ := hf n.val
+  refine ⟨Res.mk (φ 1 • m) (by rw [smul_smul, ← map_mul, one_mul]), Res.ext ?_⟩
+  rw [Res.val_map, Res.val_mk, map_smul, hm, n.prop]
+
+variable (φ)
+
+/-- Restriction is exact: it is a right adjoint (`adjunction`), so it preserves limits. -/
+instance resFunctor_preservesFiniteLimits :
+    Limits.PreservesFiniteLimits (resFunctor.{u, w} φ) :=
+  have := (adjunction.{u, w} φ).isRightAdjoint
+  inferInstance
+
+/-- Restriction preserves epimorphisms (`Res.map_surjective`). -/
+instance resFunctor_preservesEpimorphisms : (resFunctor.{u, w} φ).PreservesEpimorphisms where
+  preserves f hf := (ModuleCat.epi_iff_surjective _).2
+    (Res.map_surjective f.hom ((ModuleCat.epi_iff_surjective f).1 hf))
+
+/-- Restriction is exact: it is additive, preserves kernels and preserves epimorphisms. -/
+instance resFunctor_preservesFiniteColimits :
+    Limits.PreservesFiniteColimits (resFunctor.{u, w} φ) :=
+  have := (resFunctor.{u, w} φ).preservesHomology_of_preservesEpis_and_kernels
+  (resFunctor.{u, w} φ).preservesFiniteColimits_of_preservesHomology
+
+end ResExact
 
 end Categorification.InductionAlong

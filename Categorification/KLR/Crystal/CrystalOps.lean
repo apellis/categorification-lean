@@ -37,8 +37,11 @@ of whose labels are `i` (`hν'`, `hν'1 : card ν' = 1`).
 * `KLRAlgebra.cor_3_16_f`, `KLRAlgebra.cor_3_16_e` (**KL I, Corollary 3.16**):
   `f̃_i M ≅ f̃_i N ⟺ M ≅ N`, and for `ε_i(M), ε_i(N) > 0`, `ẽ_i M ≅ ẽ_i N ⟺ M ≅ N`.
 
-Lemma 3.13 is treated (in a one-step "top" form) in `Categorification.KLR.Crystal.Tops`.
-Lemma 3.14 (`soc(e_i^n M) ≅ (ẽ_i^n M)^{⊕ [n]!}`) is not formalized here.
+Lemma 3.13 is `KLRAlgebra.lemma_3_13_soc` and `KLRAlgebra.lemma_3_13_hd` in
+`Categorification.KLR.Crystal.Lemma313`, built on the one-step "top" forms of
+`Categorification.KLR.Crystal.Tops`. Lemma 3.14 (`soc(e_i^n M) ≅ (ẽ_i^n M)^{⊕ [n]!}`) is
+`KLRAlgebra.lemma_3_14` in `Categorification.KLR.Crystal.Lemma314` (ungraded) and
+`KLRAlgebra.lemma_3_14_graded` in `Categorification.KLR.Crystal.Lemma314Graded`.
 
 The proof of Lemma 3.15 follows Kleshchev's Lemma 5.2.3: `f̃_i M ≅ N` gives
 `M ⊠ L(i) ↪ Δ_i N` by adjunction, and `M` is then the unique simple submodule of `e_i N`

@@ -54,9 +54,9 @@ namespace Categorification.KLR
 open Equiv MvPolynomial TypeA MulOpposite Categorification.NilHecke
 open scoped TensorProduct
 
-universe u
+universe v u
 
-variable {I : Type u} [DecidableEq I]
+variable {I : Type v} [DecidableEq I]
 
 namespace KLRAlgebra
 
@@ -131,7 +131,7 @@ variable (Q) in
 /-- A bundled `R(ν)`-module over `K`. -/
 structure KLRMod (ν : Multiset I) where
   /-- The underlying type. -/
-  carrier : Type u
+  carrier : Type (max v u)
   [instAddCommGroup : AddCommGroup carrier]
   [instModuleK : Module K carrier]
   [instModule : Module (KLRAlgebra K Q ν) carrier]
@@ -144,10 +144,10 @@ namespace KLRMod
 
 variable {ν ν₁ ν₂ : Multiset I}
 
-instance : CoeSort (KLRMod Q ν) (Type u) := ⟨KLRMod.carrier⟩
+instance : CoeSort (KLRMod Q ν) (Type (max v u)) := ⟨KLRMod.carrier⟩
 
 /-- Bundle an `R(ν)`-module. -/
-abbrev of (M : Type u) [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q ν) M]
+abbrev of (M : Type (max v u)) [AddCommGroup M] [Module K M] [Module (KLRAlgebra K Q ν) M]
     [IsScalarTower K (KLRAlgebra K Q ν) M] : KLRMod Q ν := ⟨M⟩
 
 /-- `M` is simple, finite-dimensional, and the dots act nilpotently. -/
@@ -583,7 +583,7 @@ include hPQ hP in
 /-- **KL I, Lemma 3.13 (1), highest weight form**: for `M` irreducible (finite-dimensional,
 nilpotent dots) and `n = card ν' ≤ ε_i(M)`, the simple submodule `S` of `Δ_{i^n} M`
 (`prop_3_10_socle`) has `HW(S) ≅ ẽ_i^n M`. -/
-theorem lemma_3_13_hw {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i) {M : Type u}
+theorem lemma_3_13_hw {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i) {M : Type (max v u)}
     [AddCommGroup M]
     [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M] [IsScalarTower K (KLRAlgebra K Q (μ + ν')) M]
     [FiniteDimensional K M] [IsSimpleModule (KLRAlgebra K Q (μ + ν')) M]
@@ -606,7 +606,7 @@ include hPQ hP in
 /-- **KL I, Lemma 3.13 (1)**: for `M` irreducible (finite-dimensional, nilpotent dots) and
 `n = card ν' ≤ ε_i(M)`, the socle `S` of `Δ_{i^n} M` (its unique simple submodule,
 `prop_3_10_socle`) is `≅ (ẽ_i^n M) ⊠ L(i^n)`. -/
-theorem lemma_3_13_soc {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i) {M : Type u}
+theorem lemma_3_13_soc {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i) {M : Type (max v u)}
     [AddCommGroup M]
     [Module K M] [Module (KLRAlgebra K Q (μ + ν')) M] [IsScalarTower K (KLRAlgebra K Q (μ + ν')) M]
     [FiniteDimensional K M] [IsSimpleModule (KLRAlgebra K Q (μ + ν')) M]
@@ -625,7 +625,7 @@ theorem lemma_3_13_soc {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i) {M : 
 include hPQ hP in
 /-- **KL I, Lemma 3.13 (2)**: for `N` irreducible (finite-dimensional, nilpotent dots),
 `hd Ind (N ⊠ L(i^n)) ≅ f̃_i^n N` (`n = card ν'`). -/
-theorem lemma_3_13_hd {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i) {N : Type u}
+theorem lemma_3_13_hd {μ ν' : Multiset I} (hν' : ∀ a ∈ ν', a = i) {N : Type (max v u)}
     [AddCommGroup N]
     [Module K N] [Module (KLRAlgebra K Q μ) N] [IsScalarTower K (KLRAlgebra K Q μ) N]
     [FiniteDimensional K N] [IsSimpleModule (KLRAlgebra K Q μ) N]

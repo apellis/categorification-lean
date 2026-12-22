@@ -81,7 +81,7 @@ abbrev totalF (i : I) : TotalCat.{u, v, w} Q a RD Λ ⥤ TotalCat.{u, v, w} Q a 
 
 /-- **Induction is left adjoint to restriction** on all weight-graded modules. -/
 def totalAdj (i : I) : totalE.{u, v, w} Q a RD Λ i ⊣ totalF Q a RD Λ i :=
-  shiftAdj (RD.iX i) _ fun _ _ h =>
+  shiftSumAdj (RD.iX i) _ fun _ _ h =>
     blockAdjunction (blockSucc RD Λ i h) fun _ _ hβ => indResAdj.{u, v, w} Q a i
       (blockSucc_eq RD Λ i hβ)
 

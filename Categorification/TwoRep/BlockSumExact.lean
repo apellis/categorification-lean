@@ -24,7 +24,7 @@ variable {A Dd : Type*} (s : A → Dd)
   (R : ∀ (a : A) (d : Dd), s a = d → D d ⥤ C a)
 
 /-- **Block restriction is left exact** when its blocks are. -/
-instance blockRes_preservesFiniteLimits [∀ d, HasFiniteLimits (D d)]
+instance instPreservesFiniteLimitsBlockRes [∀ d, HasFiniteLimits (D d)]
     [∀ a d h, PreservesFiniteLimits (R a d h)] : PreservesFiniteLimits (blockRes s R) := by
   have : ∀ d, PreservesFiniteLimits (Pi.eval D d) := fun _ => ⟨fun _ _ _ => ⟨inferInstance⟩⟩
   have : ∀ a, PreservesFiniteLimits (blockRes s R ⋙ Pi.eval C a) := fun a =>
@@ -32,7 +32,7 @@ instance blockRes_preservesFiniteLimits [∀ d, HasFiniteLimits (D d)]
   exact Pi.preservesFiniteLimits_of_eval _
 
 /-- **Block restriction is right exact** when its blocks are. -/
-instance blockRes_preservesFiniteColimits [∀ d, HasFiniteColimits (D d)]
+instance instPreservesFiniteColimitsBlockRes [∀ d, HasFiniteColimits (D d)]
     [∀ a d h, PreservesFiniteColimits (R a d h)] : PreservesFiniteColimits (blockRes s R) := by
   have : ∀ d, PreservesFiniteColimits (Pi.eval D d) := fun _ => ⟨fun _ _ _ => ⟨inferInstance⟩⟩
   have : ∀ a, PreservesFiniteColimits (blockRes s R ⋙ Pi.eval C a) := fun a =>

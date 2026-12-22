@@ -15,7 +15,7 @@ Let `𝒞 x` (`x ∈ X`, an additive group) be preadditive categories with finit
 `shiftSum c E : (∀ x, 𝒞 x) ⥤ (∀ x, 𝒞 x)` is the endofunctor `M ↦ (y ↦ E (M (y - c)))` of the
 product category, assembled without transport along `y - c + c = y`; the block restriction
 `shiftRes F` of functors `F_{x,y} : 𝒞 y ⥤ 𝒞 x` goes the other way, and blockwise adjunctions
-`E ⊣ F` give `shiftSum c E ⊣ shiftRes F` (`shiftAdj`).
+`E ⊣ F` give `shiftSum c E ⊣ shiftRes F` (`shiftSumAdj`).
 
 Blockwise dots `E_{x,y} ⟶ E_{x,y}` and crossings `E_{y,z} ∘ E_{x,y} ⟶ E_{y,z} ∘ E_{x,y}` that
 satisfy the nilHecke relations of Chuang–Rouquier (arXiv:math/0407205v2, §5.2.1) blockwise
@@ -28,7 +28,7 @@ category of all weight-graded objects.
 
 ## Main definitions
 
-* `TwoRep.shiftSum`, `TwoRep.shiftRes`, `TwoRep.shiftAdj`: the shift functors and their
+* `TwoRep.shiftSum`, `TwoRep.shiftRes`, `TwoRep.shiftSumAdj`: the shift functors and their
   adjunction.
 * `TwoRep.shiftNilHecke`: the nilHecke data on `shiftSum c E`.
 -/
@@ -61,7 +61,7 @@ abbrev shiftRes (F : ∀ x y : X, x + c = y → 𝒞 y ⥤ 𝒞 x) : (∀ x, �
   blockRes (fun x => x + c) F
 
 /-- Blockwise adjunctions `E ⊣ F` give `shiftSum c E ⊣ shiftRes F`. -/
-def shiftAdj {F : ∀ x y : X, x + c = y → 𝒞 y ⥤ 𝒞 x} (adj : ∀ x y h, E x y h ⊣ F x y h) :
+def shiftSumAdj {F : ∀ x y : X, x + c = y → 𝒞 y ⥤ 𝒞 x} (adj : ∀ x y h, E x y h ⊣ F x y h) :
     shiftSum c E ⊣ shiftRes F :=
   blockAdjunction (fun x => x + c) adj
 

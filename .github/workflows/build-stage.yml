@@ -1,0 +1,191 @@
+name: build stage
+
+# One stage of the Lean build; `build.yml` chains up to three of them.
+on:
+  workflow_call:
+    inputs:
+      stage:
+        type: number
+        required: true
+      minutes:
+        description: Time after which the build stops and leaves the rest to the next stage.
+        type: number
+        default: 320
+      resume_from:
+        description: Stage of this run whose saved outputs this stage starts from (0 for none).
+        type: number
+        default: 0
+      last:
+        type: boolean
+        default: false
+    outputs:
+      finished:
+        value: ${{ jobs.build.outputs.finished }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    # Writing releases: master builds publish their outputs (step "Publish build cache").
+    permissions:
+      contents: write
+    outputs:
+      finished: ${{ steps.build.outputs.finished }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Cache key
+        id: key
+        run: |
+          echo "toolchain=build-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}" >> "$GITHUB_OUTPUT"
+          echo "prefix=build-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}" >> "$GITHUB_OUTPUT"
+          echo "legacy=build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}" >> "$GITHUB_OUTPUT"
+
+      # A change touching only Markdown files cannot affect the Lean build.
+      - name: Detect documentation-only change
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          if files=$(git diff --name-only "$base" HEAD 2>/dev/null) && [ -n "$files" ] \
+              && ! printf '%s\n' "$files" | grep -qvE '\.md$'; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            echo "Only Markdown files changed; skipping the Lean build."
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The axiom audit and the non-vacuity checks see only modules imported by the root file.
+      # The root file holds one plain import per line and nothing else, so comparing its text
+      # with the source tree agrees with Lean's own parse of the imports. The axiom audit
+      # repeats the comparison against the loaded module table.
+      - name: Root file imports every module
+        run: |
+          malformed=$(grep -nvE '^import Categorification(\.[A-Za-z0-9_]+)+$' Categorification.lean || true)
+          if [ -n "$malformed" ]; then
+            echo "Categorification.lean must hold one plain import per line and nothing else:"
+            echo "$malformed"
+            exit 1
+          fi
+          missing=$(comm -13 <(sed 's/^import //' Categorification.lean | sort) \
+            <(find Categorification -name '*.lean' | sed 's/\.lean$//; s#/#.#g' | sort))
+          if [ -n "$missing" ]; then
+            echo "Modules not imported by Categorification.lean:"
+            echo "$missing"
+            exit 1
+          fi
+
+      - name: Install elan
+        if: steps.scope.outputs.docs_only != 'true'
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # Fetches the pinned dependencies and Mathlib's prebuilt oleans.
+      - name: Fetch dependencies and Mathlib cache
+        if: steps.scope.outputs.docs_only != 'true'
+        run: lake exe cache get
+
+      # Build outputs of this package and of the two sibling dependencies, saved by the
+      # last master build; Lake rebuilds only modules whose inputs changed. After a pin bump
+      # (new manifest) fall back to the newest entry for the toolchain: oleans of modules the
+      # bump does not touch stay valid. The `legacy` key is the scheme used before 2026-10-17.
+      # A continuation stage starts from the outputs its predecessor saved in this run.
+      - name: Restore build cache
+        if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .lake/build
+            .lake/packages/LieLean/.lake/build
+            .lake/packages/StringDiagrams/.lake/build
+            .lake/packages/DG/.lake/build
+          key: ${{ inputs.resume_from > 0 && format('{0}-partial-{1}-{2}', steps.key.outputs.prefix, github.run_id, inputs.resume_from) || format('{0}-{1}', steps.key.outputs.prefix, github.sha) }}
+          restore-keys: |
+            ${{ steps.key.outputs.prefix }}-
+            ${{ steps.key.outputs.legacy }}-
+            ${{ steps.key.outputs.toolchain }}-
+
+      # Pull requests are elaborated without the kernel re-check of each declaration
+      # (`-Kfast=1`, see `lakefile.lean`); their outputs are cached only as partial builds, which
+      # GitHub keeps visible to that pull request alone. Every push to master checks every
+      # declaration in the kernel, and a red master build is repaired before anything else is
+      # merged.
+      # A cold build can exceed the six-hour limit of a hosted job. The build stops after
+      # `inputs.minutes`, its outputs are saved, and the next stage of the same run resumes it;
+      # Lake rebuilds only modules without outputs.
+      - name: Build
+        id: build
+        if: steps.scope.outputs.docs_only != 'true'
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            fast="-R -Kfast=1"
+          else
+            fast=""
+          fi
+          set +e
+          timeout --signal=INT --kill-after=2m "${{ inputs.minutes }}m" lake $fast build --wfail
+          status=$?
+          set -e
+          if [ "$status" = 124 ]; then
+            echo "finished=false" >> "$GITHUB_OUTPUT"
+            if [ "${{ inputs.last }}" = true ]; then
+              echo "The build did not finish in the last stage."
+              exit 1
+            fi
+            echo "Time limit of this stage reached; the next stage resumes the build."
+            exit 0
+          fi
+          echo "finished=true" >> "$GITHUB_OUTPUT"
+          exit "$status"
+
+      # Seen only by later stages of this run (and, for a pull request, by its own later runs).
+      - name: Save partial build
+        if: steps.build.outputs.finished == 'false' && !inputs.last
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lake/build
+            .lake/packages/LieLean/.lake/build
+            .lake/packages/StringDiagrams/.lake/build
+            .lake/packages/DG/.lake/build
+          key: ${{ steps.key.outputs.prefix }}-partial-${{ github.run_id }}-${{ inputs.stage }}
+
+      - name: Axiom audit
+        if: steps.build.outputs.finished == 'true'
+        run: lake env lean -DwarningAsError=true scripts/AxiomAudit.lean
+
+      - name: Integral descent consumer
+        if: steps.build.outputs.finished == 'true'
+        run: lake env lean -DwarningAsError=true scripts/IntegralDescentCheck.lean
+
+      - name: Non-vacuity checks
+        if: steps.build.outputs.finished == 'true'
+        run: lake env lean -DwarningAsError=true scripts/NonVacuity.lean
+
+      # Only master builds write the cache, so pull requests cannot evict it.
+      - name: Save build cache
+        if: github.event_name != 'pull_request' && steps.build.outputs.finished == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .lake/build
+            .lake/packages/LieLean/.lake/build
+            .lake/packages/StringDiagrams/.lake/build
+            .lake/packages/DG/.lake/build
+          key: ${{ steps.key.outputs.prefix }}-${{ github.sha }}
+
+      # Downstream users fetch these outputs with scripts/build-cache/fetch.sh. Only kernel-checked
+      # master builds are published. A failure here does not fail the build.
+      - name: Publish build cache
+        if: github.event_name == 'push' && steps.build.outputs.finished == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/build-cache/publish.sh "${{ github.sha }}"

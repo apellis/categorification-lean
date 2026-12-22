@@ -1286,6 +1286,7 @@ import Categorification.TwoRep.EndE
 import Categorification.TwoRep.GradedHomAdjunction
 import Categorification.TwoRep.KarRealize
 import Categorification.TwoRep.KrullSchmidt
+import Categorification.TwoRep.KrullSchmidtIsotypic
 import Categorification.TwoRep.LeftAdjunction
 import Categorification.TwoRep.FactorVanishing
 import Categorification.TwoRep.FixedAdjunction

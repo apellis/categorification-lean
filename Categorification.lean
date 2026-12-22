@@ -280,6 +280,7 @@ import Categorification.Algebra.TwistedVectorDual
 import Categorification.Algebra.ReflectedVectorDual
 import Categorification.Algebra.UniqueSimpleQuotient
 import Categorification.CategoryTheory.PiAbelian
+import Categorification.CategoryTheory.PiExact
 import Categorification.CategoryTheory.PiShift
 import Categorification.CategoryTheory.PiShiftLinear
 import Categorification.Diagrams.BicatInterp
@@ -1303,6 +1304,7 @@ import Categorification.TwoRep.PresentedClosure
 import Categorification.TwoRep.LinFunBiproduct
 import Categorification.TwoRep.PiLinear
 import Categorification.TwoRep.BlockSum
+import Categorification.TwoRep.BlockSumExact
 import Categorification.TwoRep.BlockSumCross
 import Categorification.TwoRep.BlockSumCrossing
 import Categorification.TwoRep.BlockSumCrossingMate

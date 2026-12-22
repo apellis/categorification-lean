@@ -8,6 +8,8 @@ import Categorification.KLR.CyclotomicAction.GlobalBraid
 import Categorification.KLR.CyclotomicAction.GlobalSlides
 import Categorification.CategoryTheory.PiAbelian
 import Categorification.Sl2Categorification.DividedPowerFunctors
+import Categorification.TwoRep.BlockSumExact
+import Categorification.Algebra.InductionAlongDerived
 
 /-!
 # Cyclotomic divided powers on all weight-graded modules
@@ -23,6 +25,11 @@ labels). For a field `k`, the divided powers of Chuang–Rouquier (arXiv:math/04
 §5.2.2) are then endofunctors `totalDivE i n` and `totalDivF i n` with
 `totalDivE i n ⊣ totalDivF i n`, both additive and `k`-linear, and Lemma 5.13 gives
 `(F_i^{(n)})^{⊕ n!} ≅ (F_i^Λ)ⁿ` and `(E_i^{(n)})^{⊕ n!} ≅ (E_i^Λ)ⁿ`.
+
+Restriction is exact (`globalF_preservesFiniteLimits`, `totalF_preservesFiniteLimits` and the
+colimit versions), hence so is `E_i^{(n)}` (the instances of `NilHeckeData.divFunctorRight`).
+Exactness of induction, and so of `F_i^{(n)}`, needs the projectivity of the corners of
+Kang–Kashiwara, Theorem 4.5, and is not covered here.
 
 Here `F_i^Λ` (induction) is `totalE` and `E_i^Λ` (restriction) is `totalF`, following the
 names of `globalE` and `globalF`.
@@ -77,6 +84,41 @@ def totalAdj (i : I) : totalE.{u, v, w} Q a RD Λ i ⊣ totalF Q a RD Λ i :=
   shiftAdj (RD.iX i) _ fun _ _ h =>
     blockAdjunction (blockSucc RD Λ i h) fun _ _ hβ => indResAdj.{u, v, w} Q a i
       (blockSucc_eq RD Λ i hβ)
+
+/-- Cyclotomic restriction on weight spaces is left exact. -/
+instance globalF_preservesFiniteLimits (i : I) {x y : X} (h : x + RD.iX i = y) :
+    PreservesFiniteLimits (globalF.{u, v, w} Q a RD Λ i h).obj :=
+  haveI : ∀ β : WeightBlocks RD Λ y,
+      HasFiniteLimits (ModuleCat.{max (max u v) w} (CycKLR k Q a β.1)) :=
+    fun _ => Abelian.hasFiniteLimits
+  inferInstanceAs (PreservesFiniteLimits (blockRes (blockSucc RD Λ i h) (resBlock Q a RD Λ i h)))
+
+/-- Cyclotomic restriction on weight spaces is right exact. -/
+instance globalF_preservesFiniteColimits (i : I) {x y : X} (h : x + RD.iX i = y) :
+    PreservesFiniteColimits (globalF.{u, v, w} Q a RD Λ i h).obj :=
+  haveI : ∀ β : WeightBlocks RD Λ y,
+      HasFiniteColimits (ModuleCat.{max (max u v) w} (CycKLR k Q a β.1)) :=
+    fun _ => Abelian.hasFiniteColimits
+  inferInstanceAs
+    (PreservesFiniteColimits (blockRes (blockSucc RD Λ i h) (resBlock Q a RD Λ i h)))
+
+/-- Cyclotomic restriction on all weight-graded modules is left exact. -/
+instance totalF_preservesFiniteLimits (i : I) :
+    PreservesFiniteLimits (totalF.{u, v, w} Q a RD Λ i) :=
+  haveI : ∀ x : X, HasFiniteLimits (weightSpace.{u, v, w} Q a RD Λ x) := fun x =>
+    Abelian.hasFiniteLimits (C := ∀ β : WeightBlocks RD Λ x,
+      ModuleCat.{max (max u v) w} (CycKLR k Q a β.1))
+  inferInstanceAs (PreservesFiniteLimits
+    (blockRes (fun x => x + RD.iX i) fun _ _ h => (globalF.{u, v, w} Q a RD Λ i h).obj))
+
+/-- Cyclotomic restriction on all weight-graded modules is right exact. -/
+instance totalF_preservesFiniteColimits (i : I) :
+    PreservesFiniteColimits (totalF.{u, v, w} Q a RD Λ i) :=
+  haveI : ∀ x : X, HasFiniteColimits (weightSpace.{u, v, w} Q a RD Λ x) := fun x =>
+    Abelian.hasFiniteColimits (C := ∀ β : WeightBlocks RD Λ x,
+      ModuleCat.{max (max u v) w} (CycKLR k Q a β.1))
+  inferInstanceAs (PreservesFiniteColimits
+    (blockRes (fun x => x + RD.iX i) fun _ _ h => (globalF.{u, v, w} Q a RD Λ i h).obj))
 
 /-- The crossing of the nilHecke action on `F_i^Λ ∘ F_i^Λ`: minus the KLR crossing, the
 same-colour convention of `TwoRep.RouqLoc`. -/

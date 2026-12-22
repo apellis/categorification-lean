@@ -14,8 +14,8 @@ On the category `TotalCat` of all weight-graded cyclotomic modules (the product 
 categories of the blocks `R^Λ(β)`), a module `D` over one block `R^Λ(β)` is the object
 `single RD Λ D`: `D` in the block `β` of weight `blockWeight RD Λ β`, zero elsewhere. Heads are
 taken blockwise (`head`), and the cyclotomic crystal operator is the head of cyclotomic induction,
-`crystalF i M = hd (F_i^Λ M)` (Lauda–Vazirani, arXiv:0909.1810v2, §2.6 and §5; Brundan–Davidson,
-arXiv:1603.08938v2, §4.4). Here `F_i^Λ` is `totalE i`.
+`crystalF i M = hd (F_i^Λ M)` (the `f̃_i` of Brundan–Davidson, arXiv:1603.08938v2, Theorem 4.34,
+on simple modules). Here `F_i^Λ` is `totalE i`.
 
 This file sets up the bookkeeping: hom spaces out of and into an object supported on one block
 are hom spaces of that block (`evalHom`), and the vanishing of divided powers off their block
@@ -186,8 +186,9 @@ theorem head_supported {M : TotalCat.{u, v, w} Q a RD Λ} {β : Multiset I}
   fun x δ hδ => moduleHead_isZero (h x δ hδ)
 
 variable (RD Λ) in
-/-- **The cyclotomic crystal operator** `f̃_i M = hd (F_i^Λ M)` (Lauda–Vazirani,
-arXiv:0909.1810v2, §5; Brundan–Davidson, arXiv:1603.08938v2, §4.4), with `F_i^Λ = totalE i`. -/
+/-- **The cyclotomic crystal operator** `f̃_i M = hd (F_i^Λ M)`, the head of cyclotomic induction
+`F_i^Λ = totalE i`; on simple modules it is the `f̃_i` of Brundan–Davidson, arXiv:1603.08938v2,
+Theorem 4.34. -/
 def crystalF (i : I) (M : TotalCat.{u, v, w} Q a RD Λ) : TotalCat.{u, v, w} Q a RD Λ :=
   head ((totalE Q a RD Λ i).obj M)
 

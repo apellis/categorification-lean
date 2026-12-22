@@ -783,6 +783,7 @@ import Categorification.KLR.CyclotomicAction.GlobalBraid
 import Categorification.KLR.CyclotomicAction.GlobalBraidQ
 import Categorification.KLR.CyclotomicAction.GlobalSlides
 import Categorification.KLR.CyclotomicAction.GlobalCross
+import Categorification.KLR.CyclotomicAction.GlobalDividedPowers
 import Categorification.KLR.CyclotomicAction.Comparison
 import Categorification.KLR.CyclotomicAction.KangKashiwara
 import Categorification.KLR.CyclotomicAction.GlobalLoc
@@ -1309,6 +1310,7 @@ import Categorification.TwoRep.BlockSumCrossingBraid
 import Categorification.TwoRep.BlockSumCrossingEpi
 import Categorification.TwoRep.BlockSumCrossingGen
 import Categorification.TwoRep.BlockSumGen
+import Categorification.TwoRep.BlockSumNilHecke
 import Categorification.TwoRep.BlockSumTriple
 import Categorification.TwoRep.MatKarFunctor
 import Categorification.TwoRep.MateSh

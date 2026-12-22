@@ -18067,3 +18067,151 @@ example :
 end NonVacuityWebsterSingletonTruncation
 
 end
+
+namespace NonVacuity.CyclotomicCrystalHeads
+
+open CategoryTheory.Limits
+
+noncomputable section
+
+open KLR KLR.CyclotomicAction
+
+private abbrev cartan := CartanDatum.ofGraph (⊥ : SimpleGraph Bool)
+private def datum : WeightDatum cartan (Bool → ℤ) ((Bool → ℤ) →+ ℤ) where
+  pair := AddMonoidHom.id _
+  iX j i := A cartan i j
+  iY i := {toFun := fun z => z i, map_zero' := rfl, map_add' := fun _ _ => rfl}
+  pair_iY_iX _ _ := rfl
+
+private abbrev Λ : Bool → ℤ := fun _ => 1
+private abbrev Q (i j : Bool) : MvPolynomial (Fin 2) ℚ := if i = j then 0 else 1
+private abbrev P (_ _ : Bool) : MvPolynomial (Fin 2) ℚ := 1
+private abbrev m (_ : Bool) : ℕ := 1
+private abbrev a : Bool → Polynomial ℚ := fun j => Polynomial.X ^ m j
+
+private theorem hPQ (i j : Bool) (h : i ≠ j) :
+    Q i j = P j i * MvPolynomial.rename ![1, 0] (P i j) := by
+  simp [Q, P, h]
+private theorem hP (i j : Bool) (_ : i ≠ j) : P i j ≠ 0 := one_ne_zero
+private theorem hQ (i j : Bool) (h : i ≠ j) : IsUnit (polyInY (Q i j)).leadingCoeff := by
+  simp [Q, h, polyInY]
+private theorem hQ0 (i j : Bool) (h : i ≠ j) : ∃ (c : ℚ) (d : ℕ), IsUnit c ∧
+    MvPolynomial.aeval (![0, MvPolynomial.X 1] : Fin 2 → MvPolynomial (Fin 2) ℚ) (Q i j) =
+      MvPolynomial.C c * MvPolynomial.X 1 ^ d :=
+  ⟨1, 0, isUnit_one, by simp [Q, h]⟩
+
+/-- The empty block: `R^Λ(0) = ℚ`, a simple module over itself. -/
+private abbrev R0 := CycKLR ℚ Q a (0 : Multiset Bool)
+
+private instance : IsSimpleModule R0 R0 := by
+  let e := KLRAlgebra.cyclotomicZeroEquiv Q a
+  refine isSimpleModule_self_iff_isUnit.mpr ⟨e.toEquiv.nontrivial, fun x hx => ?_⟩
+  have : e x ≠ 0 := (map_ne_zero_iff e e.injective).mpr hx
+  exact (MulEquiv.isUnit_map e.toMulEquiv).mp (isUnit_iff_ne_zero.mpr this)
+
+private abbrev D : ModuleCat.{0} R0 := ModuleCat.of R0 R0
+
+/-- Brundan–Davidson, arXiv:1603.08938v2, Thm 4.34 (2),(3), for `F_i^{(2)}` of the vacuum. -/
+example := head_totalDivE_single datum Λ hPQ hP hQ hQ0 D true 2
+
+/-- The head of `F_i^{(0)} D` is nonzero, so `head_totalDivE_single_simple` applies. -/
+example := head_totalDivE_single_simple datum Λ hPQ hP hQ hQ0 D true 0 (by
+  obtain ⟨e⟩ := head_totalDivE_single datum Λ hPQ hP hQ hQ0 D true 0
+  intro hz
+  have h := (hz.of_iso e.symm)
+  have hD : IsZero (atBlock (single.{0, 0, 0} datum Λ D) (0 : Multiset Bool)) := by
+    apply (IsZero.iff_id_eq_zero _).mpr
+    exact congrFun (congrFun ((IsZero.iff_id_eq_zero _).mp h) _) _
+  rw [atBlock_single] at hD
+  have : Nontrivial R0 := IsSimpleModule.nontrivial R0 R0
+  exact one_ne_zero (congrArg (fun φ => φ.hom (1 : R0)) ((IsZero.iff_id_eq_zero _).mp hD) :
+    (1 : R0) = 0))
+
+/-- The block `R^Λ({true})` (`a = X`): it is `ℚ[x]/(x) = ℚ`, so nonzero. -/
+private abbrev R1 := CycKLR ℚ Q a ({true} + 0 : Multiset Bool)
+
+private instance : Nontrivial R1 := by
+  have : Nontrivial (AdjoinRoot (a true)) :=
+    AdjoinRoot.nontrivial (a true) (by simp [a, m])
+  exact ((CyclotomicAction.castCyc Q a (add_zero ({true} : Multiset Bool))).trans
+    (KLRAlgebra.cyclotomicSingleEquiv Q true a)).toEquiv.nontrivial
+
+private instance : IsArtinianRing R1 := by
+  have : Module.Finite ℚ R1 := CycKLR.module_finite hQ (fun _ => Polynomial.monic_X_pow _)
+  exact IsArtinianRing.of_finite ℚ _
+
+/-- The last-strand inclusion `R^Λ(0) → R^Λ({true})` is unital. -/
+private theorem lastEmb_one :
+    lastEmb Q a true (rfl : {true} + (0 : Multiset Bool) = {true} + 0) 1 = 1 := by
+  rw [← map_one (CycKLR.mk ℚ Q a (0 : Multiset Bool)), lastEmb_mk, KLRAlgebra.lastIncl_apply,
+    KLRAlgebra.cL, KLRAlgebra.concat_one_tmul_one,
+    KLRAlgebra.oneConcat_eq_one_of_forall (i := true) (fun _ h => (Multiset.notMem_zero _ h).elim)
+      (fun _ h => Multiset.mem_singleton.mp h), map_one, map_one, map_one]
+
+/-- `f̃_true` of the vacuum is nonzero: a simple quotient `V` of `R^Λ({true})` restricts to a
+nonzero `R^Λ(0)`-module, so `Hom(F_true D, V) ≅ Hom(D, E_true V) ≠ 0`. -/
+private theorem crystalF_ne_zero :
+    ¬ IsZero (crystalF datum Λ true (single.{0, 0, 0} datum Λ D)) := by
+  obtain ⟨V, hV, hnV⟩ := exists_simple_quotient (ModuleCat.of R1 R1)
+    (fun h => one_ne_zero (congrArg (fun φ => φ.hom (1 : R1))
+      ((IsZero.iff_id_eq_zero _).mp h) : (1 : R1) = 0))
+  have := IsSimpleModule.nontrivial R1 V
+  obtain ⟨v, hv⟩ := exists_ne (0 : V)
+  let φ := lastEmb Q a true (rfl : {true} + (0 : Multiset Bool) = {true} + 0)
+  let w : InductionAlong.Res φ V := InductionAlong.Res.mk v (by rw [lastEmb_one, one_smul])
+  have hw : w ≠ 0 := fun h => hv (congrArg InductionAlong.Res.val h)
+  let N := (totalF Q a datum Λ true).obj (single.{0, 0, 0} datum Λ V)
+  have hs := congrArg (res.{0, 0, 0} Q a true rfl).obj
+    (single_self datum Λ (blockSucc datum Λ true rfl (blockAt datum Λ 0)) V).symm
+  let g₀ : D ⟶ atBlock N 0 :=
+    ModuleCat.ofHom (LinearMap.toSpanSingleton R0 ((res.{0, 0, 0} Q a true rfl).obj V) w) ≫
+      eqToHom hs
+  have hA : ModuleCat.ofHom (LinearMap.toSpanSingleton R0 ((res.{0, 0, 0} Q a true rfl).obj V) w)
+      ≠ 0 := fun h => hw (by
+    have h1 := congrArg (fun ψ => ψ.hom (1 : R0)) h
+    change (1 : R0) • w = 0 at h1
+    rwa [one_smul] at h1)
+  have hg₀ : g₀ ≠ 0 := fun h => hA
+    ((Iso.cancel_iso_hom_right _ _ (eqToIso hs)).mp (h.trans zero_comp.symm))
+  let E := evalHom (M := single.{0, 0, 0} datum Λ D) (N := N) (β := (0 : Multiset Bool))
+    (.inl (single_supported datum Λ D))
+  let g : single.{0, 0, 0} datum Λ D ⟶ N := E.symm (eqToHom (atBlock_single datum Λ D) ≫ g₀)
+  have hg : g ≠ 0 := fun h => hg₀ (by
+    have h' : eqToHom (atBlock_single datum Λ D) ≫ g₀ = 0 := by
+      rw [← E.apply_symm_apply (eqToHom (atBlock_single datum Λ D) ≫ g₀)]
+      change E g = 0
+      rw [h, map_zero]
+    exact (Iso.cancel_iso_hom_left (eqToIso (atBlock_single datum Λ D)) _ _).mp
+      (h'.trans comp_zero.symm))
+  let adj := totalAdj Q a datum Λ true
+  let f := (adj.homEquiv _ _).symm g
+  have hf : f ≠ 0 := fun h => hg (by
+    rw [← (adj.homEquiv _ _).apply_symm_apply g]
+    change adj.homEquiv _ _ f = 0
+    rw [h, Adjunction.homEquiv_unit, Functor.map_zero, comp_zero])
+  let δ : Multiset Bool := {true} + 0
+  let E' := evalHom (M := (totalE Q a datum Λ true).obj (single.{0, 0, 0} datum Λ D))
+    (N := single.{0, 0, 0} datum Λ V) (β := δ) (.inr (single_supported datum Λ V))
+  let fV := E' f ≫ eqToHom (atBlock_single datum Λ V)
+  have hfV : fV ≠ 0 := fun h => hf (E'.injective (by
+    rw [map_zero]
+    exact (Iso.cancel_iso_hom_right _ _ (eqToIso (atBlock_single datum Λ V))).mp
+      (h.trans zero_comp.symm)))
+  intro hz
+  have hzδ : IsZero (moduleHead (atBlock ((totalE Q a datum Λ true).obj
+      (single.{0, 0, 0} datum Λ D)) δ)) :=
+    (IsZero.iff_id_eq_zero _).mpr (congrFun (congrFun ((IsZero.iff_id_eq_zero _).mp hz) _) _)
+  have htop := Submodule.Quotient.subsingleton_iff.mp
+    (ModuleCat.isZero_iff_subsingleton.mp hzδ)
+  have hj := IsSemisimpleModule.jacobson_le_ker R1 R1 _ V fV.hom
+  apply hfV
+  ext x
+  exact hj (htop ▸ Submodule.mem_top)
+
+/-- Khovanov–Lauda I, arXiv:0803.4121v2, Lemma 3.15, through the cyclotomic `f̃_true` of the
+vacuum. -/
+example := crystalF_single datum Λ hPQ hP hQ hQ0 D true crystalF_ne_zero
+
+end
+
+end NonVacuity.CyclotomicCrystalHeads

@@ -129,11 +129,15 @@ jobs:
           else
             fast=""
           fi
+          limit=$(( ${{ inputs.minutes }} * 60 ))
+          start=$(date +%s)
           set +e
-          timeout --signal=INT --kill-after=2m "${{ inputs.minutes }}m" lake $fast build --wfail
+          timeout --signal=INT --kill-after=2m "$limit" lake $fast build --wfail
           status=$?
           set -e
-          if [ "$status" = 124 ]; then
+          # The exit status after the time limit depends on how Lake handles the signal
+          # (124, 130 or 137), so the elapsed time decides.
+          if [ "$status" != 0 ] && [ $(( $(date +%s) - start )) -ge "$limit" ]; then
             echo "finished=false" >> "$GITHUB_OUTPUT"
             if [ "${{ inputs.last }}" = true ]; then
               echo "The build did not finish in the last stage."

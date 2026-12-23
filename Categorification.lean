@@ -280,7 +280,6 @@ import Categorification.Algebra.TwistedVectorDual
 import Categorification.Algebra.ReflectedVectorDual
 import Categorification.Algebra.UniqueSimpleQuotient
 import Categorification.CategoryTheory.PiAbelian
-import Categorification.CategoryTheory.PiExact
 import Categorification.CategoryTheory.PiShift
 import Categorification.CategoryTheory.PiShiftLinear
 import Categorification.Diagrams.BicatInterp
@@ -776,6 +775,7 @@ import Categorification.KLR.CyclotomicAbsentColour
 import Categorification.KLR.CyclotomicAction.Block
 import Categorification.KLR.CyclotomicAction.Braid
 import Categorification.KLR.CyclotomicAction.Induction
+import Categorification.KLR.CyclotomicAction.InductionExact
 import Categorification.KLR.CyclotomicAction.Restriction
 import Categorification.KLR.CyclotomicAction.Slides
 import Categorification.KLR.CyclotomicAction.Square

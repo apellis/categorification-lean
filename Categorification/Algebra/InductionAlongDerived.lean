@@ -3,6 +3,7 @@ Copyright (c) 2026 Alex Ellis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Categorification.Algebra.DegreewiseTensor
+import Categorification.Algebra.InductionAlongExact
 import Categorification.Algebra.InductionAlongRes
 
 set_option backward.isDefEq.respectTransparency false
@@ -25,7 +26,8 @@ the side over which one tensors (`RCorner.projective`), and restriction is exact
 modules in every universe, since restriction is a right adjoint that preserves surjections). For
 induction, `B e` is projective as a right `A`-module only under a hypothesis on `φ`; given it,
 induction is exact
-(`functor_preservesFiniteLimits`, `functor_preservesFiniteColimits`).
+(`functor_preservesFiniteLimits'`, `functor_preservesFiniteColimits'` for modules in every universe;
+`functor_preservesFiniteLimits`, `functor_preservesFiniteColimits` in the universe of the rings).
 -/
 
 noncomputable section
@@ -98,13 +100,35 @@ def indOrdIso : ordTensor B A (Corner φ) ≅ functor.{u, u} φ :=
 
 variable [Module.Projective Aᵐᵒᵖ (Corner φ)]
 
-/-- Induction is exact when `B e` is projective as a right `A`-module. -/
-theorem functor_preservesFiniteLimits : Limits.PreservesFiniteLimits (functor.{u, u} φ) :=
-  Limits.preservesFiniteLimits_of_natIso (indOrdIso φ)
+/-- Induction preserves monomorphisms when `B e` is projective as a right `A`-module
+(`Ind.map_injective`), for modules in every universe. -/
+theorem functor_preservesMonomorphisms : (functor.{u, w} φ).PreservesMonomorphisms where
+  preserves f hf := (ModuleCat.mono_iff_injective _).2
+    (Ind.map_injective ((ModuleCat.mono_iff_injective f).1 hf))
+
+omit [Module.Projective Aᵐᵒᵖ (Corner φ)] in
+/-- Induction is right exact, for modules in every universe: it is a left adjoint
+(`adjunction`). -/
+theorem functor_preservesFiniteColimits' : Limits.PreservesFiniteColimits (functor.{u, w} φ) :=
+  have := (adjunction.{u, w} φ).isLeftAdjoint
+  inferInstance
+
+/-- **Induction is exact when `B e` is projective as a right `A`-module**, for modules in every
+universe: it is right exact and preserves monomorphisms. -/
+theorem functor_preservesFiniteLimits' : Limits.PreservesFiniteLimits (functor.{u, w} φ) :=
+  have := functor_preservesMonomorphisms.{u, w} φ
+  have := functor_preservesFiniteColimits'.{u, w} φ
+  have := (functor.{u, w} φ).preservesHomology_of_preservesMonos_and_cokernels
+  (functor.{u, w} φ).preservesFiniteLimits_of_preservesHomology
 
 /-- Induction is exact when `B e` is projective as a right `A`-module. -/
+theorem functor_preservesFiniteLimits : Limits.PreservesFiniteLimits (functor.{u, u} φ) :=
+  functor_preservesFiniteLimits'.{u, u} φ
+
+omit [Module.Projective Aᵐᵒᵖ (Corner φ)] in
+/-- Induction is right exact. -/
 theorem functor_preservesFiniteColimits : Limits.PreservesFiniteColimits (functor.{u, u} φ) :=
-  Limits.preservesFiniteColimits_of_natIso (indOrdIso φ)
+  functor_preservesFiniteColimits'.{u, u} φ
 
 end Ind
 

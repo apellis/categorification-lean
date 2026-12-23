@@ -9,6 +9,7 @@ import Categorification.KLR.CyclotomicAction.GlobalSlides
 import Categorification.CategoryTheory.PiAbelian
 import Categorification.Sl2Categorification.DividedPowerFunctors
 import Categorification.TwoRep.BlockSumExact
+import Categorification.KLR.CyclotomicAction.InductionExact
 import Categorification.Algebra.InductionAlongDerived
 
 /-!
@@ -84,6 +85,12 @@ def totalAdj (i : I) : totalE.{u, v, w} Q a RD Λ i ⊣ totalF Q a RD Λ i :=
   shiftSumAdj (RD.iX i) _ fun _ _ h =>
     blockAdjunction (blockSucc RD Λ i h) fun _ _ hβ => indResAdj.{u, v, w} Q a i
       (blockSucc_eq RD Λ i hβ)
+
+/-- Cyclotomic induction on all weight-graded modules is right exact (a left adjoint). -/
+instance totalE_preservesFiniteColimits (i : I) :
+    PreservesFiniteColimits (totalE.{u, v, w} Q a RD Λ i) :=
+  have := (totalAdj.{u, v, w} Q a RD Λ i).isLeftAdjoint
+  inferInstance
 
 /-- Cyclotomic restriction on weight spaces is left exact. -/
 instance globalF_preservesFiniteLimits (i : I) {x y : X} (h : x + RD.iX i = y) :
@@ -238,6 +245,32 @@ instance totalF_linear (i : I) : (totalF.{u, v, w} Q a RD Λ i).Linear k :=
   blockRes_linear (s := fun x => x + RD.iX i) k
     (R := fun _ _ h => (globalF Q a RD Λ i h).obj)
 
+variable {Q a} in
+/-- **Cyclotomic induction on weight spaces is left exact** (Kang–Kashiwara, arXiv:1102.4677v4,
+Theorem 4.5): `Q` symmetric with unit constant leading coefficients and `a_i` monic. -/
+theorem globalE_preservesFiniteLimits (hsym : KLRSymm Q)
+    (hQ : ∀ s t : I, s ≠ t → ∃ c : k, IsUnit c ∧ (polyInY (Q s t)).leadingCoeff = Polynomial.C c)
+    (i : I) (ha : (a i).Monic) {x y : X} (h : x + RD.iX i = y) :
+    PreservesFiniteLimits (globalE.{u, v, w} Q a RD Λ i h).obj :=
+  haveI : ∀ β : WeightBlocks RD Λ x,
+      HasFiniteLimits (ModuleCat.{max (max u v) w} (CycKLR k Q a β.1)) :=
+    fun _ => Abelian.hasFiniteLimits
+  blockSum_preservesFiniteLimits (blockSucc RD Λ i h) (indBlock Q a RD Λ i h)
+    fun _ _ hβ => ind_preservesFiniteLimits a hsym hQ i ha (blockSucc_eq RD Λ i hβ)
+
+variable {Q a} in
+/-- **Cyclotomic induction `F_i^Λ` on all weight-graded modules is left exact**
+(Kang–Kashiwara, Theorem 4.5). -/
+theorem totalE_preservesFiniteLimits (hsym : KLRSymm Q)
+    (hQ : ∀ s t : I, s ≠ t → ∃ c : k, IsUnit c ∧ (polyInY (Q s t)).leadingCoeff = Polynomial.C c)
+    (i : I) (ha : (a i).Monic) : PreservesFiniteLimits (totalE.{u, v, w} Q a RD Λ i) :=
+  haveI : ∀ x : X, HasFiniteLimits (weightSpace.{u, v, w} Q a RD Λ x) := fun x =>
+    Abelian.hasFiniteLimits (C := ∀ β : WeightBlocks RD Λ x,
+      ModuleCat.{max (max u v) w} (CycKLR k Q a β.1))
+  blockSum_preservesFiniteLimits (fun x => x + RD.iX i)
+    (fun _ _ h => (globalE.{u, v, w} Q a RD Λ i h).obj)
+    fun _ _ h => globalE_preservesFiniteLimits RD Λ hsym hQ i ha h
+
 /-- **Divided powers `F_i^{(n)}` of cyclotomic induction** on all weight-graded modules
 (Chuang–Rouquier, arXiv:math/0407205v2, §5.2.2). -/
 abbrev totalDivE (i : I) (n : ℕ) : TotalCat.{u, v, w} Q a RD Λ ⥤ TotalCat.{u, v, w} Q a RD Λ :=
@@ -269,6 +302,26 @@ theorem exists_totalDivF_iso (i : I) (n : ℕ) :
       Nonempty ((⨁ fun _ : J => totalDivF.{u, v, w} Q a RD Λ i n) ≅
         Sl2.leftPow (totalF Q a RD Λ i) n) :=
   (totalNilHecke Q a RD Λ i).exists_divFunctorRightIso k (totalAdj Q a RD Λ i) n
+
+variable {Q a} in
+/-- **`F_i^{(n)}` is exact** on all weight-graded modules (Kang–Kashiwara, Theorem 4.5):
+`Q` symmetric with unit constant leading coefficients and `a_i` monic. -/
+theorem totalDivE_preservesFiniteLimits (hsym : KLRSymm Q)
+    (hQ : ∀ s t : I, s ≠ t → ∃ c : k, IsUnit c ∧ (polyInY (Q s t)).leadingCoeff = Polynomial.C c)
+    (i : I) (ha : (a i).Monic) (n : ℕ) :
+    PreservesFiniteLimits (totalDivE.{u, v, w} Q a RD Λ i n) :=
+  have := totalE_preservesFiniteLimits RD Λ hsym hQ i ha
+  inferInstance
+
+variable {Q a} in
+/-- `F_i^{(n)}` is right exact on all weight-graded modules (its proof, as an image of an
+idempotent on `(F_i^Λ)ⁿ`, uses that `F_i^Λ` is exact). -/
+theorem totalDivE_preservesFiniteColimits (hsym : KLRSymm Q)
+    (hQ : ∀ s t : I, s ≠ t → ∃ c : k, IsUnit c ∧ (polyInY (Q s t)).leadingCoeff = Polynomial.C c)
+    (i : I) (ha : (a i).Monic) (n : ℕ) :
+    PreservesFiniteColimits (totalDivE.{u, v, w} Q a RD Λ i n) :=
+  have := totalE_preservesFiniteLimits RD Λ hsym hQ i ha
+  inferInstance
 
 end Field
 

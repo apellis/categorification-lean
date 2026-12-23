@@ -280,6 +280,7 @@ import Categorification.Algebra.TwistedVectorDual
 import Categorification.Algebra.ReflectedVectorDual
 import Categorification.Algebra.UniqueSimpleQuotient
 import Categorification.CategoryTheory.PiAbelian
+import Categorification.CategoryTheory.PiExact
 import Categorification.CategoryTheory.PiShift
 import Categorification.CategoryTheory.PiShiftLinear
 import Categorification.Diagrams.BicatInterp
@@ -783,6 +784,7 @@ import Categorification.KLR.CyclotomicAction.GlobalBraid
 import Categorification.KLR.CyclotomicAction.GlobalBraidQ
 import Categorification.KLR.CyclotomicAction.GlobalSlides
 import Categorification.KLR.CyclotomicAction.GlobalCross
+import Categorification.KLR.CyclotomicAction.GlobalDividedPowers
 import Categorification.KLR.CyclotomicAction.Comparison
 import Categorification.KLR.CyclotomicAction.KangKashiwara
 import Categorification.KLR.CyclotomicAction.GlobalLoc
@@ -1285,6 +1287,7 @@ import Categorification.TwoRep.EndE
 import Categorification.TwoRep.GradedHomAdjunction
 import Categorification.TwoRep.KarRealize
 import Categorification.TwoRep.KrullSchmidt
+import Categorification.TwoRep.KrullSchmidtIsotypic
 import Categorification.TwoRep.LeftAdjunction
 import Categorification.TwoRep.FactorVanishing
 import Categorification.TwoRep.FixedAdjunction
@@ -1300,6 +1303,7 @@ import Categorification.TwoRep.PresentedClosure
 import Categorification.TwoRep.LinFunBiproduct
 import Categorification.TwoRep.PiLinear
 import Categorification.TwoRep.BlockSum
+import Categorification.TwoRep.BlockSumExact
 import Categorification.TwoRep.BlockSumCross
 import Categorification.TwoRep.BlockSumCrossing
 import Categorification.TwoRep.BlockSumCrossingMate
@@ -1309,6 +1313,7 @@ import Categorification.TwoRep.BlockSumCrossingBraid
 import Categorification.TwoRep.BlockSumCrossingEpi
 import Categorification.TwoRep.BlockSumCrossingGen
 import Categorification.TwoRep.BlockSumGen
+import Categorification.TwoRep.BlockSumNilHecke
 import Categorification.TwoRep.BlockSumTriple
 import Categorification.TwoRep.MatKarFunctor
 import Categorification.TwoRep.MateSh
@@ -1442,6 +1447,8 @@ import Categorification.Sl2Categorification.K0Exact
 import Categorification.Sl2Categorification.WeakCategorificationOp
 import Categorification.Sl2Categorification.DLayers
 import Categorification.Sl2Categorification.DividedPowers
+import Categorification.Sl2Categorification.DividedPowerFunctors
+import Categorification.Sl2Categorification.DividedPowerHead
 import Categorification.Sl2Categorification.TopDividedPower
 import Categorification.Sl2Categorification.DividedPowerSocle
 import Categorification.Sl2Categorification.TopDividedPowerSimple

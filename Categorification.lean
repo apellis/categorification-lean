@@ -591,6 +591,9 @@ import Categorification.KLR.Cor319
 import Categorification.KLR.CrossingRescale
 import Categorification.KLR.Crystal.Cor312
 import Categorification.KLR.Crystal.CrystalOps
+import Categorification.KLR.Crystal.CyclotomicHeads
+import Categorification.KLR.Crystal.CyclotomicInflation
+import Categorification.KLR.Crystal.CyclotomicRestriction
 import Categorification.KLR.Crystal.Delta
 import Categorification.KLR.Crystal.GradedBridge
 import Categorification.KLR.Crystal.IndDecomp
@@ -785,6 +788,7 @@ import Categorification.KLR.CyclotomicAction.GlobalBraidQ
 import Categorification.KLR.CyclotomicAction.GlobalSlides
 import Categorification.KLR.CyclotomicAction.GlobalCross
 import Categorification.KLR.CyclotomicAction.GlobalDividedPowers
+import Categorification.KLR.CyclotomicAction.TotalHead
 import Categorification.KLR.CyclotomicAction.Comparison
 import Categorification.KLR.CyclotomicAction.KangKashiwara
 import Categorification.KLR.CyclotomicAction.GlobalLoc

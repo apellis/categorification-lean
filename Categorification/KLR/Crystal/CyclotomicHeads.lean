@@ -25,7 +25,7 @@ placed in its block of the category of all weight-graded modules (`single`):
   arXiv:0803.4121v2, Lemma 3.15, through Lauda–Vazirani, arXiv:0909.1810v2, §2.6);
 * the head of the divided power `F_i^{(r)} D` is `f̃_i^r D`, and is zero or simple
   (`head_totalDivE_single`, `head_totalDivE_single_simple`; Brundan–Davidson,
-  arXiv:1603.08938v2, Theorem 4.34 (2),(3)).
+  arXiv:1603.08938v2, Theorem 4.31 (2), and (3) for `F`).
 
 The proof compares the hom spaces: `Hom(F_i^{(r)} D, S)^{⊕ r!} ≅ Hom(D, (E_i^Λ)^r S)`
 (Chuang–Rouquier, arXiv:math/0407205v2, Lemma 5.13, and the adjunction), and the block of
@@ -35,7 +35,7 @@ one-dimensional when `D ≅ ẽ_i^r S` and zero otherwise; the simple quotients 
 are then all isomorphic, by induction on `r` through `F_i^{(r+1)} D ↠ F_i^{(1)} F_i^{(r)} D`'s
 simple quotients and KL I, Lemma 3.15.
 
-Brundan–Davidson's Theorem 4.34 is stated for categorical actions over an algebraically closed
+Brundan–Davidson's Theorem 4.31 is stated for categorical actions over an algebraically closed
 field, with no condition on `Q`; the statements here are for the cyclotomic action, over any
 field, and their hypotheses on `Q` are those of the route through KL I §3.2.
 
@@ -697,8 +697,8 @@ private theorem nextHead (i : I) (r : ℕ) :
     exact ⟨w ≪≫ v.symm ≪≫ u ≪≫ (crystalFIso i e).symm⟩
 
 include hPQ hP hQ hQ0 in
-/-- **Brundan–Davidson, arXiv:1603.08938v2, Theorem 4.34 (2),(3)**, for the cyclotomic action
-on all weight-graded modules of the undeformed cyclotomic quotients `R^Λ(β)`
+/-- **Brundan–Davidson, arXiv:1603.08938v2, Theorem 4.31 (2), and (3) for `F`**, for the cyclotomic
+action on all weight-graded modules of the undeformed cyclotomic quotients `R^Λ(β)`
 (`a_j = X^{m_j}`): for a simple `R^Λ(β)`-module `D` and every `r`, the head of the divided power
 `F_i^{(r)} D` is `f̃_i^r D`, where `f̃_i M = hd (F_i^Λ M)` (`crystalF`).
 
@@ -724,8 +724,8 @@ theorem head_totalDivE_single (i : I) (r : ℕ) :
     exact ⟨(nextHead RD Λ hPQ hP hQ hQ0 D i r).some ≪≫ crystalFIso i ih.some⟩
 
 include hPQ hP hQ hQ0 in
-/-- **Brundan–Davidson, arXiv:1603.08938v2, Theorem 4.34 (2),(3)**, simplicity: under the
-hypotheses of `head_totalDivE_single`, a nonzero head of `F_i^{(r)} D` is a simple
+/-- **Brundan–Davidson, arXiv:1603.08938v2, Theorem 4.31 (2), and (3) for `F`**, simplicity: under
+the hypotheses of `head_totalDivE_single`, a nonzero head of `F_i^{(r)} D` is a simple
 `R^Λ(β + i^r)`-module placed in its block. -/
 theorem head_totalDivE_single_simple (i : I) (r : ℕ)
     (h : ¬ IsZero (head ((totalDivE Q (fun j : I => (Polynomial.X : Polynomial k) ^ m j) RD Λ i

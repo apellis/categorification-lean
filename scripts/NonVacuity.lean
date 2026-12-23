@@ -18111,7 +18111,8 @@ private instance : IsSimpleModule R0 R0 := by
 
 private abbrev D : ModuleCat.{0} R0 := ModuleCat.of R0 R0
 
-/-- Brundan–Davidson, arXiv:1603.08938v2, Thm 4.34 (2),(3), for `F_i^{(2)}` of the vacuum. -/
+/-- Brundan–Davidson, arXiv:1603.08938v2, Thm 4.31 (2), and (3) for `F`, for `F_i^{(2)}` of
+the vacuum. -/
 example := head_totalDivE_single datum Λ hPQ hP hQ hQ0 D true 2
 
 /-- The head of `F_i^{(0)} D` is nonzero, so `head_totalDivE_single_simple` applies. -/
